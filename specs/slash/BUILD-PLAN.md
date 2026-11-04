@@ -29,7 +29,7 @@ Critère de fin : vitest run passe.
 
 **Critère :** AC-05 à AC-07, AC-09 et AC-10 couverts par des tests ; `vitest run` passe.
 
-**Statut :** à faire.
+**Statut :** fait.
 
 **Prompt :**
 ```

@@ -16,7 +16,11 @@ export const GAUGE_COST = 5;
 export const GAUGE_RECHARGE = 1;
 export const STAGGER_TICKS = 60;
 export const STRIKE_RECOVER_TICKS = 30;
+export const THROW_RECOVER_TICKS = 150;
+export const SHIELD_TURN_SPEED = 2;
 export const PROJECTILE_RADIUS = 36;
+export const PROJECTILE_SPEED = 24;
+export const WAVE_DELAY_TICKS = 60;
 export const WAVE_MARKS_TICKS = 60;
 
 export type EnemyType = 'puppet' | 'shield' | 'thrower' | 'colossus';
@@ -24,6 +28,8 @@ export type MeleeType = Exclude<EnemyType, 'thrower'>;
 
 export const ENEMY_RADIUS: Record<EnemyType, number> = { puppet: 96, shield: 96, thrower: 96, colossus: 144 };
 export const ENEMY_HEALTH: Record<EnemyType, number> = { puppet: 1, shield: 1, thrower: 1, colossus: 2 };
+export const ENEMY_SPEED: Record<EnemyType, number> = { puppet: 6, shield: 5, thrower: 0, colossus: 3 };
+export const WINDUP_TICKS: Record<EnemyType, number> = { puppet: 36, shield: 36, thrower: 48, colossus: 60 };
 export const STRIKE_REACH: Record<MeleeType, number> = { puppet: 288, shield: 288, colossus: 432 };
 export const STRIKE_SECTOR: Record<MeleeType, number> = { puppet: 90, shield: 90, colossus: 120 };
 

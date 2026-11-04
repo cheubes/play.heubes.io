@@ -27,7 +27,7 @@ Positions et vitesses sont des entiers, comme dans Leap : 1 case = 240 unités,
 |---|---|---|---|---|---|
 | `puppet` (pantin) | 96 | 6 unités par pas | 288 (1,2 case), secteur de 90° | 36 pas | Récupération de 30 pas après une attaque |
 | `shield` (porteur de bouclier) | 96 | 5 unités par pas | comme `puppet` | 36 pas | Bouclier sur un arc de 120° à l'avant, rotation de 2° par pas |
-| `thrower` (lanceur) | 96 | immobile | ligne droite | 48 pas | Un tir toutes les 150 pas ; projectile de rayon 36, à 24 unités par pas |
+| `thrower` (lanceur) | 96 | immobile | ligne droite | 48 pas | Récupération de 150 pas après un tir (un tir toutes les 198 pas, préparation comprise) ; projectile de rayon 36, à 24 unités par pas |
 | `colossus` (colosse) | 144 | 3 unités par pas | 432 (1,8 case), secteur de 120° | 60 pas | Deux traits ; chancelle 60 pas après le premier |
 
 Ces valeurs peuvent être ajustées pendant la conception des niveaux ; tout changement est consigné dans "Points tranchés à l'implémentation" (`technical-specifications.md`).
@@ -102,8 +102,8 @@ Si `started` est faux, une visée ou un trait le met à vrai et le pas s'arrête
    Les contacts sont traités dans l'ordre où le segment les rencontre.
 4. Pantins vaincus (`health` à 0) retirés ; un colosse qui passe à 1 chancelle (`recover` à 60, `windup` annulé).
 5. Pantins, dans l'ordre de `id` :
-   - porteur de bouclier : `facing` tourne vers le héros d'au plus 2° ;
-   - sans `windup` ni `recover` : si le héros est à portée (et, pour un lanceur, en ligne de vue), il commence une préparation, direction fixée vers le héros ; sinon il avance vers la case voisine la plus proche du héros dans le champ de distances (recherche en largeur sur les cases de sol, depuis la case du héros, recalculée quand le héros change de case), sans chevaucher un autre pantin ni le héros ;
+   - porteur de bouclier : `facing` tourne vers le héros d'au plus 2° ; autres pantins : `facing` se tourne vers le héros ;
+   - sans `windup` ni `recover` : si le héros est à portée (et, pour un lanceur, en ligne de vue : le trajet d'un projectile jusqu'au centre du héros ne touche ni pilier ni bord), il commence une préparation, direction fixée vers le héros ; sinon il avance de centre de case en centre de case, en s'alignant sur le centre de sa case avant de tourner, vers la case voisine la plus proche du héros dans le champ de distances (recherche en largeur sur les cases de sol, depuis la case du héros, recalculée quand le héros change de case ; à égalité, la plus proche du héros à vol d'oiseau, puis dans l'ordre haut, droite, bas, gauche), sans chevaucher un autre pantin ni le héros ; dans la case du héros, il avance droit vers lui ;
    - `windup` qui arrive à 0 : l'attaque frappe son secteur (ou part en projectile) ; `recover` passe à 30 (150 pour un lanceur).
 6. Projectiles : avancent de 24 ; retirés sur un pilier ou un bord.
 7. Coups : une frappe dont le secteur contient le centre du héros, ou un projectile qui touche son cercle, retire un cœur si aucun trait n'est en cours et `invulnerable` est à 0 ; `invulnerable` passe à 60, `hitsTaken` augmente de 1. Un projectile qui touche le héros est retiré.

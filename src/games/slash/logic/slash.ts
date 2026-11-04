@@ -1,17 +1,17 @@
+import { moveEnemies, moveProjectiles, spawnWave } from './enemies';
+import type { Strike } from './enemies';
 import {
   angleDifference,
   angleOf,
+  cellCenter,
   distanceSquared,
   isInSector,
+  moveAlong,
   pointOnSegment,
-  segmentBoxContact,
   segmentCircleContact,
-  segmentEdgeContact,
+  solidContact,
 } from './geometry';
-import type { Box } from './geometry';
 import {
-  ARENA_SIZE,
-  CELL_SIZE,
   DASH_COOLDOWN_TICKS,
   DASH_LENGTH,
   DASH_REQUEST_TICKS,
@@ -28,42 +28,14 @@ import {
   SHIELD_FRONT_ANGLE,
   STAGGER_TICKS,
   STRIKE_REACH,
-  STRIKE_RECOVER_TICKS,
   STRIKE_SECTOR,
   STUN_TICKS,
+  WAVE_DELAY_TICKS,
   WAVE_MARKS_TICKS,
 } from './types';
-import type {
-  Enemy,
-  EnemyType,
-  Hero,
-  Level,
-  MeleeType,
-  Position,
-  Projectile,
-  SlashState,
-  StepInput,
-  Vector,
-} from './types';
-
-interface Strike {
-  type: MeleeType;
-  x: number;
-  y: number;
-  facing: number;
-}
+import type { Enemy, Hero, Level, Projectile, SlashState, StepInput, Vector } from './types';
 
 type Contact = { fraction: number; enemy: Enemy } | { fraction: number; projectile: Projectile };
-
-const ARENA: Box = { left: 0, top: 0, right: ARENA_SIZE * CELL_SIZE, bottom: ARENA_SIZE * CELL_SIZE };
-
-function cellCenter(position: Position): Vector {
-  return { x: position.col * CELL_SIZE + CELL_SIZE / 2, y: position.row * CELL_SIZE + CELL_SIZE / 2 };
-}
-
-function isMelee(type: EnemyType): type is MeleeType {
-  return type !== 'thrower';
-}
 
 export function createState(level: Level): SlashState {
   return {
@@ -86,42 +58,6 @@ export function createState(level: Level): SlashState {
     waveTimer: WAVE_MARKS_TICKS,
     hitsTaken: 0,
     outcome: 'playing',
-  };
-}
-
-function solidContact(level: Level, origin: Vector, end: Vector, radius: number): number | undefined {
-  let contact = segmentEdgeContact(origin, end, ARENA, radius);
-  const cellRange = (from: number, to: number): [number, number] => [
-    Math.max(0, Math.floor((Math.min(from, to) - radius) / CELL_SIZE)),
-    Math.min(ARENA_SIZE - 1, Math.floor((Math.max(from, to) + radius) / CELL_SIZE)),
-  ];
-  const [firstCol, lastCol] = cellRange(origin.x, end.x);
-  const [firstRow, lastRow] = cellRange(origin.y, end.y);
-  for (let row = firstRow; row <= lastRow; row++) {
-    for (let col = firstCol; col <= lastCol; col++) {
-      if (level.tiles[row]?.[col] !== 'pillar') {
-        continue;
-      }
-      const box = {
-        left: col * CELL_SIZE,
-        top: row * CELL_SIZE,
-        right: (col + 1) * CELL_SIZE,
-        bottom: (row + 1) * CELL_SIZE,
-      };
-      const fraction = segmentBoxContact(origin, end, box, radius);
-      if (fraction !== undefined && (contact === undefined || fraction < contact)) {
-        contact = fraction;
-      }
-    }
-  }
-  return contact;
-}
-
-function offset(origin: Vector, dir: Vector, distance: number): Vector {
-  const length = Math.hypot(dir.x, dir.y);
-  return {
-    x: origin.x + Math.round((dir.x * distance) / length),
-    y: origin.y + Math.round((dir.y * distance) / length),
   };
 }
 
@@ -184,7 +120,7 @@ function advanceDash(level: Level, state: SlashState): { state: SlashState; cut:
   const { dir, travelled } = hero.dash;
   const length = Math.min(DASH_SPEED, DASH_LENGTH - travelled);
   const origin = { x: hero.x, y: hero.y };
-  const end = offset(origin, dir, length);
+  const end = moveAlong(origin, dir, length);
   let stop = solidContact(level, origin, end, HERO_RADIUS);
   let shielded = false;
 
@@ -232,7 +168,7 @@ function advanceDash(level: Level, state: SlashState): { state: SlashState; cut:
     const contactPoint = pointOnSegment(origin, end, stop);
     nextHero = {
       ...hero,
-      ...(shielded ? moveUntilSolid(level, contactPoint, offset(contactPoint, dir, -SHIELD_BOUNCE)) : contactPoint),
+      ...(shielded ? moveUntilSolid(level, contactPoint, moveAlong(contactPoint, dir, -SHIELD_BOUNCE)) : contactPoint),
       dash: null,
       cooldown: DASH_COOLDOWN_TICKS,
       stun: shielded ? STUN_TICKS : hero.stun,
@@ -257,18 +193,6 @@ function removeDefeated(enemies: readonly Enemy[], cut: Set<number>): Enemy[] {
     );
 }
 
-function landStrikes(enemies: readonly Enemy[]): { enemies: Enemy[]; strikes: Strike[] } {
-  const strikes: Strike[] = [];
-  const landed = enemies.map((enemy) => {
-    if (enemy.windup?.remaining !== 0 || !isMelee(enemy.type)) {
-      return enemy;
-    }
-    strikes.push({ type: enemy.type, x: enemy.x, y: enemy.y, facing: enemy.windup.facing });
-    return { ...enemy, windup: null, recover: STRIKE_RECOVER_TICKS };
-  });
-  return { enemies: landed, strikes };
-}
-
 function takeHits(state: SlashState, strikes: Strike[]): SlashState {
   const { hero } = state;
   const reach = HERO_RADIUS + PROJECTILE_RADIUS;
@@ -288,6 +212,24 @@ function takeHits(state: SlashState, strikes: Strike[]): SlashState {
   };
 }
 
+function advanceWaves(level: Level, state: SlashState, arrived: boolean): SlashState {
+  if (arrived) {
+    return { ...state, enemies: [...state.enemies, ...spawnWave(level, state.wave, state.hero)] };
+  }
+  if (state.waveTimer > 0 || state.enemies.length > 0 || state.wave >= level.waves.length - 1) {
+    return state;
+  }
+  return { ...state, wave: state.wave + 1, waveTimer: WAVE_DELAY_TICKS + WAVE_MARKS_TICKS };
+}
+
+function settle(level: Level, state: SlashState): SlashState {
+  if (state.hero.hearts === 0) {
+    return { ...state, outcome: 'lost' };
+  }
+  const cleared = state.waveTimer === 0 && state.enemies.length === 0 && state.wave === level.waves.length - 1;
+  return cleared ? { ...state, outcome: 'won' } : state;
+}
+
 export function step(level: Level, state: SlashState, input: StepInput): SlashState {
   if (state.outcome !== 'playing') {
     return state;
@@ -301,6 +243,9 @@ export function step(level: Level, state: SlashState, input: StepInput): SlashSt
   }
   const gauged = updateGauge(countDownTimers(state), input.aiming);
   const dashed = advanceDash(level, { ...gauged, hero: startDash(gauged.hero, input.dash) });
-  const landed = landStrikes(removeDefeated(dashed.state.enemies, dashed.cut));
-  return takeHits({ ...dashed.state, enemies: landed.enemies }, landed.strikes);
+  const remaining = removeDefeated(dashed.state.enemies, dashed.cut);
+  const acted = moveEnemies(level, remaining, dashed.state.hero);
+  const projectiles = moveProjectiles(level, [...dashed.state.projectiles, ...acted.projectiles]);
+  const hit = takeHits({ ...dashed.state, enemies: acted.enemies, projectiles }, acted.strikes);
+  return settle(level, advanceWaves(level, hit, state.waveTimer === 1));
 }

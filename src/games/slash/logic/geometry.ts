@@ -1,5 +1,5 @@
-import { DIRECTION_LENGTH } from './types';
-import type { Vector } from './types';
+import { ARENA_SIZE, CELL_SIZE, DIRECTION_LENGTH } from './types';
+import type { Level, Position, Vector } from './types';
 
 export interface Box {
   left: number;
@@ -8,9 +8,27 @@ export interface Box {
   bottom: number;
 }
 
+const ARENA: Box = { left: 0, top: 0, right: ARENA_SIZE * CELL_SIZE, bottom: ARENA_SIZE * CELL_SIZE };
+
 export function direction(x: number, y: number): Vector {
   const length = Math.hypot(x, y);
   return { x: Math.round((x * DIRECTION_LENGTH) / length), y: Math.round((y * DIRECTION_LENGTH) / length) };
+}
+
+export function moveAlong(origin: Vector, dir: Vector, distance: number): Vector {
+  const length = Math.hypot(dir.x, dir.y);
+  return {
+    x: origin.x + Math.round((dir.x * distance) / length),
+    y: origin.y + Math.round((dir.y * distance) / length),
+  };
+}
+
+export function cellCenter(position: Position): Vector {
+  return { x: position.col * CELL_SIZE + CELL_SIZE / 2, y: position.row * CELL_SIZE + CELL_SIZE / 2 };
+}
+
+export function cellOf(point: Vector): Position {
+  return { row: Math.floor(point.y / CELL_SIZE), col: Math.floor(point.x / CELL_SIZE) };
 }
 
 // Angles are in degrees, measured from the x axis towards the y axis (y points down).
@@ -18,9 +36,22 @@ export function angleOf(vector: Vector): number {
   return (Math.atan2(vector.y, vector.x) * 180) / Math.PI;
 }
 
+export function normalizeAngle(degrees: number): number {
+  return ((degrees % 360) + 360) % 360;
+}
+
 export function angleDifference(first: number, second: number): number {
-  const difference = (((first - second) % 360) + 360) % 360;
+  const difference = normalizeAngle(first - second);
   return Math.min(difference, 360 - difference);
+}
+
+export function vectorFromAngle(degrees: number): Vector {
+  const radians = (degrees * Math.PI) / 180;
+  return direction(Math.cos(radians), Math.sin(radians));
+}
+
+export function facingTowards(from: Vector, to: Vector): number {
+  return normalizeAngle(Math.round(angleOf({ x: to.x - from.x, y: to.y - from.y })));
 }
 
 export function distanceSquared(first: Vector, second: Vector): number {
@@ -129,4 +160,33 @@ export function segmentEdgeContact(origin: Vector, end: Vector, box: Box, radius
     edgeHit(origin.y, end.y - origin.y, end.y > origin.y ? box.bottom - radius : box.top + radius);
   }
   return fractions.length === 0 ? undefined : Math.min(...fractions);
+}
+
+// Fraction of the segment at which a circle moving along it first touches a pillar or the edge of the arena.
+export function solidContact(level: Level, origin: Vector, end: Vector, radius: number): number | undefined {
+  let contact = segmentEdgeContact(origin, end, ARENA, radius);
+  const cellRange = (from: number, to: number): [number, number] => [
+    Math.max(0, Math.floor((Math.min(from, to) - radius) / CELL_SIZE)),
+    Math.min(ARENA_SIZE - 1, Math.floor((Math.max(from, to) + radius) / CELL_SIZE)),
+  ];
+  const [firstCol, lastCol] = cellRange(origin.x, end.x);
+  const [firstRow, lastRow] = cellRange(origin.y, end.y);
+  for (let row = firstRow; row <= lastRow; row++) {
+    for (let col = firstCol; col <= lastCol; col++) {
+      if (level.tiles[row]?.[col] !== 'pillar') {
+        continue;
+      }
+      const box = {
+        left: col * CELL_SIZE,
+        top: row * CELL_SIZE,
+        right: (col + 1) * CELL_SIZE,
+        bottom: (row + 1) * CELL_SIZE,
+      };
+      const fraction = segmentBoxContact(origin, end, box, radius);
+      if (fraction !== undefined && (contact === undefined || fraction < contact)) {
+        contact = fraction;
+      }
+    }
+  }
+  return contact;
 }
