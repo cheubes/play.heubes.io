@@ -19,7 +19,7 @@ Contrat de `src/games/lantern/logic/`. Les règles sont définies dans `function
 | Huile | 0 à 100 ; 1 consommée toutes les 30 pas, lanterne allumée (50 s pour une lanterne pleine) |
 | Fiole d'huile | +40, sans dépasser 100 |
 | Brasero allumé pour la première fois | lanterne remplie à 100 |
-| Révélation d'un mur fantôme | à au plus 2,5 cases de l'explorateur, lanterne voilée |
+| Révélation d'un mur fantôme | à au plus 2,5 cases de l'explorateur, lanterne voilée ou vide |
 
 Ces valeurs peuvent être ajustées pendant la conception des donjons ; tout changement est consigné dans "Points tranchés à l'implémentation" (`technical-specifications.md`).
 
@@ -49,7 +49,7 @@ Les objets, les caisses et les départs d'ombre sont posés sur un sol.
 
 ### Portes
 
-Chaque porte relie deux salles voisines sur la carte, par leurs bords communs, à la même position. Sortes : `open`, `locked` (petite clé), `great` (grande clé), `sealed-braziers`, `sealed-plates`. Une porte scellée l'est du côté de sa salle ; de l'autre côté, elle est franchissable une fois ouverte.
+Chaque porte relie deux salles voisines sur la carte, par leurs bords communs, à la même position. Sortes : `open`, `locked` (petite clé), `great` (grande clé), `sealed-braziers`, `sealed-plates`. Une porte scellée l'est du côté de sa salle, la première de `between` ; de l'autre côté, elle est franchissable une fois ouverte.
 
 ### Ombres
 
@@ -83,7 +83,8 @@ interface DungeonState {           // état enregistré au point de reprise
 
 interface LanternState extends DungeonState {
   tick: number;
-  move: Movement | null;           // pas en cours (départ, arrivée, pas restants)
+  burn: number;                    // pas lanterne allumée depuis la dernière huile consommée
+  move: Movement | null;           // pas en cours (départ, arrivée, durée, pas restants)
   order: { path: [number, number][] } | { direction: Direction } | null;
   shadows: readonly Shadow[];      // ombres de la salle courante
   checkpoint: DungeonState;
@@ -111,14 +112,14 @@ type Input = {
 ### Déroulement d'un pas
 
 1. `tick` et `runTicks` augmentent de 1.
-2. Ordres : `goTo` remplace l'ordre par un plus court chemin vers la case (par les cases franchissables connues : sols, plaques, objets, portes ouvertes, murs fantômes révélés ; une caisse ou une porte fermée au bout du chemin est acceptée comme dernier pas). `hold` remplace l'ordre par une direction. `toggleLantern` voile une lanterne allumée ou rallume une lanterne voilée qui a de l'huile. `backToEntrance` restaure le point de reprise et termine le pas.
-3. Explorateur : sans pas en cours, il commence le pas suivant de son ordre, si la case visée est franchissable (sinon, l'ordre de chemin est abandonné ; l'ordre de direction attend). Contre une caisse : poussée selon la règle 3. Contre une porte : ouverture selon la règle 10 (clé consommée), puis passage. Contre un brasero éteint, lanterne allumée : brasero allumé, huile à 100. Un pas dure 12 pas ; l'explorateur occupe sa case d'arrivée dès le début du pas.
-4. Arrivée sur une case : objets ramassés ; plaques mises à jour ; sur une porte du bord : changement de salle (l'explorateur entre par la porte opposée de la salle voisine, `visited` mis à jour, nouvelles ombres, point de reprise enregistré).
-5. Huile : lanterne allumée, 1 consommée tous les 30 pas ; à 0, `lantern` passe à `out`.
+2. Ordres : `goTo` remplace l'ordre par un plus court chemin vers la case (par les cases franchissables connues : sols, plaques, objets, portes ouvertes, murs fantômes révélés ; une caisse, une porte fermée ou un brasero éteint au bout du chemin est accepté comme dernier pas). `hold` remplace l'ordre par une direction. `toggleLantern` voile une lanterne allumée ou rallume une lanterne voilée qui a de l'huile. `backToEntrance` restaure le point de reprise et termine le pas.
+3. Explorateur : sans pas en cours, il commence le pas suivant de son ordre, si la case visée est franchissable (sinon, l'ordre de chemin est abandonné ; l'ordre de direction attend). Contre une caisse : poussée selon la règle 3, si la case suivante est un sol, une plaque ou un mur fantôme révélé, sans caisse, ni ombre, ni objet. Contre une porte : ouverture selon la règle 10 (petite clé consommée, grande clé gardée), puis passage, si la case d'entrée de la salle voisine n'a pas de caisse. Contre un brasero éteint, lanterne allumée : brasero allumé, huile à 100. Un pas dure 12 pas ; l'explorateur occupe sa case d'arrivée dès le début du pas.
+4. Arrivée sur une case : objets ramassés (une fiole rallume une lanterne vide) ; plaques mises à jour ; sur une porte du bord : changement de salle (l'explorateur arrive sur la case d'entrée de la salle voisine, la case intérieure devant la porte opposée, en un pas de 12 pas ; `visited` mis à jour, nouvelles ombres, objet de la case d'entrée ramassé, puis point de reprise enregistré).
+5. Huile : lanterne allumée, 1 consommée tous les 30 pas où elle est allumée (`burn`) ; à 0, `lantern` passe à `out`.
 6. Lumière : `litCells` calcule les cases éclairées (voir ci-dessous).
-7. Ombres, dans l'ordre de la salle : une ombre sur une case éclairée (éclairée fort pour une ombre dense) fuit vers la case voisine sombre la plus éloignée de l'explorateur, s'il y en a une ; sinon, une ombre (non dense) à au plus 6 cases de l'explorateur par les cases sombres avance d'une case vers lui (un pas de 18 pas) ; sinon elle continue sa patrouille (un pas de 30 pas), en attendant si la case suivante est éclairée. Une ombre n'entre jamais dans une case éclairée, une caisse, un mur ou une autre ombre.
+7. Ombres, dans l'ordre de la salle : une ombre sur une case éclairée (éclairée fort pour une ombre dense) fuit vers la case voisine sombre (non éclairée fort pour une ombre dense) la plus éloignée de l'explorateur, en un pas de 18 pas, s'il y en a une, et se dissipe sinon, jusqu'à la prochaine entrée dans la salle ; sinon, une ombre (non dense) à au plus 6 cases de l'explorateur par les cases sombres avance d'une case vers lui (un pas de 18 pas) ; sinon elle continue sa patrouille (un pas de 30 pas), en attendant si la case suivante est éclairée ; écartée de sa patrouille, elle la rejoint par les cases sombres, vers la case qu'elle visait. Une ombre n'entre jamais dans une case éclairée, une caisse, un mur ou une autre ombre.
 8. Capture : si une ombre et l'explorateur occupent la même case, ou échangent leurs cases pendant ce pas, `caught` augmente de 1 et le point de reprise est restauré (en gardant `caught` et `runTicks`).
-9. Murs fantômes : lanterne voilée, ceux à au plus 2,5 cases de l'explorateur sont révélés.
+9. Murs fantômes : lanterne voilée ou vide, ceux à au plus 2,5 cases de l'explorateur sont révélés.
 10. Grand brasero allumé : `outcome` passe à `complete`.
 
 ### Lumière
