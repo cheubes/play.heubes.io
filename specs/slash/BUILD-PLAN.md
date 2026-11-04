@@ -97,7 +97,7 @@ complète, pause, reprise).
 
 **Critère :** "Play" lance le niveau 1, la simulation tourne et s'affiche conformément à la charte ; AC-16 et AC-17 vérifiés à la main.
 
-**Statut :** à faire.
+**Statut :** fait.
 
 **Prompt :**
 ```

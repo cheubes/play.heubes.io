@@ -1,0 +1,8 @@
+{
+  "level": "Level {number}",
+  "stats": {
+    "hearts": "Hearts",
+    "wave": "Wave",
+    "hitsTaken": "Hits taken"
+  }
+}

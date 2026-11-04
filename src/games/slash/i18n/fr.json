@@ -1,0 +1,8 @@
+{
+  "level": "Niveau {number}",
+  "stats": {
+    "hearts": "Cœurs",
+    "wave": "Vague",
+    "hitsTaken": "Coups reçus"
+  }
+}
