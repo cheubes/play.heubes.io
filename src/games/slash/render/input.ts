@@ -17,7 +17,7 @@ export interface ControlsHost {
   // The hero, and a point given in client coordinates, in simulation units.
   hero(): Vector;
   toArena(clientX: number, clientY: number): Vector;
-  // Every gesture, before it is handled: it finishes the effects in progress.
+  // Every gesture, before it is handled: it finishes the effects in progress, and may disable the controls.
   onGesture(source: InputSource): void;
 }
 
@@ -98,6 +98,9 @@ export function bindControls(container: HTMLElement, signal: AbortSignal, host: 
         return;
       }
       host.onGesture('pointer');
+      if (!enabled) {
+        return;
+      }
       container.setPointerCapture(event.pointerId);
       const { clientX: x, clientY: y } = event;
       pointer = { id: event.pointerId, startX: x, startY: y, x, y, dragged: false };
@@ -150,6 +153,9 @@ export function bindControls(container: HTMLElement, signal: AbortSignal, host: 
         return;
       }
       host.onGesture('keyboard');
+      if (!enabled) {
+        return;
+      }
       held.add(event.key);
       diagonalReleasedAt = undefined;
       keyDirection = heldDirection();

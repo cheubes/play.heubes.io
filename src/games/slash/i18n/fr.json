@@ -3,7 +3,9 @@
   "stats": {
     "hearts": "Cœurs",
     "wave": "Vague",
-    "hitsTaken": "Coups reçus"
+    "time": "Temps",
+    "hits-taken": "Coups reçus",
+    "best": "Record"
   },
   "indicator": {
     "pointer": "Glisse pour trancher",
@@ -15,5 +17,10 @@
       "one": "Touché ! Il te reste {hearts} cœur.",
       "other": "Touché ! Il te reste {hearts} cœurs."
     }
+  },
+  "result": {
+    "perfect": "Sans faute ! Tu n'as pris aucun coup.",
+    "won": "Terminé en {time}. Sauras-tu le faire sans prendre un coup ?",
+    "failed": "Les marionnettes ont eu raison de toi."
   }
 }

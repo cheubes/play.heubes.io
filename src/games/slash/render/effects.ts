@@ -7,6 +7,8 @@ const CUT_DURATION = 250;
 const COLLAPSE_DURATION = 300;
 const BLOCK_DURATION = 200;
 const ARRIVAL_DURATION = 300;
+const VICTORY_DURATION = 500;
+const DEFEAT_DURATION = 400;
 const ARRIVAL_HEIGHT = 2 * CELL_SIZE;
 const SPARK_RAYS = 8;
 
@@ -37,18 +39,25 @@ interface Arrival extends Timed {
   ids: readonly number[];
 }
 
+interface Ending extends Timed {
+  outcome: 'won' | 'lost';
+}
+
 export interface Effects {
   trail(from: Vector, to: Vector): void;
   cut(at: Vector): void;
   collapse(enemy: Enemy): void;
   block(at: Vector, shieldId: number): void;
   arrive(ids: readonly number[]): void;
+  end(outcome: 'won' | 'lost'): void;
   advance(elapsed: number): void;
   finish(): void;
   // Height above its position at which a puppet of a new wave is drawn, in simulation units.
   lift(id: number): number;
   // In reduced motion, a shield that stops a dash is outlined more thickly instead of throwing sparks.
   glowing(id: number): boolean;
+  // The end animation of the level and its progress, from 0 to 1, until then undefined.
+  ending(): { outcome: 'won' | 'lost'; progress: number } | undefined;
   // The trail and the collapsing puppets lie under the puppets; the sparks fly over everything.
   drawUnder(context: CanvasRenderingContext2D, palette: Palette): void;
   drawOver(context: CanvasRenderingContext2D, palette: Palette): void;
@@ -81,6 +90,7 @@ export function createEffects(reducedMotion: boolean): Effects {
   let collapses: Collapse[] = [];
   let blocks: Block[] = [];
   let arrivals: Arrival[] = [];
+  let ending: Ending | undefined;
 
   return {
     trail(from, to) {
@@ -106,6 +116,9 @@ export function createEffects(reducedMotion: boolean): Effects {
         arrivals.push({ elapsed: 0, duration: ARRIVAL_DURATION, ids });
       }
     },
+    end(outcome) {
+      ending = { elapsed: 0, duration: outcome === 'won' ? VICTORY_DURATION : DEFEAT_DURATION, outcome };
+    },
     advance(elapsed) {
       const live = <T extends Timed>(effects: T[]): T[] => {
         for (const effect of effects) {
@@ -118,6 +131,9 @@ export function createEffects(reducedMotion: boolean): Effects {
       collapses = live(collapses);
       blocks = live(blocks);
       arrivals = live(arrivals);
+      if (ending) {
+        ending.elapsed += elapsed;
+      }
     },
     finish() {
       segments = [];
@@ -125,6 +141,9 @@ export function createEffects(reducedMotion: boolean): Effects {
       collapses = [];
       blocks = [];
       arrivals = [];
+      if (ending) {
+        ending.elapsed = ending.duration;
+      }
     },
     lift(id) {
       const arrival = arrivals.find((candidate) => candidate.ids.includes(id));
@@ -132,6 +151,9 @@ export function createEffects(reducedMotion: boolean): Effects {
     },
     glowing(id) {
       return reducedMotion && blocks.some((block) => block.shieldId === id);
+    },
+    ending() {
+      return ending && { outcome: ending.outcome, progress: progress(ending) };
     },
     drawUnder(context, palette) {
       context.strokeStyle = palette.hero;

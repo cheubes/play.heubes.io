@@ -115,3 +115,12 @@ export interface StepInput {
   aiming: boolean;
   dash: Vector | null;
 }
+
+export interface LevelRecord {
+  bestTicks: number;
+  flawless: boolean;
+}
+
+export interface SlashSave {
+  levels: Record<string, LevelRecord>;
+}

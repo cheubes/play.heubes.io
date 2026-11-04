@@ -3,7 +3,9 @@
   "stats": {
     "hearts": "Hearts",
     "wave": "Wave",
-    "hitsTaken": "Hits taken"
+    "time": "Time",
+    "hits-taken": "Hits taken",
+    "best": "Best"
   },
   "indicator": {
     "pointer": "Swipe to slash",
@@ -15,5 +17,10 @@
       "one": "Hit! {hearts} heart left.",
       "other": "Hit! {hearts} hearts left."
     }
+  },
+  "result": {
+    "perfect": "Flawless! You didn't take a single hit.",
+    "won": "Cleared in {time}. Can you do it without taking a hit?",
+    "failed": "The puppets got the better of you."
   }
 }

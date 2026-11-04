@@ -42,6 +42,8 @@ export interface SceneFrame {
   // Cells of the wave about to arrive, and how far its marks are in their pulse, from 0 to 1.
   marks: Position[];
   pulse: number;
+  // Light added over the whole stage at the victory, from 0 to 1.
+  light: number;
   // Where the dash being aimed would end, and the shield that would stop it.
   aim: { end: Vector; shield: Vector | null } | null;
   // Share of the slow motion gauge left, while it shows.
@@ -74,9 +76,18 @@ function clear(context: CanvasRenderingContext2D): void {
   context.restore();
 }
 
-// Side drapes shaded towards their outer edge, and a pleated valance along the top.
-function drawCurtains(context: CanvasRenderingContext2D, palette: Palette, curtain: number): void {
+// Side drapes shaded towards their outer edge, and a pleated valance along the top. As they open, they draw back
+// towards the outside and uncover the stage floor under them.
+function drawCurtains(context: CanvasRenderingContext2D, palette: Palette, curtain: number, opening: number): void {
   const outer = ARENA_EXTENT + curtain;
+  const open = curtain * 0.7 * opening;
+  context.fillStyle = palette.floor;
+  context.fillRect(-curtain, -curtain, ARENA_EXTENT + 2 * curtain, ARENA_EXTENT + 2 * curtain);
+  context.save();
+  context.beginPath();
+  context.rect(-curtain, -curtain, ARENA_EXTENT + 2 * curtain, ARENA_EXTENT + 2 * curtain);
+  context.rect(-open, -open, ARENA_EXTENT + 2 * open, ARENA_EXTENT + 2 * open);
+  context.clip('evenodd');
   context.fillStyle = palette.curtain;
   context.fillRect(-curtain, -curtain, ARENA_EXTENT + 2 * curtain, ARENA_EXTENT + 2 * curtain);
   for (const [from, to] of [
@@ -93,6 +104,7 @@ function drawCurtains(context: CanvasRenderingContext2D, palette: Palette, curta
   for (let x = 0; x < ARENA_EXTENT; x += CELL_SIZE / 2) {
     context.fillRect(x, -curtain, CELL_SIZE / 8, curtain);
   }
+  context.restore();
 }
 
 function drawFloor(context: CanvasRenderingContext2D, palette: Palette): void {
@@ -132,9 +144,9 @@ function drawPillar(context: CanvasRenderingContext2D, palette: Palette, level: 
   context.globalAlpha = 1;
 }
 
-export function drawDecor(context: CanvasRenderingContext2D, level: Level, palette: Palette, curtain: number): void {
+export function drawDecor(context: CanvasRenderingContext2D, level: Level, palette: Palette, curtain: number, opening = 0): void {
   clear(context);
-  drawCurtains(context, palette, curtain);
+  drawCurtains(context, palette, curtain, opening);
   drawFloor(context, palette);
   for (const [row, line] of level.tiles.entries()) {
     for (const [col, tile] of line.entries()) {
@@ -302,7 +314,7 @@ function drawHero(context: CanvasRenderingContext2D, palette: Palette, hero: Sce
   const halo = context.createRadialGradient(hero.x, hero.y, 0, hero.x, hero.y, HERO_RADIUS * 2.5);
   halo.addColorStop(0, palette.hero);
   halo.addColorStop(1, 'transparent');
-  context.globalAlpha = 0.35;
+  context.globalAlpha = 0.35 * hero.opacity;
   context.fillStyle = halo;
   context.fillRect(hero.x - HERO_RADIUS * 2.5, hero.y - HERO_RADIUS * 2.5, HERO_RADIUS * 5, HERO_RADIUS * 5);
   context.globalAlpha = hero.opacity;
@@ -389,4 +401,12 @@ export function drawScene(
     drawGauge(context, palette, frame.hero, frame.gauge, frame.pixel);
   }
   effects.drawOver(context, palette);
+  if (frame.light > 0) {
+    context.globalCompositeOperation = 'lighter';
+    context.globalAlpha = 0.18 * frame.light;
+    context.fillStyle = palette.hero;
+    context.fillRect(0, 0, ARENA_EXTENT, ARENA_EXTENT);
+    context.globalAlpha = 1;
+    context.globalCompositeOperation = 'source-over';
+  }
 }

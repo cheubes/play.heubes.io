@@ -1,8 +1,9 @@
 import { startFixedStepLoop, type FixedStepLoop } from '../shell/loop';
-import type { GameDefinition, HudStat } from '../shell/types';
+import type { GameDefinition, HudStat, LevelResult } from '../shell/types';
 import { LEVELS } from './levels/levels';
 import { angleOf, direction, distanceSquared, moveAlong } from './logic/geometry';
 import { parseLevel } from './logic/level-parser';
+import { getLevelEntries, getLevelResult, parseSave, saveResult } from './logic/progress';
 import { createState, previewDash, step } from './logic/slash';
 import {
   ARENA_SIZE,
@@ -40,6 +41,10 @@ function stringPoint(enemy: Enemy): { x: number; y: number } {
 }
 
 const slash: GameDefinition = {
+  getLevels(storage) {
+    return getLevelEntries(LEVELS, parseSave(storage.read()));
+  },
+
   create(context) {
     const { container, t, hud, signal } = context;
     const levels: Level[] = LEVELS.map(parseLevel);
@@ -57,6 +62,8 @@ const slash: GameDefinition = {
     let effects: Effects = createEffects(false);
     let inputSource: InputSource = defaultInputSource();
     let indicatorPlacement = '';
+    // Result of the finished level, until the end animation hands it to the host.
+    let pendingResult: LevelResult | undefined;
 
     container.replaceChildren(layers.element);
 
@@ -69,6 +76,7 @@ const slash: GameDefinition = {
         for (const animation of layers.element.getAnimations()) {
           animation.finish();
         }
+        handOver();
       },
     });
 
@@ -103,12 +111,14 @@ const slash: GameDefinition = {
       const blink = Math.floor(invulnerable / BLINK_TICKS) % 2 === 1;
       const aim = controls.aiming() ? controls.direction() : null;
       const preview = aim && previewDash(level, state, aim);
+      const ending = effects.ending();
+      const fading = ending?.outcome === 'lost' ? 1 - ending.progress : 1;
       return {
         hero: {
           x: lerp(before.hero.x, state.hero.x, alpha),
           y: lerp(before.hero.y, state.hero.y, alpha),
           facing: heroFacing,
-          opacity: invulnerable === 0 ? 1 : reducedMotion ? 0.5 : blink ? 0.25 : 1,
+          opacity: fading * (invulnerable === 0 ? 1 : reducedMotion ? 0.5 : blink ? 0.25 : 1),
         },
         enemies: state.enemies.map((enemy) => {
           const from = earlier.get(enemy.id) ?? enemy;
@@ -127,6 +137,7 @@ const slash: GameDefinition = {
         }),
         marks: announced ? (level.waves[state.wave] ?? []).map((spawn) => spawn.at) : [],
         pulse: (state.tick % MARK_PULSE_TICKS) / MARK_PULSE_TICKS,
+        light: ending?.outcome === 'won' ? ending.progress : 0,
         aim: preview ? { end: preview.end, shield: preview.shield } : null,
         gauge: controls.aiming() || state.gauge < GAUGE_MAX ? state.gauge / GAUGE_MAX : null,
         pixel: layers.cellSize > 0 ? CELL_SIZE / layers.cellSize : 0,
@@ -164,6 +175,10 @@ const slash: GameDefinition = {
         heroFacing = angleOf(current.hero.dash.dir);
       }
       layers.element.classList.toggle('slash-slowed', current.slowed);
+      const ending = effects.ending();
+      if (ending?.outcome === 'won') {
+        drawDecor(layers.decor, level, palette, layers.curtain, ending.progress);
+      }
       drawScene(layers.scene, level, sceneFrame(current, previous, alpha), palette, effects);
       showIndicator(current);
     }
@@ -222,19 +237,34 @@ const slash: GameDefinition = {
       }
     }
 
-    function complete(state: SlashState): void {
+    function handOver(): void {
+      if (pendingResult && effects.ending()?.progress === 1) {
+        const result = pendingResult;
+        pendingResult = undefined;
+        loop?.stop();
+        controls.setEnabled(false);
+        context.complete(result);
+      }
+    }
+
+    // Saved as soon as the level ends, so that leaving during the end animation keeps the progress.
+    function end(state: SlashState): void {
       if (!level) {
         return;
       }
-      controls.setEnabled(false);
-      context.complete(
-        state.outcome === 'won'
-          ? {
-              status: state.hitsTaken === 0 ? 'perfect' : 'completed',
-              stats: [{ label: t('stats.hitsTaken'), value: String(state.hitsTaken) }],
-            }
-          : { status: 'failed', stats: [{ label: t('stats.wave'), value: `${state.wave + 1}/${level.waves.length}` }] },
-      );
+      const run = {
+        outcome: state.outcome === 'won' ? ('won' as const) : ('lost' as const),
+        ticks: state.tick,
+        hitsTaken: state.hitsTaken,
+        wave: state.wave + 1,
+        waveCount: level.waves.length,
+      };
+      pendingResult = getLevelResult(t, run, saveResult(context.storage, level.id, run));
+      effects.end(run.outcome);
+      if (reducedMotion) {
+        effects.finish();
+      }
+      handOver();
     }
 
     function begin(next: Level): void {
@@ -242,6 +272,7 @@ const slash: GameDefinition = {
       level = next;
       shownStats = '';
       indicatorPlacement = '';
+      pendingResult = undefined;
       heroFacing = -90;
       palette = readPalette(container);
       reducedMotion = context.reducedMotion();
@@ -268,12 +299,13 @@ const slash: GameDefinition = {
           if (current.outcome === 'playing') {
             return false;
           }
-          complete(current);
+          end(current);
           return true;
         },
         frame(alpha, elapsed) {
           effects.advance(elapsed);
           draw(alpha);
+          handOver();
         },
       });
     }
@@ -294,7 +326,7 @@ const slash: GameDefinition = {
         draw(lastAlpha);
       },
       resume() {
-        controls.setEnabled(current?.outcome === 'playing');
+        controls.setEnabled(pendingResult !== undefined || current?.outcome === 'playing');
         loop?.resume();
         for (const animation of layers.element.getAnimations()) {
           animation.play();
