@@ -48,6 +48,7 @@ interface SlashState {
     x: number; y: number;
     hearts: number;
     dash: { dir: Vector; travelled: number } | null;
+    request: { dir: Vector; remaining: number } | null;   // trait demandé, retenu tant qu'il ne peut pas démarrer
     cooldown: number;
     stun: number;
     invulnerable: number;
@@ -89,7 +90,7 @@ previewDash(level: Level, state: SlashState, dir: Vector): DashPreview          
 
 ### Déroulement d'un pas
 
-Si `started` est faux, une visée ou un trait le met à vrai et le pas s'arrête là. Sinon, dans cet ordre :
+Si `started` est faux, une visée ou un trait le met à vrai et le pas s'arrête là ; un trait demandé à ce pas est retenu (`request`) et part au pas suivant. Sinon, dans cet ordre :
 
 1. `tick` augmente de 1 ; les compteurs (`cooldown`, `stun`, `invulnerable`, `recover`, `windup`, `waveTimer`) diminuent de 1.
 2. Jauge : si `aiming` et `gauge` ≥ 5, `slowed` est vrai et `gauge` perd 5 ; sinon `slowed` est faux, et `gauge` gagne 1 (au plus 120) si le joueur ne vise pas.

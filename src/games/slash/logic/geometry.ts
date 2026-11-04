@@ -1,0 +1,132 @@
+import { DIRECTION_LENGTH } from './types';
+import type { Vector } from './types';
+
+export interface Box {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+export function direction(x: number, y: number): Vector {
+  const length = Math.hypot(x, y);
+  return { x: Math.round((x * DIRECTION_LENGTH) / length), y: Math.round((y * DIRECTION_LENGTH) / length) };
+}
+
+// Angles are in degrees, measured from the x axis towards the y axis (y points down).
+export function angleOf(vector: Vector): number {
+  return (Math.atan2(vector.y, vector.x) * 180) / Math.PI;
+}
+
+export function angleDifference(first: number, second: number): number {
+  const difference = (((first - second) % 360) + 360) % 360;
+  return Math.min(difference, 360 - difference);
+}
+
+export function distanceSquared(first: Vector, second: Vector): number {
+  return (first.x - second.x) ** 2 + (first.y - second.y) ** 2;
+}
+
+export function isInSector(origin: Vector, facing: number, reach: number, sector: number, point: Vector): boolean {
+  const offset = { x: point.x - origin.x, y: point.y - origin.y };
+  return distanceSquared(origin, point) <= reach * reach && angleDifference(angleOf(offset), facing) <= sector / 2;
+}
+
+// Positions are rounded towards the origin, so that a stop at a contact never ends inside the obstacle.
+export function pointOnSegment(origin: Vector, end: Vector, fraction: number): Vector {
+  return {
+    x: origin.x + Math.trunc((end.x - origin.x) * fraction),
+    y: origin.y + Math.trunc((end.y - origin.y) * fraction),
+  };
+}
+
+function enteringFraction(origin: Vector, motion: Vector, center: Vector, radius: number): number | undefined {
+  const a = motion.x * motion.x + motion.y * motion.y;
+  const b = 2 * ((origin.x - center.x) * motion.x + (origin.y - center.y) * motion.y);
+  const c = distanceSquared(origin, center) - radius * radius;
+  const discriminant = b * b - 4 * a * c;
+  if (a === 0 || discriminant < 0) {
+    return undefined;
+  }
+  return (-b - Math.sqrt(discriminant)) / (2 * a);
+}
+
+// Fraction of the segment at which a circle moving along it first touches a circle at rest. The end point is
+// tested exactly, so that a contact at the boundary between two consecutive segments counts in the first one only:
+// a circle already touched at the origin counts only when `includeOrigin` is set.
+export function segmentCircleContact(
+  origin: Vector,
+  end: Vector,
+  center: Vector,
+  radius: number,
+  includeOrigin: boolean,
+): number | undefined {
+  const motion = { x: end.x - origin.x, y: end.y - origin.y };
+  const originDistance = distanceSquared(origin, center);
+  if (originDistance <= radius * radius) {
+    const approaching = (center.x - origin.x) * motion.x + (center.y - origin.y) * motion.y > 0;
+    return includeOrigin && (approaching || originDistance < radius * radius) ? 0 : undefined;
+  }
+  const fraction = enteringFraction(origin, motion, center, radius);
+  if (distanceSquared(end, center) <= radius * radius) {
+    return Math.min(1, Math.max(0, fraction ?? 1));
+  }
+  return fraction !== undefined && fraction >= 0 && fraction <= 1 ? fraction : undefined;
+}
+
+// Fraction of the segment at which a circle moving along it first touches a box: the earliest hit on the box
+// grown by the radius, with rounded corners. A circle already touching the box stops at once if it moves into it.
+export function segmentBoxContact(origin: Vector, end: Vector, box: Box, radius: number): number | undefined {
+  const motion = { x: end.x - origin.x, y: end.y - origin.y };
+  const closest = {
+    x: Math.min(Math.max(origin.x, box.left), box.right),
+    y: Math.min(Math.max(origin.y, box.top), box.bottom),
+  };
+  if (distanceSquared(origin, closest) <= radius * radius) {
+    return (origin.x - closest.x) * motion.x + (origin.y - closest.y) * motion.y < 0 ? 0 : undefined;
+  }
+  const fractions: number[] = [];
+  const faceHit = (fraction: number, along: number, from: number, to: number): void => {
+    if (fraction >= 0 && fraction <= 1 && along >= from && along <= to) {
+      fractions.push(fraction);
+    }
+  };
+  if (motion.x !== 0) {
+    const fraction = ((motion.x > 0 ? box.left - radius : box.right + radius) - origin.x) / motion.x;
+    faceHit(fraction, origin.y + fraction * motion.y, box.top, box.bottom);
+  }
+  if (motion.y !== 0) {
+    const fraction = ((motion.y > 0 ? box.top - radius : box.bottom + radius) - origin.y) / motion.y;
+    faceHit(fraction, origin.x + fraction * motion.x, box.left, box.right);
+  }
+  for (const corner of [
+    { x: box.left, y: box.top },
+    { x: box.right, y: box.top },
+    { x: box.left, y: box.bottom },
+    { x: box.right, y: box.bottom },
+  ]) {
+    const fraction = enteringFraction(origin, motion, corner, radius);
+    if (fraction !== undefined && fraction >= 0 && fraction <= 1) {
+      fractions.push(fraction);
+    }
+  }
+  return fractions.length === 0 ? undefined : Math.min(...fractions);
+}
+
+// Fraction of the segment at which a circle moving along it touches the inside of a box (the arena's edges).
+export function segmentEdgeContact(origin: Vector, end: Vector, box: Box, radius: number): number | undefined {
+  const fractions: number[] = [];
+  const edgeHit = (position: number, motion: number, limit: number): void => {
+    const fraction = Math.max(0, (limit - position) / motion);
+    if (fraction <= 1) {
+      fractions.push(fraction);
+    }
+  };
+  if (end.x !== origin.x) {
+    edgeHit(origin.x, end.x - origin.x, end.x > origin.x ? box.right - radius : box.left + radius);
+  }
+  if (end.y !== origin.y) {
+    edgeHit(origin.y, end.y - origin.y, end.y > origin.y ? box.bottom - radius : box.top + radius);
+  }
+  return fractions.length === 0 ? undefined : Math.min(...fractions);
+}
