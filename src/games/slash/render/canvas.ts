@@ -1,5 +1,6 @@
 import { fitCellSize } from '../../shell/dom';
 import { ARENA_SIZE, CELL_SIZE } from '../logic/types';
+import type { Vector } from '../logic/types';
 
 const MAX_CELL_SIZE = 48;
 
@@ -7,8 +8,11 @@ export interface ArenaLayers {
   element: HTMLElement;
   decor: CanvasRenderingContext2D;
   scene: CanvasRenderingContext2D;
+  indicator: HTMLElement;
   // Width of the curtains around the arena, in simulation units.
   curtain: number;
+  // CSS pixels of one cell.
+  cellSize: number;
 }
 
 function createLayer(parent: HTMLElement): CanvasRenderingContext2D {
@@ -27,7 +31,11 @@ export function createArenaLayers(): ArenaLayers {
   element.className = 'slash-stage';
   const decor = createLayer(element);
   const scene = createLayer(element);
-  return { element, decor, scene, curtain: 0 };
+  const indicator = document.createElement('p');
+  indicator.className = 'slash-indicator';
+  indicator.setAttribute('aria-hidden', 'true');
+  element.append(indicator);
+  return { element, decor, scene, indicator, curtain: 0, cellSize: 0 };
 }
 
 // Every layer draws in simulation units, the arena starting at (0, 0): one cell is CELL_SIZE units, whatever its size
@@ -38,6 +46,7 @@ export function fitArenaLayers(container: HTMLElement, layers: ArenaLayers): voi
   const size = cellSize * ARENA_SIZE + 2 * curtain;
   const pixelsPerUnit = (cellSize * window.devicePixelRatio) / CELL_SIZE;
   layers.curtain = cellSize > 0 ? (curtain * CELL_SIZE) / cellSize : 0;
+  layers.cellSize = cellSize;
   layers.element.style.width = `${size}px`;
   layers.element.style.height = `${size}px`;
   for (const context of [layers.decor, layers.scene]) {
@@ -46,4 +55,11 @@ export function fitArenaLayers(container: HTMLElement, layers: ArenaLayers): voi
     const offset = curtain * window.devicePixelRatio;
     context.setTransform(pixelsPerUnit, 0, 0, pixelsPerUnit, offset, offset);
   }
+}
+
+// Simulation units of a point given in client coordinates.
+export function toArena(layers: ArenaLayers, clientX: number, clientY: number): Vector {
+  const box = layers.element.getBoundingClientRect();
+  const scale = layers.cellSize > 0 ? CELL_SIZE / layers.cellSize : 0;
+  return { x: (clientX - box.left) * scale - layers.curtain, y: (clientY - box.top) * scale - layers.curtain };
 }

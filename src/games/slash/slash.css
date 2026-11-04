@@ -31,6 +31,21 @@
   transition: filter 120ms;
 }
 
+.game-slash .slash-indicator {
+  position: absolute;
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  transform: translateX(-50%);
+  background-color: var(--slash-floor);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-display);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
 .game-slash .slash-stage.slash-slowed .slash-layer {
   filter: saturate(0.5) hue-rotate(-20deg);
 }

@@ -4,5 +4,16 @@
     "hearts": "Hearts",
     "wave": "Wave",
     "hitsTaken": "Hits taken"
+  },
+  "indicator": {
+    "pointer": "Swipe to slash",
+    "keyboard": "Hold an arrow"
+  },
+  "announce": {
+    "wave": "Wave {number} of {total}.",
+    "hit": {
+      "one": "Hit! {hearts} heart left.",
+      "other": "Hit! {hearts} hearts left."
+    }
   }
 }

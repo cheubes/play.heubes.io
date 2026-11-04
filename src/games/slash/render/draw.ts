@@ -10,6 +10,7 @@ import {
   WINDUP_TICKS,
 } from '../logic/types';
 import type { Enemy, Level, Position, Vector } from '../logic/types';
+import type { Effects } from './effects';
 
 const PALETTE_PROPERTIES = {
   floor: '--slash-floor',
@@ -28,13 +29,25 @@ const PALETTE_PROPERTIES = {
 
 export type Palette = Record<keyof typeof PALETTE_PROPERTIES, string>;
 
+export interface SceneEnemy extends Enemy {
+  // Height above its position while it comes down on its strings, in simulation units.
+  lift: number;
+  glowing: boolean;
+}
+
 export interface SceneFrame {
-  hero: { x: number; y: number; facing: number };
-  enemies: Enemy[];
+  hero: { x: number; y: number; facing: number; opacity: number };
+  enemies: SceneEnemy[];
   projectiles: Vector[];
   // Cells of the wave about to arrive, and how far its marks are in their pulse, from 0 to 1.
   marks: Position[];
   pulse: number;
+  // Where the dash being aimed would end, and the shield that would stop it.
+  aim: { end: Vector; shield: Vector | null } | null;
+  // Share of the slow motion gauge left, while it shows.
+  gauge: number | null;
+  // Simulation units of one CSS pixel.
+  pixel: number;
 }
 
 const ARENA_EXTENT = CELL_SIZE * ARENA_SIZE;
@@ -194,7 +207,7 @@ function drawStrikeZone(context: CanvasRenderingContext2D, palette: Palette, ene
   context.stroke();
 }
 
-function drawAimLine(context: CanvasRenderingContext2D, palette: Palette, level: Level, enemy: Enemy): void {
+function drawThrowLine(context: CanvasRenderingContext2D, palette: Palette, level: Level, enemy: Enemy): void {
   if (enemy.windup === null || enemy.type !== 'thrower') {
     return;
   }
@@ -218,7 +231,7 @@ function fillCircle(context: CanvasRenderingContext2D, x: number, y: number, rad
 }
 
 // Seen from the flies: a round body, a smaller head towards the top of the screen, and strings going up from the head.
-function drawPuppet(context: CanvasRenderingContext2D, palette: Palette, enemy: Enemy): void {
+export function drawPuppet(context: CanvasRenderingContext2D, palette: Palette, enemy: Enemy, strung = true, glowing = false): void {
   const radius = ENEMY_RADIUS[enemy.type];
   const color = palette[enemy.type];
   const headRadius = radius * 0.45;
@@ -249,7 +262,7 @@ function drawPuppet(context: CanvasRenderingContext2D, palette: Palette, enemy: 
     const to = radians(enemy.facing + SHIELD_ARC / 2);
     context.lineCap = 'round';
     context.strokeStyle = palette.string;
-    context.lineWidth = 54;
+    context.lineWidth = glowing ? 84 : 54;
     context.beginPath();
     context.arc(enemy.x, enemy.y, radius * 0.95, from, to);
     context.stroke();
@@ -257,6 +270,9 @@ function drawPuppet(context: CanvasRenderingContext2D, palette: Palette, enemy: 
     context.lineWidth = 34;
     context.stroke();
     context.lineCap = 'butt';
+  }
+  if (!strung) {
+    return;
   }
   const strings = enemy.type === 'colossus' ? [-headRadius * 0.5, headRadius * 0.5].slice(0, enemy.health) : [0];
   context.strokeStyle = palette.string;
@@ -289,7 +305,7 @@ function drawHero(context: CanvasRenderingContext2D, palette: Palette, hero: Sce
   context.globalAlpha = 0.35;
   context.fillStyle = halo;
   context.fillRect(hero.x - HERO_RADIUS * 2.5, hero.y - HERO_RADIUS * 2.5, HERO_RADIUS * 5, HERO_RADIUS * 5);
-  context.globalAlpha = 1;
+  context.globalAlpha = hero.opacity;
   context.save();
   context.translate(hero.x, hero.y);
   context.rotate(radians(hero.facing));
@@ -305,20 +321,72 @@ function drawHero(context: CanvasRenderingContext2D, palette: Palette, hero: Sce
   context.stroke();
   context.fill();
   context.restore();
+  context.globalAlpha = 1;
 }
 
-export function drawScene(context: CanvasRenderingContext2D, level: Level, frame: SceneFrame, palette: Palette): void {
+// A dotted line to the end of the dash, ended by a small circle, or by a cross on the shield that would stop it.
+function drawAim(context: CanvasRenderingContext2D, palette: Palette, hero: Vector, aim: NonNullable<SceneFrame['aim']>): void {
+  const end = aim.shield ?? aim.end;
+  context.strokeStyle = palette.hero;
+  context.lineWidth = 14;
+  context.lineCap = 'round';
+  context.setLineDash([2, 40]);
+  context.beginPath();
+  context.moveTo(hero.x, hero.y);
+  context.lineTo(end.x, end.y);
+  context.stroke();
+  context.setLineDash([]);
+  context.lineWidth = 16;
+  context.beginPath();
+  if (aim.shield) {
+    const arm = 44;
+    context.moveTo(end.x - arm, end.y - arm);
+    context.lineTo(end.x + arm, end.y + arm);
+    context.moveTo(end.x + arm, end.y - arm);
+    context.lineTo(end.x - arm, end.y + arm);
+  } else {
+    context.arc(end.x, end.y, 30, 0, Math.PI * 2);
+  }
+  context.stroke();
+  context.lineCap = 'butt';
+}
+
+// An arc around the hero that empties clockwise from the top.
+function drawGauge(context: CanvasRenderingContext2D, palette: Palette, hero: Vector, share: number, pixel: number): void {
+  const top = -Math.PI / 2;
+  context.strokeStyle = palette.gauge;
+  context.lineWidth = 3 * pixel;
+  context.beginPath();
+  context.arc(hero.x, hero.y, HERO_RADIUS * 1.8, top + (1 - share) * Math.PI * 2, top + Math.PI * 2);
+  context.stroke();
+}
+
+export function drawScene(
+  context: CanvasRenderingContext2D,
+  level: Level,
+  frame: SceneFrame,
+  palette: Palette,
+  effects: Pick<Effects, 'drawUnder' | 'drawOver'>,
+): void {
   clear(context);
   drawMarks(context, palette, frame.marks, frame.pulse);
   for (const enemy of frame.enemies) {
     drawStrikeZone(context, palette, enemy);
-    drawAimLine(context, palette, level, enemy);
+    drawThrowLine(context, palette, level, enemy);
   }
+  effects.drawUnder(context, palette);
   for (const enemy of [...frame.enemies].sort((first, second) => first.y - second.y)) {
-    drawPuppet(context, palette, enemy);
+    drawPuppet(context, palette, { ...enemy, y: enemy.y - enemy.lift }, true, enemy.glowing);
   }
   for (const projectile of frame.projectiles) {
     drawProjectile(context, palette, projectile);
   }
+  if (frame.aim) {
+    drawAim(context, palette, frame.hero, frame.aim);
+  }
   drawHero(context, palette, frame.hero);
+  if (frame.gauge !== null) {
+    drawGauge(context, palette, frame.hero, frame.gauge, frame.pixel);
+  }
+  effects.drawOver(context, palette);
 }

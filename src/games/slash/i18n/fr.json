@@ -4,5 +4,16 @@
     "hearts": "Cœurs",
     "wave": "Vague",
     "hitsTaken": "Coups reçus"
+  },
+  "indicator": {
+    "pointer": "Glisse pour trancher",
+    "keyboard": "Maintiens une flèche"
+  },
+  "announce": {
+    "wave": "Vague {number} sur {total}.",
+    "hit": {
+      "one": "Touché ! Il te reste {hearts} cœur.",
+      "other": "Touché ! Il te reste {hearts} cœurs."
+    }
   }
 }
