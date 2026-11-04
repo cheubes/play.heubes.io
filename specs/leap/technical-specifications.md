@@ -38,7 +38,7 @@ Alternatives écartées :
 | `levels/levels.ts` | Les 20 niveaux. |
 | `render/canvas.ts` | Canvas, densité, dimensionnement. |
 | `render/draw.ts` | Dessin du décor et de la scène. |
-| `render/loop.ts` | Boucle à pas fixe, interpolation, fin de niveau. |
+| `render/loop.ts` | Boucle de jeu sur `src/games/shell/loop.ts`, partagée avec Delta : appui lu au pas suivant, interpolation entre deux états, fin de niveau. |
 | `render/input.ts` | Appuis clavier et pointeur, indicateur de départ. |
 | `render/effects.ts` | Étirement, poussière, chute, rouage, changement de salle. |
 | `render/sounds.ts` | Synthèse des sons. |

@@ -1,3 +1,4 @@
+import { startFixedStepLoop } from '../../shell/loop';
 import { step } from '../logic/leap';
 import type { LeapState, Level } from '../logic/types';
 
@@ -23,72 +24,37 @@ export function startLoop(level: Level, initial: LeapState, callbacks: LoopCallb
   let previous = initial;
   let current = initial;
   let pressed = false;
-  let accumulated = 0;
-  let lastTime: number | undefined;
-  let frame: number | undefined;
-  let running = true;
 
-  function tick(time: number): void {
-    frame = undefined;
-    const elapsed = lastTime === undefined ? 0 : time - lastTime;
-    lastTime = time;
-    // Once the level is complete, frames go on without steps, for the exit animation, until stop().
-    if (current.outcome !== 'complete') {
-      accumulated += elapsed;
-      let steps = 0;
-      while (accumulated >= STEP_DURATION && steps < MAX_STEPS_PER_FRAME) {
-        accumulated -= STEP_DURATION;
-        steps++;
-        previous = current;
-        current = step(level, current, pressed);
-        pressed = false;
-        callbacks.onStep(previous, current);
-        if (current.outcome === 'complete') {
-          callbacks.onComplete(current);
-          break;
-        }
+  // Once the level is complete, frames go on without steps, for the exit animation, until stop().
+  const loop = startFixedStepLoop({
+    stepDuration: STEP_DURATION,
+    maxStepsPerFrame: MAX_STEPS_PER_FRAME,
+    speed: () => (current.outcome === 'complete' ? 0 : 1),
+    step() {
+      previous = current;
+      current = step(level, current, pressed);
+      pressed = false;
+      callbacks.onStep(previous, current);
+      if (current.outcome !== 'complete') {
+        return false;
       }
-      // Beyond four steps per frame, the delay is dropped rather than caught up.
-      accumulated %= STEP_DURATION;
-    }
-    const alpha = current.outcome === 'complete' ? 1 : accumulated / STEP_DURATION;
-    callbacks.onFrame(previous, current, alpha, elapsed);
-    if (running) {
-      frame = requestAnimationFrame(tick);
-    }
-  }
-
-  function schedule(): void {
-    if (running && frame === undefined) {
-      frame = requestAnimationFrame(tick);
-    }
-  }
-
-  function cancel(): void {
-    if (frame !== undefined) {
-      cancelAnimationFrame(frame);
-      frame = undefined;
-    }
-  }
-
-  schedule();
+      callbacks.onComplete(current);
+      return true;
+    },
+    frame(alpha, elapsed) {
+      callbacks.onFrame(previous, current, current.outcome === 'complete' ? 1 : alpha, elapsed);
+    },
+  });
 
   return {
     press() {
       pressed = true;
     },
     pause() {
-      cancel();
+      loop.pause();
       pressed = false;
-      accumulated = 0;
-      lastTime = undefined;
     },
-    resume() {
-      schedule();
-    },
-    stop() {
-      running = false;
-      cancel();
-    },
+    resume: loop.resume,
+    stop: loop.stop,
   };
 }

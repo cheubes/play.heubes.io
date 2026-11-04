@@ -75,7 +75,7 @@ Extraction d'une boucle à pas fixe commune depuis Delta et Leap (voir "Boucle d
 
 **Critère :** Delta et Leap se jouent comme avant ; `vitest run` passe.
 
-**Statut :** à faire.
+**Statut :** fait.
 
 **Prompt :**
 ```
