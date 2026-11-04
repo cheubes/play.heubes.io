@@ -10,8 +10,9 @@ import {
   solidContact,
   vectorFromAngle,
 } from './geometry';
-import { distanceField, nextCell } from './pathing';
+import { distanceField, fieldAt, isBefore, nextCell } from './pathing';
 import {
+  CELL_SIZE,
   ENEMY_HEALTH,
   ENEMY_RADIUS,
   ENEMY_SPEED,
@@ -24,7 +25,7 @@ import {
   THROW_RECOVER_TICKS,
   WINDUP_TICKS,
 } from './types';
-import type { Enemy, EnemyType, Hero, Level, MeleeType, Projectile, Vector } from './types';
+import type { Enemy, EnemyType, Hero, Level, MeleeType, Position, Projectile, Vector } from './types';
 
 export interface Strike {
   type: MeleeType;
@@ -66,31 +67,77 @@ function inReach(level: Level, enemy: Enemy, hero: Hero): boolean {
 }
 
 // Puppets walk from cell center to cell center, so that they turn around pillars without cutting their corners:
-// before moving towards the next cell, they line up with the center of their own cell.
-function walkTarget(level: Level, enemy: Enemy, hero: Hero): Vector | undefined {
+// before moving towards the next cell, they line up with the center of their own cell, unless they are close enough
+// to it to pass between the pillars on either side.
+function walkTarget(
+  level: Level,
+  enemy: Enemy,
+  others: readonly Enemy[],
+  hero: Hero,
+  aligned: boolean,
+): Vector | undefined {
   const cell = cellOf(enemy);
   const heroCell = cellOf(hero);
   if (cell.row === heroCell.row && cell.col === heroCell.col) {
     return hero;
   }
-  const next = nextCell(distanceField(level, heroCell), cell, hero);
+  const isOccupied = (position: Position): boolean =>
+    others.some((other) => {
+      const occupied = cellOf(other);
+      return other.id !== enemy.id && occupied.row === position.row && occupied.col === position.col;
+    });
+  const next = nextCell(distanceField(level, heroCell), cell, hero, isOccupied);
   if (next === undefined) {
     return undefined;
   }
   const center = cellCenter(cell);
-  if (next.row !== cell.row && enemy.x !== center.x) {
+  const slack = Math.max(0, CELL_SIZE / 2 - ENEMY_RADIUS[enemy.type]);
+  if (aligned && next.row !== cell.row && Math.abs(enemy.x - center.x) > slack) {
     return { x: center.x, y: enemy.y };
   }
-  if (next.col !== cell.col && enemy.y !== center.y) {
+  if (aligned && next.col !== cell.col && Math.abs(enemy.y - center.y) > slack) {
     return { x: enemy.x, y: center.y };
   }
   return cellCenter(next);
 }
 
-function walk(level: Level, enemy: Enemy, others: readonly Enemy[], hero: Hero): Vector {
-  const target = walkTarget(level, enemy, hero);
-  const gap = target === undefined ? 0 : Math.sqrt(distanceSquared(enemy, target));
-  if (target === undefined || gap === 0) {
+function blockingContact(
+  enemy: Enemy,
+  end: Vector,
+  others: readonly Enemy[],
+  hero: Hero,
+): { stop: number; obstacle: Enemy | undefined } {
+  let stop = segmentCircleContact(enemy, end, hero, ENEMY_RADIUS[enemy.type] + HERO_RADIUS, true) ?? 1;
+  let obstacle: Enemy | undefined;
+  for (const other of others) {
+    if (other.id === enemy.id) {
+      continue;
+    }
+    const contact = segmentCircleContact(enemy, end, other, ENEMY_RADIUS[enemy.type] + ENEMY_RADIUS[other.type], true);
+    if (contact !== undefined && contact < stop) {
+      stop = contact;
+      obstacle = other;
+    }
+  }
+  return { stop, obstacle };
+}
+
+function isFree(level: Level, enemy: Enemy, point: Vector, others: readonly Enemy[], hero: Hero): boolean {
+  const radius = ENEMY_RADIUS[enemy.type];
+  return (
+    distanceSquared(point, hero) >= (radius + HERO_RADIUS) ** 2 &&
+    others.every(
+      (other) => other.id === enemy.id || distanceSquared(point, other) >= (radius + ENEMY_RADIUS[other.type]) ** 2,
+    ) &&
+    solidContact(level, enemy, point, radius) === undefined
+  );
+}
+
+// A puppet that would brush against another one is pushed onto its contact circle, as long as it still gets closer to
+// its target: puppets slip past each other instead of sticking together.
+function walkTowards(level: Level, enemy: Enemy, target: Vector, others: readonly Enemy[], hero: Hero): Vector {
+  const gap = Math.sqrt(distanceSquared(enemy, target));
+  if (gap === 0) {
     return enemy;
   }
   const end = moveAlong(
@@ -98,14 +145,39 @@ function walk(level: Level, enemy: Enemy, others: readonly Enemy[], hero: Hero):
     { x: target.x - enemy.x, y: target.y - enemy.y },
     Math.min(ENEMY_SPEED[enemy.type], gap),
   );
-  let stop = segmentCircleContact(enemy, end, hero, ENEMY_RADIUS[enemy.type] + HERO_RADIUS, true) ?? 1;
-  for (const other of others) {
-    if (other.id !== enemy.id) {
-      const radius = ENEMY_RADIUS[enemy.type] + ENEMY_RADIUS[other.type];
-      stop = Math.min(stop, segmentCircleContact(enemy, end, other, radius, true) ?? 1);
-    }
+  const { stop, obstacle } = blockingContact(enemy, end, others, hero);
+  const moved = pointOnSegment(enemy, end, stop);
+  if (obstacle === undefined || moved.x !== enemy.x || moved.y !== enemy.y) {
+    return moved;
   }
-  return pointOnSegment(enemy, end, stop);
+  const offset = { x: end.x - obstacle.x, y: end.y - obstacle.y };
+  const length = Math.hypot(offset.x, offset.y);
+  const radius = ENEMY_RADIUS[enemy.type] + ENEMY_RADIUS[obstacle.type];
+  const outward = (value: number): number => Math.sign(value) * Math.ceil(Math.abs((value * radius) / length));
+  const pushed = { x: obstacle.x + outward(offset.x), y: obstacle.y + outward(offset.y) };
+  const closer = distanceSquared(pushed, target) < distanceSquared(enemy, target);
+  return length > 0 && closer && isFree(level, enemy, pushed, others, hero) ? pushed : enemy;
+}
+
+// A puppet only gives way to the hero and to the puppets closer to the hero (along the floor, then by id): the front
+// puppet is never held up by another one, so that a crowd of puppets always moves on. When lining up with the center
+// of its cell is blocked, a puppet heads straight for the next cell.
+function walk(level: Level, enemy: Enemy, others: readonly Enemy[], hero: Hero): Vector {
+  const target = walkTarget(level, enemy, others, hero, true);
+  if (target === undefined) {
+    return enemy;
+  }
+  const field = distanceField(level, cellOf(hero));
+  const rank = (puppet: Enemy): [number, number] => [fieldAt(field, cellOf(puppet)), puppet.id];
+  const ahead = others.filter((other) => other.id !== enemy.id && isBefore(rank(other), rank(enemy)));
+  const moved = walkTowards(level, enemy, target, ahead, hero);
+  if (moved.x !== enemy.x || moved.y !== enemy.y) {
+    return moved;
+  }
+  const direct = walkTarget(level, enemy, others, hero, false);
+  return direct === undefined || (direct.x === target.x && direct.y === target.y)
+    ? enemy
+    : walkTowards(level, enemy, direct, ahead, hero);
 }
 
 function act(level: Level, enemy: Enemy, others: readonly Enemy[], hero: Hero): Enemy {

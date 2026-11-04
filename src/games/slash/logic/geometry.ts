@@ -190,3 +190,13 @@ export function solidContact(level: Level, origin: Vector, end: Vector, radius: 
   }
   return contact;
 }
+
+export function segmentDistanceSquared(point: Vector, origin: Vector, end: Vector): number {
+  const motion = { x: end.x - origin.x, y: end.y - origin.y };
+  const length = motion.x * motion.x + motion.y * motion.y;
+  const fraction =
+    length === 0
+      ? 0
+      : Math.min(1, Math.max(0, ((point.x - origin.x) * motion.x + (point.y - origin.y) * motion.y) / length));
+  return distanceSquared(point, { x: origin.x + fraction * motion.x, y: origin.y + fraction * motion.y });
+}

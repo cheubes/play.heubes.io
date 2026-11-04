@@ -56,24 +56,44 @@ export function fieldAt(field: readonly number[], position: Position): number {
   return field[cellIndex(position)] ?? Infinity;
 }
 
-// The neighboring cell closest to the target in the field; between equals, the one whose center is closest to
-// `goal`, then the first in the order up, right, down, left.
-export function nextCell(field: readonly number[], from: Position, goal: Vector): Position | undefined {
-  let best: Position | undefined;
-  let bestDistance = fieldAt(field, from);
-  let bestGap = Infinity;
+// The neighboring cell a puppet walks to: a free cell closer to the target in the field, or else a free cell as close,
+// so that it walks around a puppet in its way; between equals, the closest to the target in the field, then the one
+// whose center is closest to `goal`, then the first in the order up, right, down, left.
+export function nextCell(
+  field: readonly number[],
+  from: Position,
+  goal: Vector,
+  isOccupied: (position: Position) => boolean,
+): Position | undefined {
+  let best: { cell: Position; key: [number, number, number] } | undefined;
+  const current = fieldAt(field, from);
   for (const offset of NEIGHBORS) {
     const neighbor = { row: from.row + offset.row, col: from.col + offset.col };
     if (neighbor.row < 0 || neighbor.row >= ARENA_SIZE || neighbor.col < 0 || neighbor.col >= ARENA_SIZE) {
       continue;
     }
     const distance = fieldAt(field, neighbor);
-    const gap = distanceSquared(cellCenter(neighbor), goal);
-    if (distance < bestDistance || (distance === bestDistance && best !== undefined && gap < bestGap)) {
-      best = neighbor;
-      bestDistance = distance;
-      bestGap = gap;
+    if (distance > current || distance === Infinity || isOccupied(neighbor)) {
+      continue;
+    }
+    const key: [number, number, number] = [
+      distance === current ? 1 : 0,
+      distance,
+      distanceSquared(cellCenter(neighbor), goal),
+    ];
+    if (best === undefined || isBefore(key, best.key)) {
+      best = { cell: neighbor, key };
     }
   }
-  return best;
+  return best?.cell;
+}
+
+export function isBefore(first: readonly number[], second: readonly number[]): boolean {
+  for (const [index, value] of first.entries()) {
+    const other = second[index] as number;
+    if (value !== other) {
+      return value < other;
+    }
+  }
+  return false;
 }

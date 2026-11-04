@@ -33,7 +33,7 @@ import {
   WAVE_DELAY_TICKS,
   WAVE_MARKS_TICKS,
 } from './types';
-import type { Enemy, Hero, Level, Projectile, SlashState, StepInput, Vector } from './types';
+import type { DashPreview, Enemy, Hero, Level, Projectile, SlashState, StepInput, Vector } from './types';
 
 type Contact = { fraction: number; enemy: Enemy } | { fraction: number; projectile: Projectile };
 
@@ -111,34 +111,43 @@ function startDash(hero: Hero, requested: Vector | null): Hero {
   return { ...hero, request: request.remaining > 1 ? { ...request, remaining: request.remaining - 1 } : null };
 }
 
-function advanceDash(level: Level, state: SlashState): { state: SlashState; cut: Set<number> } {
-  const { hero } = state;
-  const cut = new Set<number>();
-  if (hero.dash === null) {
-    return { state, cut };
-  }
-  const { dir, travelled } = hero.dash;
-  const length = Math.min(DASH_SPEED, DASH_LENGTH - travelled);
-  const origin = { x: hero.x, y: hero.y };
+interface DashTrace {
+  end: Vector;
+  stop: number | undefined;
+  shielded: boolean;
+  cut: Set<number>;
+  removed: Set<Projectile>;
+}
+
+function traceDash(
+  level: Level,
+  origin: Vector,
+  dir: Vector,
+  length: number,
+  enemies: readonly Enemy[],
+  projectiles: readonly Projectile[],
+  includeOrigin: boolean,
+): DashTrace {
   const end = moveAlong(origin, dir, length);
   let stop = solidContact(level, origin, end, HERO_RADIUS);
   let shielded = false;
 
   const contacts: Contact[] = [];
-  for (const enemy of state.enemies) {
-    const fraction = segmentCircleContact(origin, end, enemy, HERO_RADIUS + ENEMY_RADIUS[enemy.type], travelled === 0);
+  for (const enemy of enemies) {
+    const fraction = segmentCircleContact(origin, end, enemy, HERO_RADIUS + ENEMY_RADIUS[enemy.type], includeOrigin);
     if (fraction !== undefined) {
       contacts.push({ fraction, enemy });
     }
   }
-  for (const projectile of state.projectiles) {
-    const fraction = segmentCircleContact(origin, end, projectile, HERO_RADIUS + PROJECTILE_RADIUS, travelled === 0);
+  for (const projectile of projectiles) {
+    const fraction = segmentCircleContact(origin, end, projectile, HERO_RADIUS + PROJECTILE_RADIUS, includeOrigin);
     if (fraction !== undefined) {
       contacts.push({ fraction, projectile });
     }
   }
   contacts.sort((first, second) => first.fraction - second.fraction);
 
+  const cut = new Set<number>();
   const removed = new Set<Projectile>();
   for (const contact of contacts) {
     if (stop !== undefined && contact.fraction > stop) {
@@ -154,6 +163,43 @@ function advanceDash(level: Level, state: SlashState): { state: SlashState; cut:
       cut.add(contact.enemy.id);
     }
   }
+  return { end, stop, shielded, cut, removed };
+}
+
+function bounce(level: Level, contactPoint: Vector, dir: Vector): Vector {
+  return moveUntilSolid(level, contactPoint, moveAlong(contactPoint, dir, -SHIELD_BOUNCE));
+}
+
+// The whole dash traced at once against the current enemies, for the aiming line and the reference strategy.
+export function previewDash(level: Level, state: SlashState, dir: Vector): DashPreview {
+  const origin = { x: state.hero.x, y: state.hero.y };
+  const { end, stop, shielded, cut } = traceDash(level, origin, dir, DASH_LENGTH, state.enemies, [], true);
+  if (stop === undefined) {
+    return { end, shield: null, cut: [...cut] };
+  }
+  const contactPoint = pointOnSegment(origin, end, stop);
+  return shielded
+    ? { end: bounce(level, contactPoint, dir), shield: contactPoint, cut: [...cut] }
+    : { end: contactPoint, shield: null, cut: [...cut] };
+}
+
+function advanceDash(level: Level, state: SlashState): { state: SlashState; cut: Set<number> } {
+  const { hero } = state;
+  if (hero.dash === null) {
+    return { state, cut: new Set() };
+  }
+  const { dir, travelled } = hero.dash;
+  const length = Math.min(DASH_SPEED, DASH_LENGTH - travelled);
+  const origin = { x: hero.x, y: hero.y };
+  const { end, stop, shielded, cut, removed } = traceDash(
+    level,
+    origin,
+    dir,
+    length,
+    state.enemies,
+    state.projectiles,
+    travelled === 0,
+  );
 
   let nextHero: Hero;
   if (stop === undefined) {
@@ -168,7 +214,7 @@ function advanceDash(level: Level, state: SlashState): { state: SlashState; cut:
     const contactPoint = pointOnSegment(origin, end, stop);
     nextHero = {
       ...hero,
-      ...(shielded ? moveUntilSolid(level, contactPoint, moveAlong(contactPoint, dir, -SHIELD_BOUNCE)) : contactPoint),
+      ...(shielded ? bounce(level, contactPoint, dir) : contactPoint),
       dash: null,
       cooldown: DASH_COOLDOWN_TICKS,
       stun: shielded ? STUN_TICKS : hero.stun,

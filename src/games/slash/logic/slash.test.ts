@@ -396,9 +396,19 @@ describe('walking and attacking', () => {
     const states = run(OPEN_ARENA, playing(OPEN_ARENA, { enemies: [first, second] }), 200, () => IDLE);
     for (const state of states) {
       const [front, back] = state.enemies as [Enemy, Enemy];
-      expect(back.x - front.x).toBeGreaterThanOrEqual(192);
-      expect(front.x - state.hero.x).toBeGreaterThanOrEqual(180);
+      expect(Math.hypot(back.x - front.x, back.y - front.y)).toBeGreaterThanOrEqual(192);
+      expect(Math.hypot(front.x - state.hero.x, front.y - state.hero.y)).toBeGreaterThanOrEqual(180);
+      expect(Math.hypot(back.x - state.hero.x, back.y - state.hero.y)).toBeGreaterThanOrEqual(180);
     }
+  });
+
+  it('AC-06: a puppet held up by another one waits behind it, then walks on', () => {
+    const front = enemy('puppet', 888, HERO_Y, { recover: FROZEN });
+    const back = enemy('puppet', 1080, HERO_Y);
+    const states = run(OPEN_ARENA, playing(OPEN_ARENA, { enemies: [front, back] }), 30, () => IDLE);
+    expect(at(states, 30).enemies[1]).toMatchObject({ x: 1080, y: HERO_Y });
+    const freed = run(OPEN_ARENA, { ...at(states, 30), enemies: [at(states, 30).enemies[1] as Enemy] }, 1, () => IDLE);
+    expect(at(freed, 1).enemies[0]?.x).toBe(1074);
   });
 });
 

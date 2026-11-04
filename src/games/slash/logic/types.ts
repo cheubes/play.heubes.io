@@ -105,6 +105,12 @@ export interface SlashState {
   outcome: 'playing' | 'won' | 'lost';
 }
 
+export interface DashPreview {
+  end: Vector;
+  shield: Vector | null;
+  cut: number[];
+}
+
 export interface StepInput {
   aiming: boolean;
   dash: Vector | null;
