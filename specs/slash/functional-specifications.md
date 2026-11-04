@@ -77,7 +77,7 @@ Les deux orientations sont prises en charge : l'arène est carrée et mise à l
 
 - Le ralenti à la visée, et le démarrage au premier geste, laissent le temps de lire la scène et de viser.
 - Les attaques s'annoncent par leur forme, pas seulement par leur couleur : la zone qui va être frappée est un secteur au contour épais, hachuré, qui se remplit jusqu'à la frappe ; un lanceur qui prépare un tir montre une ligne pointillée.
-- Chaque type de pantin a sa silhouette (pantin rond, porteur de bouclier avec un arc épais du côté du bouclier, lanceur à long bras, colosse deux fois plus grand) ; un colosse touché perd un de ses deux fils, visible.
+- Chaque type de pantin a sa silhouette (pantin rond, porteur de bouclier avec un arc épais du côté du bouclier, lanceur à long bras, colosse une fois et demie plus grand) ; un colosse touché perd un de ses deux fils, visible.
 - La ligne de visée montre le point d'arrivée du trait et s'interrompt, avec une marque, sur le premier bouclier qui l'arrêterait.
 - Annonces : nouvelle vague ("Wave <n> of <total>." / "Vague <n> sur <total>."), coup reçu ("Hit! <k> hearts left." / "Touché ! Il te reste <k> cœurs.").
 - Limites connues : le jeu demande de voir l'arène et de réagir en temps réel ; la scène n'est pas décrite aux lecteurs d'écran ; il n'y a pas de réglage de difficulté (voir "Hors périmètre").

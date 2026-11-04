@@ -18,7 +18,7 @@ Alternatives écartées :
 ## Boucle de jeu
 
 - La logique avance par pas fixes de 1/60 s de temps de jeu (`step`). La boucle `requestAnimationFrame` accumule le temps réel écoulé, multiplié par 0,2 quand `slowed` est vrai au dernier pas, et applique autant de pas que nécessaire, quatre au plus par image.
-- C'est la troisième boucle à pas fixe du catalogue, après Delta et Leap, qui ont chacune la leur : elle est extraite dans `src/games/shell/loop.ts` (pas fixe, rattrapage borné, interpolation, facteur de vitesse, pause), et Delta et Leap l'adoptent (voir "Structure des fichiers" dans `technical-specifications.md`).
+- La boucle est celle de `src/games/shell/loop.ts` (pas fixe, rattrapage borné, interpolation, facteur de vitesse, pause), extraite de Delta et Leap à la construction de Slash (voir "Utilitaires communs actuels" dans `technical-specifications.md`).
 - Les entrées (visée en cours, trait demandé) sont lues au début de chaque pas.
 - Le rendu interpole les positions entre le pas précédent et le pas courant.
 - `pause()` arrête la boucle, oublie le temps accumulé et abandonne une visée en cours, sans trait ; `resume()` relance la boucle sans rattrapage.
