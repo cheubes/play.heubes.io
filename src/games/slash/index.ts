@@ -21,6 +21,7 @@ import { createArenaLayers, fitArenaLayers, toArena } from './render/canvas';
 import { drawDecor, drawScene, readPalette, type Palette, type SceneFrame } from './render/draw';
 import { createEffects, type Effects } from './render/effects';
 import { bindControls, defaultInputSource, type InputSource } from './render/input';
+import { createSounds } from './render/sounds';
 
 const STEP_DURATION = 1000 / 60;
 const MAX_STEPS_PER_FRAME = 4;
@@ -50,6 +51,7 @@ const slash: GameDefinition = {
     const levels: Level[] = LEVELS.map(parseLevel);
     const layers = createArenaLayers();
     const pluralRules = new Intl.PluralRules(context.locale);
+    const sounds = createSounds(context.audio);
     let level: Level | undefined;
     let loop: FixedStepLoop | undefined;
     let palette: Palette | undefined;
@@ -62,6 +64,8 @@ const slash: GameDefinition = {
     let effects: Effects = createEffects(false);
     let inputSource: InputSource = defaultInputSource();
     let indicatorPlacement = '';
+    // Strings cut since the start of the current dash: each one is plucked a little higher.
+    let cutsInDash = 0;
     // Result of the finished level, until the end animation hands it to the host.
     let pendingResult: LevelResult | undefined;
 
@@ -97,6 +101,7 @@ const slash: GameDefinition = {
 
     function announceWave(state: SlashState): void {
       if (level) {
+        sounds.wave();
         context.announce(t('announce.wave', { number: state.wave + 1, total: level.waves.length }));
       }
     }
@@ -193,6 +198,11 @@ const slash: GameDefinition = {
     }
 
     function react(before: SlashState, state: SlashState): void {
+      sounds.aim(state.slowed);
+      if (state.hero.dash && !before.hero.dash) {
+        cutsInDash = 0;
+        sounds.dash();
+      }
       if (before.hero.dash || state.hero.dash) {
         effects.trail({ x: before.hero.x, y: before.hero.y }, { x: state.hero.x, y: state.hero.y });
       }
@@ -202,11 +212,18 @@ const slash: GameDefinition = {
         if (!next) {
           effects.cut(stringPoint(enemy));
           effects.collapse(enemy);
+          sounds.cut(cutsInDash++);
         } else if (next.health < enemy.health) {
           effects.cut(stringPoint(next));
+          sounds.cut(cutsInDash++);
         }
       }
+      const earlier = new Map(before.enemies.map((enemy) => [enemy.id, enemy]));
+      if (state.enemies.some((enemy) => enemy.windup !== null && !earlier.get(enemy.id)?.windup)) {
+        sounds.windup();
+      }
       if (state.hero.stun > 0 && before.hero.stun === 0) {
+        sounds.shield();
         const { hero } = state;
         const shield = state.enemies
           .filter((enemy) => enemy.type === 'shield')
@@ -223,6 +240,7 @@ const slash: GameDefinition = {
         effects.arrive(arrived.map((enemy) => enemy.id));
       }
       if (state.hero.hearts < before.hero.hearts) {
+        sounds.hit();
         if (!reducedMotion) {
           layers.element.animate(
             SHAKE.map((offset) => ({ transform: `translate(${offset})` })),
@@ -260,6 +278,12 @@ const slash: GameDefinition = {
         waveCount: level.waves.length,
       };
       pendingResult = getLevelResult(t, run, saveResult(context.storage, level.id, run));
+      sounds.aim(false);
+      if (run.outcome === 'won') {
+        sounds.victory();
+      } else {
+        sounds.defeat();
+      }
       effects.end(run.outcome);
       if (reducedMotion) {
         effects.finish();
@@ -273,6 +297,8 @@ const slash: GameDefinition = {
       shownStats = '';
       indicatorPlacement = '';
       pendingResult = undefined;
+      cutsInDash = 0;
+      sounds.aim(false);
       heroFacing = -90;
       palette = readPalette(container);
       reducedMotion = context.reducedMotion();
@@ -319,6 +345,7 @@ const slash: GameDefinition = {
       },
       pause() {
         controls.setEnabled(false);
+        sounds.aim(false);
         loop?.pause();
         for (const animation of layers.element.getAnimations()) {
           animation.pause();
@@ -344,6 +371,7 @@ const slash: GameDefinition = {
       },
       destroy() {
         loop?.stop();
+        sounds.aim(false);
         container.replaceChildren();
       },
     };
