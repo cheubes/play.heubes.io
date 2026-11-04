@@ -41,13 +41,13 @@ Alternatives écartées :
 | `levels/levels.ts` | Les 20 niveaux. |
 | `render/canvas.ts` | Canvas, densité, mise à l'échelle et rotation, conversion entre écran et carte. |
 | `render/draw.ts` | Dessin des couches. |
-| `render/loop.ts` | Boucle à pas fixe, interpolation, début et fin de niveau. |
+| `render/loop.ts` | Boucle de jeu sur `src/games/shell/loop.ts` : départ différé, ordres appliqués entre deux pas, fin de niveau. |
 | `render/input.ts` | Pointeur et clavier. |
 | `render/effects.ts` | Ondes de prise, victoire, défaite. |
 | `render/sounds.ts` | Synthèse des sons. |
 | `index.ts` | `GameDefinition`. |
 
-Utilitaires communs : `fitCellSize` ne s'applique pas (pas de grille) ; la sélection au clavier commune (`src/games/shell/selection.ts`, issue de Prism) sert au curseur, avec les centres des bassins en coordonnées d'écran ; les statuts des niveaux viennent de `src/games/shell/unlock.ts`, partagé avec Leap.
+Utilitaires communs : `fitCellSize` ne s'applique pas (pas de grille) ; la sélection au clavier commune (`src/games/shell/selection.ts`, issue de Prism) sert au curseur, avec les centres des bassins en coordonnées d'écran ; les statuts des niveaux viennent de `src/games/shell/unlock.ts`, partagé avec Leap ; la boucle à pas fixe vient de `src/games/shell/loop.ts`, partagée avec Leap : l'attente de départ y est un facteur de vitesse nul.
 
 ## Contrôles
 

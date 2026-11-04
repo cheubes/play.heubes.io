@@ -8,7 +8,7 @@ Prérequis : specs du jeu validées, branche `game/slash` créée depuis `dev`.
 
 **Critère :** AC-01 à AC-04 et AC-08 couverts par des tests ; `vitest run` passe.
 
-**Statut :** à faire.
+**Statut :** fait.
 
 **Prompt :**
 ```
@@ -29,7 +29,7 @@ Critère de fin : vitest run passe.
 
 **Critère :** AC-05 à AC-07, AC-09 et AC-10 couverts par des tests ; `vitest run` passe.
 
-**Statut :** à faire.
+**Statut :** fait.
 
 **Prompt :**
 ```
@@ -47,7 +47,7 @@ Critère de fin : vitest run passe.
 
 **Critère :** AC-12 passe pour les 20 niveaux, en moins de 10 secondes.
 
-**Statut :** à faire.
+**Statut :** fait.
 
 **Prompt :**
 ```
@@ -75,7 +75,7 @@ Extraction d'une boucle à pas fixe commune depuis Delta et Leap (voir "Boucle d
 
 **Critère :** Delta et Leap se jouent comme avant ; `vitest run` passe.
 
-**Statut :** à faire.
+**Statut :** fait.
 
 **Prompt :**
 ```
@@ -97,7 +97,7 @@ complète, pause, reprise).
 
 **Critère :** "Play" lance le niveau 1, la simulation tourne et s'affiche conformément à la charte ; AC-16 et AC-17 vérifiés à la main.
 
-**Statut :** à faire.
+**Statut :** fait.
 
 **Prompt :**
 ```
@@ -121,7 +121,7 @@ paysage.
 
 **Critère :** AC-13, AC-14 et AC-15 vérifiés à la main, sur desktop et sur mobile.
 
-**Statut :** à faire.
+**Statut :** fait.
 
 **Prompt :**
 ```
@@ -139,7 +139,7 @@ Critère de fin : AC-13, AC-14 et AC-15 vérifiés dans le navigateur, desktop 
 
 **Critère :** AC-11 couvert par des tests ; AC-18 vérifié à la main ; la progression survit à un rechargement ; la réinitialisation fonctionne.
 
-**Statut :** à faire.
+**Statut :** fait.
 
 **Prompt :**
 ```
@@ -160,7 +160,7 @@ sélecteur à zéro.
 
 **Critère :** chaque son se déclenche au bon moment, respecte le réglage "Son" et se coupe en pause ; tous les critères [manuel] revérifiés sur un téléphone réel.
 
-**Statut :** à faire.
+**Statut :** fait.
 
 **Prompt :**
 ```
@@ -184,4 +184,4 @@ critères d'acceptation sont vérifiés.
 
 Relecture de cohérence de l'ensemble des specs (voir "Avant chaque commit" dans `CLAUDE.md`), mise à jour de "Points tranchés à l'implémentation", ajout de Slash aux crédits de "About" s'il utilise des assets tiers (aucun prévu), fusion de `game/slash` sur `dev`. Le jeu est publié à la prochaine fusion de `dev` sur `main`.
 
-**Statut :** à faire.
+**Statut :** fait.

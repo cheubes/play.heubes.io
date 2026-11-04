@@ -49,7 +49,7 @@ Critère de fin : vitest run passe, le test AC-11 prend moins de 10 secondes.
 
 ## 3. Reprise d'un niveau dans le socle
 
-Le socle gagne la reprise d'un niveau en cours (voir "Reprise d'un niveau" dans `game-page.md` et "Contrat d'un jeu" dans `technical-specifications.md`), si Coffer ne l'a pas déjà ajoutée ; sinon, cette étape se limite à la boucle commune, si besoin. Si Slash n'a pas encore extrait la boucle commune, elle est extraite ici, comme décrit à l'étape 4 de `specs/slash/BUILD-PLAN.md`.
+Le socle gagne la reprise d'un niveau en cours (voir "Reprise d'un niveau" dans `game-page.md` et "Contrat d'un jeu" dans `technical-specifications.md`), si Coffer ne l'a pas déjà ajoutée ; sinon, cette étape est sans objet.
 
 **Critère :** les autres jeux fonctionnent comme avant ; un jeu de test qui signale un niveau en cours affiche la marque, "Resume" et la confirmation de recommencement.
 
@@ -64,9 +64,6 @@ cours selon "Reprise d'un niveau" dans specs/game-page.md, le champ inProgress d
 ("Contrat d'un jeu" dans specs/technical-specifications.md) et la marque du sélecteur
 ("Sélecteur de niveaux" dans specs/style-guide.md). Vérifie que les autres jeux ne sont pas
 affectés.
-
-Si src/games/shell/loop.ts n'existe pas encore, extrais d'abord la boucle commune comme décrit
-à l'étape 4 de specs/slash/BUILD-PLAN.md, en me proposant les modifications de specs.
 
 Critère de fin : vitest run passe ; les autres jeux vérifiés dans le navigateur ; la marque,
 "Resume" et la confirmation vérifiées avec un niveau en cours simulé.

@@ -18,7 +18,7 @@ Alternatives écartées :
 
 ## Boucle de jeu
 
-La boucle à pas fixe commune (`src/games/shell/loop.ts`, extraite par Slash) : pas de 1/60 s, rattrapage borné, interpolation des positions entre deux cases, pause sans rattrapage. Les entrées sont lues au début de chaque pas. Si Slash n'est pas encore construit, l'extraction se fait à l'étape 3 de ce plan, dans les mêmes termes.
+La boucle à pas fixe commune (`src/games/shell/loop.ts`, extraite par Slash) : pas de 1/60 s, rattrapage borné, interpolation des positions entre deux cases, pause sans rattrapage. Les entrées sont lues au début de chaque pas.
 
 ## Organisation du code
 
