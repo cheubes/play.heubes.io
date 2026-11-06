@@ -7,5 +7,18 @@
   "actions": {
     "lantern": "Lantern",
     "room": "Room"
+  },
+  "announce": {
+    "room": "Room {number} of {total}.",
+    "found": "Found: {item}.",
+    "oil-low": "Oil running low.",
+    "caught": "Caught! Back to the room entrance."
+  },
+  "items": {
+    "oil": "oil flask",
+    "key": "small key",
+    "great-key": "great key",
+    "wick": "long wick",
+    "shard": "light shard"
   }
 }

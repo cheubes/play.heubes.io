@@ -1,4 +1,5 @@
 import { ROOM_SIZE } from '../logic/types';
+import type { Cell } from '../logic/types';
 
 const MAX_CELL_SIZE = 64;
 // Band of the map and of the items in hand: under the room in portrait, at its right in landscape.
@@ -9,6 +10,7 @@ export const BOARD_CELLS = ROOM_SIZE - 2 + 2 * BORDER;
 
 export interface LanternLayers {
   element: HTMLElement;
+  board: HTMLElement;
   room: CanvasRenderingContext2D;
   scene: CanvasRenderingContext2D;
   darkness: CanvasRenderingContext2D;
@@ -39,7 +41,7 @@ export function createLanternLayers(): LanternLayers {
   const scene = createCanvas(board, 'lantern-layer');
   const darkness = createCanvas(board, 'lantern-layer');
   const strip = createCanvas(element, 'lantern-strip');
-  return { element, room, scene, darkness, strip, cellSize: 0, landscape: false };
+  return { element, board, room, scene, darkness, strip, cellSize: 0, landscape: false };
 }
 
 function sizeCanvas(context: CanvasRenderingContext2D, width: number, height: number): void {
@@ -61,11 +63,8 @@ export function fitLanternLayers(container: HTMLElement, layers: LanternLayers):
   layers.cellSize = cellSize;
   layers.landscape = landscape;
   layers.element.classList.toggle('lantern-landscape', landscape);
-  const board = layers.room.canvas.parentElement;
-  if (board) {
-    board.style.width = `${boardSize}px`;
-    board.style.height = `${boardSize}px`;
-  }
+  layers.board.style.width = `${boardSize}px`;
+  layers.board.style.height = `${boardSize}px`;
   const scale = cellSize * window.devicePixelRatio;
   const offset = (BORDER - 1) * scale;
   for (const context of [layers.room, layers.scene, layers.darkness]) {
@@ -74,4 +73,14 @@ export function fitLanternLayers(container: HTMLElement, layers: LanternLayers):
   }
   sizeCanvas(layers.strip, landscape ? STRIP_SIZE : boardSize, landscape ? boardSize : STRIP_SIZE);
   layers.strip.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+}
+
+// The cell of the room grid under a point given in client coordinates, kept inside the grid.
+export function toCell(layers: LanternLayers, clientX: number, clientY: number): Cell | undefined {
+  if (layers.cellSize === 0) {
+    return undefined;
+  }
+  const box = layers.board.getBoundingClientRect();
+  const clamp = (value: number) => Math.min(Math.max(Math.floor(value), 0), ROOM_SIZE - 1);
+  return [clamp((clientX - box.left) / layers.cellSize + 1 - BORDER), clamp((clientY - box.top) / layers.cellSize + 1 - BORDER)];
 }

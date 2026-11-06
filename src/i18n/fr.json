@@ -48,7 +48,9 @@
       }
     },
     "keys": {
-      "escape": "Échap"
+      "escape": "Échap",
+      "space": "Espace",
+      "backspace": "Retour arrière"
     },
     "hud": {
       "pause": "Pause",

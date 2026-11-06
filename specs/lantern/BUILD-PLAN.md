@@ -95,7 +95,7 @@ portrait et en paysage.
 
 **Critère :** AC-12 et AC-14 vérifiés à la main, sur desktop et sur mobile.
 
-**Statut :** à faire.
+**Statut :** fait.
 
 **Prompt :**
 ```

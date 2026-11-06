@@ -7,5 +7,18 @@
   "actions": {
     "lantern": "Lanterne",
     "room": "Salle"
+  },
+  "announce": {
+    "room": "Salle {number} sur {total}.",
+    "found": "Trouvé : {item}.",
+    "oil-low": "L'huile s'épuise.",
+    "caught": "Attrapé ! Retour à l'entrée de la salle."
+  },
+  "items": {
+    "oil": "fiole d'huile",
+    "key": "petite clé",
+    "great-key": "grande clé",
+    "wick": "mèche longue",
+    "shard": "éclat de lumière"
   }
 }

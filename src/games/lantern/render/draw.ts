@@ -25,12 +25,22 @@ export interface SceneShadow {
   x: number;
   y: number;
   dense: boolean;
+  chasing: boolean;
 }
 
 export interface SceneFrame {
   hero: { x: number; y: number; facing: Direction };
   shadows: SceneShadow[];
   light: ReadonlyMap<string, LightLevel>;
+  // How open the dark is around each cell, from 0 to 1: the lit cells, and those of a lantern being veiled.
+  openings: ReadonlyMap<string, number>;
+  // Share of the usual light reach, as the flame flickers.
+  reach: number;
+  // Where the path being followed ends.
+  target: Cell | null;
+  // The lantern low on oil blinks: true while its flame is hidden.
+  blink: boolean;
+  reducedMotion: boolean;
 }
 
 // In the light, things are painted; in the dark, only their outline is remembered.
@@ -73,6 +83,12 @@ function polygon(context: CanvasRenderingContext2D, points: readonly (readonly [
     }
   }
   context.closePath();
+}
+
+export function drawFlame(context: CanvasRenderingContext2D, x: number, y: number, size: number, color: string): void {
+  flame(context, x, y, size);
+  context.fillStyle = color;
+  context.fill();
 }
 
 function flame(context: CanvasRenderingContext2D, x: number, y: number, size: number): void {
@@ -464,7 +480,7 @@ function drawHero(
   const lanternX = cx + fx * 0.26 - fy * 0.2;
   const lanternY = cy + fy * 0.26 + fx * 0.2;
   circle(context, lanternX, lanternY, 0.09);
-  context.fillStyle = lantern === 'lit' ? palette.flame : palette.memory;
+  context.fillStyle = lantern === 'lit' && !frame.blink ? palette.flame : palette.memory;
   context.fill();
   outline(context, palette.dark, 0.8);
 }
@@ -498,9 +514,13 @@ function drawShadowBody(context: CanvasRenderingContext2D, shadow: SceneShadow, 
   context.restore();
 }
 
-function drawEyes(context: CanvasRenderingContext2D, shadow: SceneShadow, palette: Palette): void {
-  const cx = shadow.x + 0.5;
-  const cy = shadow.y + 0.5;
+// A chasing shadow stretches its eyes towards the explorer; in reduced motion, its eyes only grow bigger.
+function drawEyes(context: CanvasRenderingContext2D, shadow: SceneShadow, frame: SceneFrame, palette: Palette): void {
+  const towards = Math.atan2(frame.hero.y - shadow.y, frame.hero.x - shadow.x);
+  const stretched = shadow.chasing && !frame.reducedMotion;
+  const grown = shadow.chasing && frame.reducedMotion ? 1.4 : 1;
+  const cx = shadow.x + 0.5 + (stretched ? Math.cos(towards) * 0.06 : 0);
+  const cy = shadow.y + 0.5 + (stretched ? Math.sin(towards) * 0.06 : 0);
   const offsets: readonly (readonly [number, number])[] = shadow.dense
     ? [
         [-0.15, -0.02],
@@ -514,7 +534,7 @@ function drawEyes(context: CanvasRenderingContext2D, shadow: SceneShadow, palett
   context.fillStyle = palette.eyes;
   for (const [dx, dy] of offsets) {
     context.beginPath();
-    context.ellipse(cx + dx, cy + dy, 0.055, 0.035, 0, 0, 2 * Math.PI);
+    context.ellipse(cx + dx, cy + dy, (stretched ? 0.1 : 0.055) * grown, 0.035 * grown, stretched ? towards : 0, 0, 2 * Math.PI);
     context.fill();
   }
 }
@@ -648,16 +668,20 @@ export function drawDarkness(
   context.fillRect(0, 0, ROOM_SIZE, ROOM_SIZE);
   context.save();
   context.globalCompositeOperation = 'destination-out';
-  for (const key of frame.light.keys()) {
+  for (const [key, opening] of frame.openings) {
+    const reach = LIGHT_REACH * frame.reach * opening;
+    if (reach <= 0) {
+      continue;
+    }
     const [x, y] = key.split(',').map(Number) as Cell;
     const cx = x + 0.5;
     const cy = y + 0.5;
-    const gradient = context.createRadialGradient(cx, cy, 0, cx, cy, LIGHT_REACH);
+    const gradient = context.createRadialGradient(cx, cy, 0, cx, cy, reach);
     gradient.addColorStop(0, 'black');
     gradient.addColorStop(0.6, 'black');
     gradient.addColorStop(1, 'transparent');
     context.fillStyle = gradient;
-    context.fillRect(cx - LIGHT_REACH, cy - LIGHT_REACH, 2 * LIGHT_REACH, 2 * LIGHT_REACH);
+    context.fillRect(cx - reach, cy - reach, 2 * reach, 2 * reach);
   }
   context.restore();
 
@@ -695,7 +719,15 @@ export function drawDarkness(
     drawHero(context, frame, state.lantern, palette, 'memory');
   }
   for (const shadow of frame.shadows) {
-    drawEyes(context, shadow, palette);
+    drawEyes(context, shadow, frame, palette);
+  }
+  if (frame.target) {
+    circle(context, frame.target[0] + 0.5, frame.target[1] + 0.5, 0.12);
+    context.save();
+    context.globalAlpha = 0.5;
+    context.fillStyle = palette.hero;
+    context.fill();
+    context.restore();
   }
 }
 
