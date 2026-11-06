@@ -7,6 +7,8 @@ export interface LevelEntry {
   id: string;
   label: string;
   status: LevelStatus;
+  // Started and kept by the game, which resumes it on start(levelId).
+  inProgress?: boolean;
 }
 
 export interface GameAction {

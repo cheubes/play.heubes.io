@@ -53,7 +53,7 @@ Le socle gagne la reprise d'un niveau en cours (voir "Reprise d'un niveau" dans 
 
 **Critère :** les autres jeux fonctionnent comme avant ; un jeu de test qui signale un niveau en cours affiche la marque, "Resume" et la confirmation de recommencement.
 
-**Statut :** à faire.
+**Statut :** fait.
 
 **Prompt :**
 ```
