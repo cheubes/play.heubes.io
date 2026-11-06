@@ -73,7 +73,7 @@ Critère de fin : vitest run passe ; les autres jeux vérifiés dans le naviga
 
 **Critère :** "Play" affiche la première salle du donjon 1, éclairée selon `litCells` ; AC-15 et AC-16 vérifiés à la main.
 
-**Statut :** à faire.
+**Statut :** fait.
 
 **Prompt :**
 ```

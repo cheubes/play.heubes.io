@@ -1,0 +1,11 @@
+{
+  "level": "Niveau {number}",
+  "stats": {
+    "oil": "Huile",
+    "shards": "Éclats"
+  },
+  "actions": {
+    "lantern": "Lanterne",
+    "room": "Salle"
+  }
+}
