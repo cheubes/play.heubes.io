@@ -149,7 +149,7 @@ Le libellé affiché d'un donjon est sa position ("Level 3" / "Niveau 3"). Le co
 
 ### Solveur
 
-`logic/solver.ts` fait une recherche en largeur sur les états du donjon sans les ombres ni l'huile : position de l'explorateur, objets, portes, braseros, murs fantômes révélés (la lanterne peut être voilée à tout moment), caisses. Il donne un plus court chemin vers le grand brasero et vers chaque éclat. La partie de référence joue ce plus court chemin en temps réel, lanterne allumée sauf pour révéler un mur fantôme, sans attendre. Le solveur n'est utilisé que par les tests.
+`logic/solver.ts` fait une recherche en largeur sur les états du donjon sans les ombres mobiles ni l'huile : position de l'explorateur, objets, portes, braseros, murs fantômes révélés (la lanterne peut être voilée à tout moment), caisses. Les ombres denses y sont des obstacles fixes tant que l'explorateur n'a pas la mèche longue, et disparaissent ensuite. L'explorateur allume chaque brasero et révèle chaque mur fantôme dès qu'il passe à côté, puisque sans ombres ni huile cela ne fait qu'ouvrir des passages. Il donne un plus court chemin vers le grand brasero et vers chaque éclat. La partie de référence joue ce plus court chemin en temps réel, coups contre les braseros compris, lanterne allumée sauf le temps d'un pas pour révéler un mur fantôme, sans attendre. Le solveur n'est utilisé que par les tests.
 
 ## Données persistées
 

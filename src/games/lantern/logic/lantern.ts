@@ -193,7 +193,7 @@ function crossDoor(level: Level, state: LanternState, door: DoorLink, direction:
   return { ...arrived, checkpoint: snapshot(arrived) };
 }
 
-function tryStep(level: Level, state: LanternState, direction: Direction): LanternState {
+export function tryStep(level: Level, state: LanternState, direction: Direction): LanternState {
   const room = roomOf(level, state.room);
   const turned: LanternState = { ...state, hero: { ...state.hero, facing: direction } };
   const blocked: LanternState = { ...turned, order: stopped(state.order) };
@@ -268,7 +268,7 @@ function isCaught(state: LanternState, heroBefore: Cell, shadowsBefore: readonly
   });
 }
 
-function revealGhostWalls(level: Level, state: LanternState): LanternState {
+export function revealGhostWalls(level: Level, state: LanternState): LanternState {
   if (state.lantern === 'lit') {
     return state;
   }
