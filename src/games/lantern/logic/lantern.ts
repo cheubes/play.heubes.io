@@ -11,7 +11,7 @@ import {
   sameCell,
 } from './pathing';
 import { moveShadows, spawnShadows } from './shadows';
-import { HERO_STEP_TICKS, OIL_BURN_TICKS, OIL_FLASK, OIL_MAX, REVEAL_RANGE, ROOM_SIZE } from './types';
+import { CHECKPOINT_MIN_OIL, HERO_STEP_TICKS, OIL_BURN_TICKS, OIL_FLASK, OIL_MAX, REVEAL_RANGE, ROOM_SIZE } from './types';
 import type { Cell, Direction, DoorLink, DungeonState, Input, LanternState, Level, Order, Shadow } from './types';
 
 function startingState(level: Level): DungeonState {
@@ -57,6 +57,14 @@ function snapshot(state: LanternState): DungeonState {
     runTicks,
     caught,
   };
+}
+
+// A checkpoint always leaves enough oil to set off again: an empty lantern could not light any brazier.
+function withMinimumOil(checkpoint: DungeonState): DungeonState {
+  if (checkpoint.oil >= CHECKPOINT_MIN_OIL) {
+    return checkpoint;
+  }
+  return { ...checkpoint, oil: CHECKPOINT_MIN_OIL, lantern: checkpoint.lantern === 'out' ? 'lit' : checkpoint.lantern };
 }
 
 function enter(level: Level, checkpoint: DungeonState, tick: number): LanternState {
@@ -190,7 +198,7 @@ function crossDoor(level: Level, state: LanternState, door: DoorLink, direction:
     shadows: spawnShadows(roomOf(level, door.to)),
   };
   const arrived = pickUp(level, entered, door.entry);
-  return { ...arrived, checkpoint: snapshot(arrived) };
+  return { ...arrived, checkpoint: withMinimumOil(snapshot(arrived)) };
 }
 
 export function tryStep(level: Level, state: LanternState, direction: Direction): LanternState {

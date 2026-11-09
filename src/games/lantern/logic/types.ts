@@ -8,6 +8,7 @@ export const STRONG_RANGE = 3.5;
 export const OIL_MAX = 100;
 export const OIL_BURN_TICKS = 30;
 export const OIL_FLASK = 40;
+export const CHECKPOINT_MIN_OIL = 30;
 export const REVEAL_RANGE = 2.5;
 export const SHARD_COUNT = 3;
 

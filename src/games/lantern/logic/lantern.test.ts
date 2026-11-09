@@ -579,6 +579,21 @@ describe('checkpoints', () => {
     expect(resumed.checkpoint).toBe(checkpoint);
   });
 
+  it('AC-08: a checkpoint guarantees 30 oil, and relights a lantern that was out', () => {
+    const enter = (changes: Partial<LanternState>) => step(level, { ...createState(level), ...changes }, { hold: 'right' });
+    const low = enter({ oil: 5 });
+    expect(low.oil).toBe(5);
+    expect(low.checkpoint).toMatchObject({ oil: 30, lantern: 'lit' });
+    const veiled = enter({ oil: 5, lantern: 'veiled' });
+    expect(veiled.checkpoint).toMatchObject({ oil: 30, lantern: 'veiled' });
+    expect(enter({ oil: 64 }).checkpoint.oil).toBe(64);
+
+    const empty = enter({ oil: 0, lantern: 'out' });
+    expect(empty).toMatchObject({ oil: 0, lantern: 'out' });
+    expect(empty.checkpoint).toMatchObject({ oil: 30, lantern: 'lit' });
+    expect(step(level, empty, { backToEntrance: true })).toMatchObject({ oil: 30, lantern: 'lit' });
+  });
+
   it('AC-08: lighting the great brazier completes the dungeon', () => {
     const great = single({ 4: '...HB...' });
     const complete = step(great, createState(great), { hold: 'right' });

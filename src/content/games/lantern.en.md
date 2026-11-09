@@ -12,7 +12,7 @@ Tap where you want to go, or hold a direction. Shadows can't stand the light, bu
 
 | Action | Keyboard | Mouse | Touch |
 |---|---|---|---|
-| Go to a cell | | Click the cell: the explorer takes the shortest way there | Tap the cell: the explorer takes the shortest way there |
+| Go to a cell | Not applicable | Click the cell: the explorer takes the shortest way there | Tap the cell: the explorer takes the shortest way there |
 | Walk in a direction | Hold an arrow | Hold the button and drag in the direction | Put your finger down, drag in the direction, then hold it |
 | Veil or relight the lantern | `Space` | Lantern button | Lantern button |
 | Go back to the room entrance | `Backspace` | Room button | Room button |

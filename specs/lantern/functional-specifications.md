@@ -25,7 +25,7 @@ Le temps de jeu avance par pas fixes de 1/60 s. Les valeurs numériques (vitesse
 9. Objets, ramassés en marchant dessus : fiole d'huile (remplit en partie la lanterne, et la rallume si elle était vide), petite clé, grande clé, mèche longue (la lanterne devient une source forte), éclat de lumière.
 10. Portes : une porte ouverte se franchit ; une porte à serrure s'ouvre au contact avec une petite clé, qui est consommée, et reste ouverte ; la porte du grand brasero s'ouvre avec la grande clé, qui reste en main ; une porte scellée s'ouvre quand tous les braseros de sa salle sont allumés, ou tant que toutes les plaques de sa salle sont pressées (par une caisse ou par l'explorateur).
 11. Murs fantômes : ils ressemblent à des murs. Un mur fantôme proche de l'explorateur pendant que la lanterne est voilée ou vide se révèle pour de bon et devient franchissable.
-12. Point de reprise : en entrant dans une salle, l'état du donjon est enregistré. Il sert quand une ombre attrape l'explorateur, quand le joueur demande à revenir à l'entrée de la salle (par exemple après avoir coincé une caisse), et quand il reprend le donjon plus tard (voir "Progression").
+12. Point de reprise : en entrant dans une salle, l'état du donjon est enregistré, avec au moins 30 d'huile (une lanterne vide y est rallumée). Il sert quand une ombre attrape l'explorateur, quand le joueur demande à revenir à l'entrée de la salle (par exemple après avoir coincé une caisse), et quand il reprend le donjon plus tard (voir "Progression").
 13. Recommencer reprend le donjon depuis le début, après confirmation, et efface sa partie en cours.
 
 ## Contrôles
@@ -107,7 +107,7 @@ Controls / Contrôles : le tableau de la section "Contrôles", traduit.
 - **AC-05** [test] Une ombre qui atteint l'explorateur l'attrape : l'état revient au point de reprise de la salle et le compteur de captures augmente de 1 ; revenir à l'entrée de la salle restaure le même état sans augmenter le compteur.
 - **AC-06** [test] Les portes suivent la règle 10 : clés consommées, porte du grand brasero, portes scellées par les braseros ou par les plaques.
 - **AC-07** [test] Un mur fantôme proche de l'explorateur, lanterne voilée ou vide, se révèle et devient franchissable, pour le reste du donjon.
-- **AC-08** [test] Le point de reprise est enregistré à l'entrée de chaque salle ; reprendre un donjon restaure exactement cet état ; allumer le grand brasero termine le donjon.
+- **AC-08** [test] Le point de reprise est enregistré à l'entrée de chaque salle, avec au moins 30 d'huile, une lanterne vide y étant rallumée ; reprendre un donjon restaure exactement cet état ; allumer le grand brasero termine le donjon.
 - **AC-09** [test] Deux simulations d'un même donjon avec la même suite d'entrées donnent exactement le même état à chaque pas.
 - **AC-10** [test] Sans sauvegarde, le donjon 1 est `available` et les suivants `locked` ; terminer le donjon n rend le donjon n+1 `available` ; un donjon terminé une fois avec ses trois éclats est `perfect` ; un donjon commencé est signalé en cours, et ne l'est plus une fois terminé ou recommencé.
 - **AC-11** [test] Chaque donjon du jeu est valide (voir "Contraintes de validation" dans `game-model.md`) : le grand brasero et les trois éclats sont atteignables, aucun point de reprise atteignable n'est une impasse, et la partie de référence se termine sans capture.

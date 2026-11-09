@@ -12,7 +12,7 @@ Touche l'endroit où tu veux aller, ou maintiens une direction. Les ombres ne su
 
 | Action | Clavier | Souris | Tactile |
 |---|---|---|---|
-| Aller à une case | | Clique la case : l'explorateur y va par le plus court chemin | Touche la case : l'explorateur y va par le plus court chemin |
+| Aller à une case | Sans objet | Clique la case : l'explorateur y va par le plus court chemin | Touche la case : l'explorateur y va par le plus court chemin |
 | Avancer dans une direction | Maintiens une flèche | Maintiens le bouton et glisse dans la direction | Pose le doigt, glisse dans la direction, puis maintiens-le |
 | Voiler ou rallumer la lanterne | `Espace` | Bouton Lanterne | Bouton Lanterne |
 | Revenir à l'entrée de la salle | `Retour arrière` | Bouton Salle | Bouton Salle |
