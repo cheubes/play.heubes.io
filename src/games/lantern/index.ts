@@ -1,12 +1,13 @@
 import { startFixedStepLoop, type FixedStepLoop } from '../shell/loop';
-import type { GameDefinition, HudStat } from '../shell/types';
+import type { GameDefinition, HudStat, LevelResult } from '../shell/types';
 import { LEVELS } from './levels/levels';
 import { createState, step } from './logic/lantern';
 import { parseLevel, placeId, positionKey, roomOf } from './logic/level-parser';
 import { litCells } from './logic/light';
 import { sameCell } from './logic/pathing';
-import { NORMAL_RANGE, STRONG_RANGE } from './logic/types';
-import type { Cell, Input, LanternState, Level, LightLevel, Movement } from './logic/types';
+import { clearCheckpoint, getLevelEntries, getLevelResult, parseSave, saveCheckpoint, saveCompletion } from './logic/progress';
+import { NORMAL_RANGE, ROOM_SIZE, SHARD_COUNT, STRONG_RANGE } from './logic/types';
+import type { Cell, DungeonState, Input, LanternState, Level, LightLevel, Movement } from './logic/types';
 import { createLanternLayers, fitLanternLayers, toCell } from './render/canvas';
 import { drawDarkness, drawRoom, drawScene, drawStrip, readPalette, roomKey, type Palette, type SceneFrame } from './render/draw';
 import { createEffects, type Effects } from './render/effects';
@@ -14,8 +15,10 @@ import { bindControls } from './render/input';
 
 const STEP_DURATION = 1000 / 60;
 const MAX_STEPS_PER_FRAME = 4;
-const SHARDS = 3;
 const LOW_OIL = 20;
+// Cells the light of the victory crosses during its animation: the diagonal of a room.
+const VICTORY_REACH = 12;
+const DUNGEONS: readonly Level[] = LEVELS.map(parseLevel);
 
 // Where something moving between two cells is drawn: alpha is the share of the next step already elapsed.
 function along(move: Movement | null, x: number, y: number, alpha: number): { x: number; y: number } {
@@ -34,6 +37,10 @@ function cellOf(key: string): Cell {
 }
 
 const lantern: GameDefinition = {
+  getLevels(storage) {
+    return getLevelEntries(DUNGEONS, parseSave(storage.read(), DUNGEONS));
+  },
+
   actions: [
     { id: 'lantern', icon: 'flame', labelKey: 'actions.lantern', shortcut: ' ' },
     { id: 'room', icon: 'door-open', labelKey: 'actions.room', shortcut: 'Backspace' },
@@ -41,7 +48,6 @@ const lantern: GameDefinition = {
 
   create(context) {
     const { container, t, hud, signal } = context;
-    const levels: Level[] = LEVELS.map(parseLevel);
     const layers = createLanternLayers();
     let level: Level | undefined;
     let loop: FixedStepLoop | undefined;
@@ -51,6 +57,8 @@ const lantern: GameDefinition = {
     // Light of the braziers alone, while the lantern is being veiled or relit.
     let brazierLight: ReadonlyMap<string, LightLevel> | undefined;
     let actions: Input = {};
+    // Result of the finished dungeon, until the victory animation hands it to the host.
+    let pendingResult: LevelResult | undefined;
     let reducedMotion = false;
     let effects: Effects = createEffects(false);
     let lastAlpha = 0;
@@ -62,13 +70,18 @@ const lantern: GameDefinition = {
 
     const controls = bindControls(container, signal, {
       toCell: (clientX, clientY) => toCell(layers, clientX, clientY),
-      onInput: () => effects.finish(),
+      onInput: finishEffects,
     });
+
+    function finishEffects(): void {
+      effects.finish();
+      handOver();
+    }
 
     function showStats(state: LanternState): void {
       const stats: HudStat[] = [
         { id: 'oil', label: t('stats.oil'), value: String(state.oil) },
-        { id: 'shards', label: t('stats.shards'), value: `${state.shards.length}/${SHARDS}` },
+        { id: 'shards', label: t('stats.shards'), value: `${state.shards.length}/${SHARD_COUNT}` },
       ];
       const key = stats.map((stat) => stat.value).join('|');
       if (key !== shownStats) {
@@ -87,8 +100,8 @@ const lantern: GameDefinition = {
 
     // How open the dark is around each cell. While the lantern is veiled or relit, its light closes on the explorer
     // or opens from it, the braziers' light staying as it is.
-    function openings(state: LanternState): ReadonlyMap<string, number> {
-      const result = new Map([...light.keys()].map((key) => [key, 1]));
+    function openings(state: LanternState, shown: ReadonlyMap<string, LightLevel>): ReadonlyMap<string, number> {
+      const result = new Map([...shown.keys()].map((key) => [key, 1]));
       const change = effects.lanternLight();
       if (!level || !change) {
         return result;
@@ -105,7 +118,26 @@ const lantern: GameDefinition = {
       return result;
     }
 
+    // At the victory, the light spreads from the great brazier until the whole room is lit.
+    function shownLight(): ReadonlyMap<string, LightLevel> {
+      const progress = effects.ending();
+      if (progress === undefined) {
+        return light;
+      }
+      const [x, y] = cellOf(level?.greatBrazier?.split('/')[1] ?? '');
+      const shown = new Map(light);
+      for (let row = 1; row <= ROOM_SIZE - 2; row++) {
+        for (let col = 1; col <= ROOM_SIZE - 2; col++) {
+          if (Math.hypot(col - x, row - y) <= progress * VICTORY_REACH) {
+            shown.set(positionKey([col, row]), 'normal');
+          }
+        }
+      }
+      return shown;
+    }
+
     function sceneFrame(state: LanternState, alpha: number): SceneFrame {
+      const shown = shownLight();
       const path = state.order && 'path' in state.order ? state.order.path : undefined;
       return {
         hero: { ...along(state.move, state.hero.x, state.hero.y, alpha), facing: state.hero.facing },
@@ -114,8 +146,8 @@ const lantern: GameDefinition = {
           dense: shadow.dense,
           chasing: shadow.chasing,
         })),
-        light,
-        openings: openings(state),
+        light: shown,
+        openings: openings(state, shown),
         reach: effects.reach(),
         target: path?.at(-1) ?? null,
         blink: state.lantern === 'lit' && state.oil < LOW_OIL && effects.blink(),
@@ -174,6 +206,7 @@ const lantern: GameDefinition = {
       }
       const sameRoom = sameCell(before.room, state.room);
       if (!sameRoom) {
+        saveCheckpoint(context.storage, DUNGEONS, next.id, state.checkpoint);
         effects.slide(layers.board, state.hero.facing);
         announceRoom(state);
       }
@@ -206,18 +239,40 @@ const lantern: GameDefinition = {
       }
     }
 
-    function begin(next: Level): void {
+    function handOver(): void {
+      if (pendingResult && effects.ending() === 1) {
+        const result = pendingResult;
+        pendingResult = undefined;
+        loop?.stop();
+        controls.setEnabled(false);
+        context.complete(result);
+      }
+    }
+
+    // Saved as soon as the dungeon ends, so that leaving during the victory animation keeps the progress.
+    function end(next: Level, state: LanternState): void {
+      saveCompletion(context.storage, DUNGEONS, next.id, state.shards.length);
+      pendingResult = getLevelResult(t, { runTicks: state.runTicks, shards: state.shards.length, caught: state.caught });
+      effects.victory(cellOf(next.greatBrazier?.split('/')[1] ?? ''));
+      if (reducedMotion) {
+        effects.finish();
+      }
+      handOver();
+    }
+
+    function begin(next: Level, resume?: DungeonState): void {
       loop?.stop();
       level = next;
       actions = {};
+      pendingResult = undefined;
       shownStats = '';
       brazierLight = undefined;
       palette = readPalette(container);
       reducedMotion = context.reducedMotion();
       effects = createEffects(reducedMotion);
       controls.setEnabled(true);
-      hud.setLevelLabel(t('level', { number: levels.indexOf(next) + 1 }));
-      current = createState(next);
+      hud.setLevelLabel(t('level', { number: DUNGEONS.indexOf(next) + 1 }));
+      current = createState(next, resume);
       light = litCells(next, current);
       showStats(current);
       announceRoom(current);
@@ -236,20 +291,30 @@ const lantern: GameDefinition = {
           light = litCells(next, current);
           react(next, before, current);
           showStats(current);
-          return current.outcome !== 'playing';
+          if (current.outcome === 'playing') {
+            return false;
+          }
+          end(next, current);
+          return true;
         },
         frame(alpha, elapsed) {
           effects.advance(elapsed);
           draw(alpha);
+          handOver();
         },
       });
     }
 
     return {
       start(levelId) {
-        const next = levels.find((candidate) => candidate.id === levelId) ?? levels[0];
-        if (next) {
-          begin(next);
+        const next = DUNGEONS.find((candidate) => candidate.id === levelId) ?? DUNGEONS[0];
+        if (!next) {
+          return;
+        }
+        const resume = parseSave(context.storage.read(), DUNGEONS).inProgress[next.id];
+        begin(next, resume);
+        if (!resume && current) {
+          saveCheckpoint(context.storage, DUNGEONS, next.id, current.checkpoint);
         }
       },
       pause() {
@@ -260,7 +325,7 @@ const lantern: GameDefinition = {
         }
       },
       resume() {
-        controls.setEnabled(current?.outcome === 'playing');
+        controls.setEnabled(pendingResult !== undefined || current?.outcome === 'playing');
         loop?.resume();
         for (const animation of layers.element.getAnimations({ subtree: true })) {
           animation.play();
@@ -268,11 +333,12 @@ const lantern: GameDefinition = {
       },
       restart() {
         if (level) {
+          clearCheckpoint(context.storage, DUNGEONS, level.id);
           begin(level);
         }
       },
       action(actionId) {
-        effects.finish();
+        finishEffects();
         if (actionId === 'lantern') {
           actions = { ...actions, toggleLantern: true };
         } else if (actionId === 'room') {

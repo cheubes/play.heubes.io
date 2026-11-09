@@ -2,7 +2,9 @@
   "level": "Niveau {number}",
   "stats": {
     "oil": "Huile",
-    "shards": "Éclats"
+    "shards": "Éclats",
+    "time": "Temps",
+    "caught": "Captures"
   },
   "actions": {
     "lantern": "Lanterne",
@@ -20,5 +22,12 @@
     "great-key": "grande clé",
     "wick": "mèche longue",
     "shard": "éclat de lumière"
+  },
+  "result": {
+    "perfect": "Parfait ! Les trois éclats sont à toi.",
+    "hidden": {
+      "one": "Le grand brasero brûle de nouveau. Il reste 1 éclat caché dans le noir.",
+      "other": "Le grand brasero brûle de nouveau. Il reste {hidden} éclats cachés dans le noir."
+    }
   }
 }

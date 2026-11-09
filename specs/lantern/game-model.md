@@ -162,7 +162,7 @@ interface LanternSave {
 }
 ```
 
-- Le point de reprise est écrit à chaque entrée dans une salle, et effacé quand le donjon est terminé ou recommencé.
+- Le point de reprise est écrit à chaque entrée dans une salle, et effacé quand le donjon est terminé ou recommencé ; après un recommencement, il n'est de nouveau écrit qu'à l'entrée dans une autre salle.
 - Les entrées du sélecteur viennent de `getUnlockEntries` (`src/games/shell/unlock.ts`), avec `allShards` comme règle du statut `perfect`, et la marque "en cours" pour les donjons présents dans `inProgress`.
 - Une entrée dont l'`id` n'existe plus dans `levels.ts` est ignorée, et un point de reprise illisible ou incohérent avec le donjon est effacé.
 

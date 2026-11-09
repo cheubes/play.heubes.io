@@ -10,7 +10,7 @@ const ARROWS: Record<string, Direction> = {
 
 export interface ControlsHost {
   toCell(clientX: number, clientY: number): Cell | undefined;
-  // Every input, before it is handled: it finishes the decorative effects in progress.
+  // Every input, before it is handled: it finishes the decorative effects in progress, and may disable the controls.
   onInput(): void;
 }
 
@@ -43,6 +43,8 @@ export function bindControls(container: HTMLElement, signal: AbortSignal, host: 
   let pending: Input = {};
   // Arrows held down, the last one pressed at the end: it wins.
   const arrows: Direction[] = [];
+  // The last arrow pressed since the previous step, so that a press shorter than a step still counts.
+  let pressed: Direction | null = null;
   let pointer: Pointer | undefined;
 
   function held(): Direction | null {
@@ -69,6 +71,9 @@ export function bindControls(container: HTMLElement, signal: AbortSignal, host: 
         return;
       }
       host.onInput();
+      if (!enabled) {
+        return;
+      }
       container.setPointerCapture(event.pointerId);
       pointer = { id: event.pointerId, anchorX: event.clientX, anchorY: event.clientY, dragged: false, direction: null };
     },
@@ -132,12 +137,16 @@ export function bindControls(container: HTMLElement, signal: AbortSignal, host: 
         return;
       }
       host.onInput();
+      if (!enabled) {
+        return;
+      }
       if (arrow !== undefined) {
         const index = arrows.indexOf(arrow);
         if (index >= 0) {
           arrows.splice(index, 1);
         }
         arrows.push(arrow);
+        pressed = arrow;
       } else if (event.key === ' ') {
         pending = { ...pending, toggleLantern: true };
       } else {
@@ -162,9 +171,10 @@ export function bindControls(container: HTMLElement, signal: AbortSignal, host: 
 
   return {
     take() {
-      const direction = held();
+      const direction = held() ?? pressed;
       const input = direction === null ? pending : { ...pending, hold: direction };
-      pending = {};
+      pending = direction !== null && held() === null ? { hold: null } : {};
+      pressed = null;
       return input;
     },
     setEnabled(value) {
@@ -172,6 +182,7 @@ export function bindControls(container: HTMLElement, signal: AbortSignal, host: 
       if (!value) {
         endPointer();
         arrows.length = 0;
+        pressed = null;
         pending = { hold: null };
       }
     },

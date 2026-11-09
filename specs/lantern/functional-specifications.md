@@ -60,7 +60,7 @@ Pousser une caisse, ouvrir une porte, allumer un brasero ou ramasser un objet se
 - HUD : "Oil" / "Huile" (de 0 à 100) et "Shards" / "Éclats" (`1/3`). Actions de jeu : "Lantern" / "Lanterne" et "Room" / "Salle" (revenir à l'entrée de la salle).
 - Panneau de fin de niveau : temps, éclats, fois où l'explorateur a été attrapé ("Caught" / "Captures").
 - Message du résultat parfait : "Perfect! All three shards are yours." / "Parfait ! Les trois éclats sont à toi."
-- Message sinon : "The great brazier burns again. <n> shards are still hidden in the dark." / "Le grand brasero brûle de nouveau. Il reste <n> éclats cachés dans le noir." (n vaut 1 ou 2 ; "1 shard is still hidden" / "Il reste 1 éclat caché" au singulier, sous une clé distincte.)
+- Message sinon : "The great brazier burns again. <n> shards are still hidden in the dark." / "Le grand brasero brûle de nouveau. Il reste <n> éclats cachés dans le noir." (n vaut de 1 à 3 ; "1 shard is still hidden" / "Il reste 1 éclat caché" au singulier, sous une clé distincte.)
 
 ## Écrans et états propres au jeu
 

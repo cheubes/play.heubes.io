@@ -112,7 +112,7 @@ Critère de fin : AC-12 et AC-14 vérifiés dans le navigateur, desktop et mobi
 
 **Critère :** AC-10 couvert par des tests ; AC-13 et AC-17 vérifiés à la main ; la réinitialisation efface aussi les parties en cours.
 
-**Statut :** à faire.
+**Statut :** fait.
 
 **Prompt :**
 ```

@@ -2,7 +2,9 @@
   "level": "Level {number}",
   "stats": {
     "oil": "Oil",
-    "shards": "Shards"
+    "shards": "Shards",
+    "time": "Time",
+    "caught": "Caught"
   },
   "actions": {
     "lantern": "Lantern",
@@ -20,5 +22,12 @@
     "great-key": "great key",
     "wick": "long wick",
     "shard": "light shard"
+  },
+  "result": {
+    "perfect": "Perfect! All three shards are yours.",
+    "hidden": {
+      "one": "The great brazier burns again. 1 shard is still hidden in the dark.",
+      "other": "The great brazier burns again. {hidden} shards are still hidden in the dark."
+    }
   }
 }
