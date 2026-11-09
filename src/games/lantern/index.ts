@@ -4,14 +4,15 @@ import { LEVELS } from './levels/levels';
 import { createState, step } from './logic/lantern';
 import { parseLevel, placeId, positionKey, roomOf } from './logic/level-parser';
 import { litCells } from './logic/light';
-import { sameCell } from './logic/pathing';
+import { isDoorOpen, sameCell } from './logic/pathing';
 import { clearCheckpoint, getLevelEntries, getLevelResult, parseSave, saveCheckpoint, saveCompletion } from './logic/progress';
-import { NORMAL_RANGE, ROOM_SIZE, SHARD_COUNT, STRONG_RANGE } from './logic/types';
+import { CHASE_DISTANCE, NORMAL_RANGE, ROOM_SIZE, SHARD_COUNT, STRONG_RANGE } from './logic/types';
 import type { Cell, DungeonState, Input, LanternState, Level, LightLevel, Movement } from './logic/types';
 import { createLanternLayers, fitLanternLayers, toCell } from './render/canvas';
 import { drawDarkness, drawRoom, drawScene, drawStrip, readPalette, roomKey, type Palette, type SceneFrame } from './render/draw';
 import { createEffects, type Effects } from './render/effects';
 import { bindControls } from './render/input';
+import { createSounds } from './render/sounds';
 
 const STEP_DURATION = 1000 / 60;
 const MAX_STEPS_PER_FRAME = 4;
@@ -61,6 +62,7 @@ const lantern: GameDefinition = {
     let pendingResult: LevelResult | undefined;
     let reducedMotion = false;
     let effects: Effects = createEffects(false);
+    const sounds = createSounds(context.audio);
     let lastAlpha = 0;
     let shownStats = '';
     let drawnRoom = '';
@@ -197,8 +199,53 @@ const lantern: GameDefinition = {
       return cells;
     }
 
+    // Whether a door has just opened, by a key or by its seal, and whether it is the great one.
+    function openedDoor(next: Level, before: LanternState, state: LanternState): { heavy: boolean } | undefined {
+      const doors = [...roomOf(next, before.room).doors.values()];
+      const unlocked = doors.find((door) => state.opened.has(door.id) && !before.opened.has(door.id));
+      if (unlocked) {
+        return { heavy: unlocked.kind === 'great' };
+      }
+      const unsealed = doors.some(
+        (door) =>
+          door.kind.startsWith('sealed') &&
+          sameCell(before.room, state.room) &&
+          isDoorOpen(next, state, door) &&
+          !isDoorOpen(next, before, door),
+      );
+      return unsealed ? { heavy: false } : undefined;
+    }
+
+    // From 0, when no shadow is chasing, up to 1 when the nearest one in chase is on the explorer.
+    function chaseCloseness(state: LanternState): number {
+      const distances = state.shadows
+        .filter((shadow) => shadow.chasing)
+        .map((shadow) => Math.hypot(shadow.x - state.hero.x, shadow.y - state.hero.y));
+      return distances.length === 0 ? 0 : Math.max(0.1, 1 - Math.min(...distances) / (CHASE_DISTANCE + 1));
+    }
+
+    function playSounds(next: Level, before: LanternState, state: LanternState, braziers: readonly Cell[]): void {
+      if (state.move !== null && state.move !== before.move && state.move.remaining === state.move.duration) {
+        sounds.step();
+      }
+      if (state.move !== null && state.crates !== before.crates) {
+        sounds.crate();
+      }
+      if (before.lantern !== state.lantern && state.lantern !== 'out') {
+        sounds.shutter();
+      }
+      if (braziers.some((cell) => placeId(state.room, cell) !== next.greatBrazier)) {
+        sounds.brazier();
+      }
+      const door = openedDoor(next, before, state);
+      if (door) {
+        sounds.door(door.heavy);
+      }
+    }
+
     function react(next: Level, before: LanternState, state: LanternState): void {
       if (state.caught > before.caught) {
+        sounds.capture();
         brazierLight = undefined;
         effects.capture(along(before.move, before.hero.x, before.hero.y, 1));
         context.announce(t('announce.caught'));
@@ -225,16 +272,19 @@ const lantern: GameDefinition = {
       if (before.lantern !== state.lantern || !sameRoom || braziers.length > 0) {
         brazierLight = undefined;
       }
+      playSounds(next, before, state, braziers);
       for (const id of state.taken) {
         if (!before.taken.has(id)) {
           const [roomPosition = '', cell = ''] = id.split('/');
           const item = next.rooms.get(roomPosition)?.items.get(cell);
           if (item) {
+            sounds.item(item);
             context.announce(t('announce.found', { item: t(`items.${item}`) }));
           }
         }
       }
       if (before.oil >= LOW_OIL && state.oil < LOW_OIL) {
+        sounds.lowOil();
         context.announce(t('announce.oil-low'));
       }
     }
@@ -252,6 +302,8 @@ const lantern: GameDefinition = {
     // Saved as soon as the dungeon ends, so that leaving during the victory animation keeps the progress.
     function end(next: Level, state: LanternState): void {
       saveCompletion(context.storage, DUNGEONS, next.id, state.shards.length);
+      sounds.stop();
+      sounds.victory();
       pendingResult = getLevelResult(t, { runTicks: state.runTicks, shards: state.shards.length, caught: state.caught });
       effects.victory(cellOf(next.greatBrazier?.split('/')[1] ?? ''));
       if (reducedMotion) {
@@ -262,6 +314,7 @@ const lantern: GameDefinition = {
 
     function begin(next: Level, resume?: DungeonState): void {
       loop?.stop();
+      sounds.stop();
       level = next;
       actions = {};
       pendingResult = undefined;
@@ -292,6 +345,8 @@ const lantern: GameDefinition = {
           react(next, before, current);
           showStats(current);
           if (current.outcome === 'playing') {
+            sounds.flame(current.lantern === 'lit');
+            sounds.whisper(chaseCloseness(current));
             return false;
           }
           end(next, current);
@@ -352,6 +407,7 @@ const lantern: GameDefinition = {
       },
       destroy() {
         loop?.stop();
+        sounds.stop();
         container.replaceChildren();
       },
     };
