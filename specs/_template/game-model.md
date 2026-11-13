@@ -1,27 +1,27 @@
-# Modèle de jeu : <Titre du jeu>
+# Game model: <Game title>
 
-> Modèle à copier dans `specs/<slug>/`. Décrit les données du jeu indépendamment du rendu : c'est le contrat de `src/games/<slug>/logic/`.
+> Template to copy into `specs/<slug>/`. Describes the game's data independently of the rendering: it is the contract of `src/games/<slug>/logic/`.
 
-## Entités
+## Entities
 
-> Éléments du jeu (pièces, cases, ennemis...), avec leurs attributs et leurs valeurs possibles.
+> Elements of the game (pieces, cells, enemies...), with their attributes and their possible values.
 
-## État de jeu
+## Game state
 
-> Structure de l'état d'une partie en cours (indicatif en TypeScript si utile). Ce qui est conservé pour l'annulation, le cas échéant.
+> Structure of the state of a play session in progress (indicative TypeScript if useful). What is kept for undo, if applicable.
 
 ## Transitions
 
-> Actions du joueur et événements, et leur effet sur l'état. Algorithmes de résolution quand ils ne sont pas triviaux (ordre de traitement, cas limites).
+> Player actions and events, and their effect on the state. Resolution algorithms when they are not trivial (processing order, edge cases).
 
-## Contenu
+## Content
 
-> Niveaux ou contenu du jeu : format d'encodage, emplacement des fichiers, identifiants stables, liste ou principes de construction. Dépendance éventuelle à la langue.
+> Levels or game content: encoding format, file location, stable identifiers, list or construction principles. Possible dependency on the language.
 
-## Données persistées
+## Persisted data
 
-> Contenu de `data` dans l'enveloppe commune (voir "Persistance" dans `data-model.md`), numéro de version, migrations.
+> Content of `data` in the shared envelope (see "Persistence" in `data-model.md`), version number, migrations.
 
-## Contraintes de validation
+## Validation constraints
 
-> Règles vérifiées par les tests sur le contenu (validité, résolubilité des niveaux...).
+> Rules checked by the tests on the content (validity, solvability of the levels...).

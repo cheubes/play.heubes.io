@@ -1,188 +1,188 @@
-# Plan de construction : Delta
+# Build plan: Delta
 
-Neuf étapes, chacune démontrable avant de passer à la suivante. Specs du jeu : `functional-specifications.md`, `game-model.md`, `technical-specifications.md`, `style-guide.md` de ce dossier.
+Nine steps, each one demonstrable before moving on to the next. Game specs: `functional-specifications.md`, `game-model.md`, `technical-specifications.md`, `style-guide.md` in this folder.
 
-Prérequis : specs du jeu validées, Fold fusionné sur `dev`, branche `game/delta` créée depuis `dev`.
+Prerequisites: game specs validated, Fold merged into `dev`, branch `game/delta` created from `dev`.
 
 ## 1. Simulation
 
-**Critère :** AC-01 à AC-07 et AC-09 couverts par des tests ; `vitest run` passe.
+**Criterion:** AC-01 to AC-07 and AC-09 covered by tests; `vitest run` passes.
 
-**Statut :** fait.
+**Status:** done.
 
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 1 de specs/delta/BUILD-PLAN.md : simulation de Delta.
+Implement step 1 of specs/delta/BUILD-PLAN.md: simulation of Delta.
 
-Crée src/games/delta/logic/ (types.ts, level-parser.ts, random.ts, simulation.ts) en suivant
-specs/delta/game-model.md ("Déroulement d'un pas") et les règles de
-specs/delta/functional-specifications.md. Le rival ne joue pas encore (decide n'existe pas) :
-le pas 2 est sauté.
+Create src/games/delta/logic/ (types.ts, level-parser.ts, random.ts, simulation.ts) following
+specs/delta/game-model.md ("How a tick runs") and the rules of
+specs/delta/functional-specifications.md. The rival does not play yet (decide does not exist):
+step 2 of the tick is skipped.
 
-Écris les tests de AC-01 à AC-07 et AC-09 (noms préfixés par l'identifiant du critère), sur de
-petites cartes construites dans les tests. Pas de rendu à cette étape.
+Write the tests of AC-01 to AC-07 and AC-09 (names prefixed with the criterion identifier), on
+small maps built in the tests. No rendering at this step.
 
-Critère de fin : vitest run passe.
-```
-
-## 2. Stratégie du rival
-
-**Critère :** AC-08 couvert par des tests ; `vitest run` passe.
-
-**Statut :** fait.
-
-**Prompt :**
-```
-Implémente l'étape 2 de specs/delta/BUILD-PLAN.md : stratégie du rival.
-
-Crée src/games/delta/logic/strategy.ts (decide, voir "Stratégie" dans specs/delta/game-model.md)
-et branche-le dans step (pas 2).
-
-Écris les tests de AC-08 : un cas par phase (menace, renfort, poursuite, attaque, relais,
-réserve) et un cas d'égalité départagée par le générateur.
-
-Critère de fin : vitest run passe.
+Done when: vitest run passes.
 ```
 
-## 3. Niveaux et validation
+## 2. Rival strategy
 
-**Critère :** AC-11 passe pour les 20 niveaux, en moins de 10 secondes.
+**Criterion:** AC-08 covered by tests; `vitest run` passes.
 
-**Statut :** fait.
+**Status:** done.
 
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 3 de specs/delta/BUILD-PLAN.md : niveaux de Delta.
+Implement step 2 of specs/delta/BUILD-PLAN.md: rival strategy.
 
-Crée src/games/delta/levels/levels.ts. Conçois 20 niveaux selon "Progression" dans
-specs/delta/functional-specifications.md, en t'aidant de la stratégie de référence pour
-mesurer la difficulté (temps de victoire, marge). Propose-moi des critères de difficulté et
-d'intérêt avant de concevoir les niveaux, et consigne ceux retenus, ainsi que tout ajustement
-des constantes, dans "Points tranchés à l'implémentation"
+Create src/games/delta/logic/strategy.ts (decide, see "Strategy" in specs/delta/game-model.md)
+and wire it into step (step 2 of the tick).
+
+Write the tests of AC-08: one case per phase (threat, reinforcement, pursuit, attack, relay,
+hold) and one case of a tie broken by the generator.
+
+Done when: vitest run passes.
+```
+
+## 3. Levels and validation
+
+**Criterion:** AC-11 passes for the 20 levels, in less than 10 seconds.
+
+**Status:** done.
+
+**Prompt:**
+```
+Implement step 3 of specs/delta/BUILD-PLAN.md: levels of Delta.
+
+Create src/games/delta/levels/levels.ts. Design 20 levels according to "Progression" in
+specs/delta/functional-specifications.md, using the reference strategy to
+measure the difficulty (victory time, margin). Propose difficulty and
+interest criteria to me before designing the levels, and record the ones chosen, as well as any adjustment
+of the constants, in "Implementation decisions"
 (specs/delta/technical-specifications.md).
 
-Écris le test AC-11 (toutes les "Contraintes de validation" de game-model.md).
+Write the AC-11 test (all the "Validation constraints" of game-model.md).
 
-Présente-moi la liste des niveaux (id, mécaniques, bassins, temps de la stratégie de
-référence) avant de conclure.
+Show me the list of levels (id, mechanics, basins, time of the reference
+strategy) before wrapping up.
 
-Critère de fin : vitest run passe, le test AC-11 prend moins de 10 secondes.
+Done when: vitest run passes, the AC-11 test takes less than 10 seconds.
 ```
 
-## 4. Rendu et boucle de jeu
+## 4. Rendering and game loop
 
-**Critère :** "Play" lance le niveau 1, la simulation tourne et s'affiche conformément à la charte ; AC-13, AC-15 et AC-16 vérifiés à la main.
+**Criterion:** "Play" starts level 1, the simulation runs and is displayed consistently with the style guide; AC-13, AC-15 and AC-16 checked by hand.
 
-**Statut :** fait.
+**Status:** done.
 
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 4 de specs/delta/BUILD-PLAN.md : rendu et boucle de Delta.
+Implement step 4 of specs/delta/BUILD-PLAN.md: rendering and loop of Delta.
 
-Crée src/games/delta/index.ts (GameDefinition), render/canvas.ts, render/draw.ts,
-render/loop.ts et delta.css, en suivant "Rendu" et "Boucle de jeu" dans
-specs/delta/technical-specifications.md et specs/delta/style-guide.md. Crée le fichier de
-contenu minimal (src/content/games/delta.en.md et .fr.md) et une couverture provisoire.
-Statistiques du HUD (temps, bassins).
+Create src/games/delta/index.ts (GameDefinition), render/canvas.ts, render/draw.ts,
+render/loop.ts and delta.css, following "Rendering" and "Game loop" in
+specs/delta/technical-specifications.md and specs/delta/style-guide.md. Create the minimal
+content file (src/content/games/delta.en.md and .fr.md) and a temporary cover.
+HUD statistics (time, basins).
 
-Pas encore de contrôles : pour vérifier, fais jouer la stratégie de référence pour le joueur
-derrière un paramètre de développement, retiré à l'étape suivante.
+No controls yet: to check, have the reference strategy play for the player
+behind a development parameter, removed at the next step.
 
-Critère de fin : la page /delta/ affiche une partie qui se déroule ; AC-13, AC-15 et AC-16
-vérifiés dans le navigateur, avec une carte de 14 bassins, en portrait et en paysage.
-```
-
-## 5. Contrôles et effets
-
-Delta est le premier jeu après Prism à avoir besoin de la sélection au clavier : `nextSelection` est extraite de Prism vers `src/games/shell/selection.ts` dans cette étape (voir "Utilitaires communs actuels" dans `technical-specifications.md`).
-
-**Critère :** AC-12 et AC-14 vérifiés à la main, sur desktop et sur mobile.
-
-**Statut :** fait.
-
-**Prompt :**
-```
-Implémente l'étape 5 de specs/delta/BUILD-PLAN.md : contrôles et effets de Delta.
-
-Crée src/games/delta/render/input.ts et render/effects.ts selon "Contrôles" et "Animations"
-dans specs/delta/technical-specifications.md. Retire le paramètre de développement de
-l'étape 4. Ajoute les annonces de "Accessibilité" dans specs/delta/functional-specifications.md.
-
-Critère de fin : AC-12 et AC-14 vérifiés dans le navigateur, desktop et mobile.
+Done when: the /delta/ page shows a play session in progress; AC-13, AC-15 and AC-16
+checked in the browser, with a 14-basin map, in portrait and in landscape.
 ```
 
-## 6. Échec de niveau et progression
+## 5. Controls and effects
 
-Le socle gagne une fin de niveau en échec (voir "Fin de niveau" dans `game-page.md` et "Contrat d'un jeu" dans `technical-specifications.md`), puis Delta branche sa progression.
+Delta is the first game after Prism to need keyboard selection: `nextSelection` is extracted from Prism into `src/games/shell/selection.ts` in this step (see "Current shared utilities" in `technical-specifications.md`).
 
-**Critère :** les autres jeux fonctionnent comme avant ; AC-10 couvert par des tests ; AC-17 vérifié à la main ; la progression survit à un rechargement ; la réinitialisation fonctionne.
+**Criterion:** AC-12 and AC-14 checked by hand, on desktop and on mobile.
 
-**Statut :** fait.
+**Status:** done.
 
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 6 de specs/delta/BUILD-PLAN.md : échec de niveau et progression de Delta.
+Implement step 5 of specs/delta/BUILD-PLAN.md: controls and effects of Delta.
 
-1. Dans le socle (src/games/shell/, src/components/game-ui/, src/i18n/), ajoute le statut
-   'failed' à LevelResult et le panneau d'échec, selon "Fin de niveau" dans
-   specs/game-page.md et "Panneaux" dans specs/style-guide.md. Vérifie que Tilt, Prism,
-   Fold et Leap ne sont pas affectés.
-2. La logique de statuts de Delta est la même que celle de Leap (src/games/leap/logic/progress.ts) :
-   extrais-la dans src/games/shell/, adapte Leap et ses tests, et mets à jour
-   specs/technical-specifications.md ("Utilitaires communs actuels"), specs/leap/game-model.md,
-   specs/leap/technical-specifications.md et specs/delta/game-model.md. Propose-moi ces
-   modifications de specs avant de les appliquer. Puis crée src/games/delta/logic/progress.ts
-   (voir "Données persistées" dans specs/delta/game-model.md), getLevels, complete() avec les résultats et messages de
-   "Statistiques et résultats" (specs/delta/functional-specifications.md), animations de
-   victoire et de défaite.
+Create src/games/delta/render/input.ts and render/effects.ts according to "Controls" and "Animations"
+in specs/delta/technical-specifications.md. Remove the development parameter of
+step 4. Add the announcements of "Accessibility" in specs/delta/functional-specifications.md.
 
-Écris les tests de AC-10.
-
-Critère de fin : vitest run passe, tests de Leap compris ; AC-17 vérifié ; gagner un niveau déverrouille le suivant,
-y compris après rechargement ; une défaite ne change rien ; la réinitialisation remet le
-sélecteur à zéro.
+Done when: AC-12 and AC-14 checked in the browser, desktop and mobile.
 ```
 
-## 7. Son
+## 6. Level failure and progression
 
-**Critère :** chaque son se déclenche au bon moment, respecte le réglage "Son" et se coupe en pause.
+The shared core gains a failed end of level (see "End of level" in `game-page.md` and "Game contract" in `technical-specifications.md`), then Delta wires up its progression.
 
-**Statut :** fait.
+**Criterion:** the other games work as before; AC-10 covered by tests; AC-17 checked by hand; progression survives a reload; the reset works.
 
-**Prompt :**
+**Status:** done.
+
+**Prompt:**
 ```
-Implémente l'étape 7 de specs/delta/BUILD-PLAN.md : sons de Delta.
+Implement step 6 of specs/delta/BUILD-PLAN.md: level failure and progression of Delta.
 
-Crée src/games/delta/render/sounds.ts selon "Son" (specs/delta/technical-specifications.md)
-et "Sons" (style-guide.md), connecté à context.audio.output().
+1. In the shared core (src/games/shell/, src/components/game-ui/, src/i18n/), add the
+   'failed' status to LevelResult and the failure panel, according to "End of level" in
+   specs/game-page.md and "Panels" in specs/style-guide.md. Check that Tilt, Prism,
+   Fold and Leap are not affected.
+2. Delta's status logic is the same as Leap's (src/games/leap/logic/progress.ts):
+   extract it into src/games/shell/, adapt Leap and its tests, and update
+   specs/technical-specifications.md ("Current shared utilities"), specs/leap/game-model.md,
+   specs/leap/technical-specifications.md and specs/delta/game-model.md. Propose these
+   spec changes to me before applying them. Then create src/games/delta/logic/progress.ts
+   (see "Persisted data" in specs/delta/game-model.md), getLevels, complete() with the results and messages of
+   "Statistics and results" (specs/delta/functional-specifications.md), victory and
+   defeat animations.
 
-Critère de fin : chaque son se déclenche au bon moment ; couper le son les coupe tous ; aucun
-son pendant la pause.
-```
+Write the tests of AC-10.
 
-## 8. Fiche du jeu et finitions
-
-**Critère :** tous les critères [manuel] revérifiés sur un téléphone réel.
-
-**Statut :** fait.
-
-**Prompt :**
-```
-Implémente l'étape 8 de specs/delta/BUILD-PLAN.md : fiche et finitions de Delta.
-
-Finalise src/content/games/delta.en.md et .fr.md ("Textes" dans
-specs/delta/functional-specifications.md), les textes de src/games/delta/i18n/, et la
-couverture public/covers/delta.webp ("Couverture" dans specs/delta/style-guide.md).
-
-Repasse sur tous les critères [manuel] (AC-12 à AC-17) sur desktop et sur un téléphone, joue
-les 20 niveaux, et liste-moi ce qui reste à corriger, y compris les niveaux trop faciles ou
-trop difficiles.
-
-Critère de fin : tous les critères d'acceptation sont vérifiés.
+Done when: vitest run passes, Leap's tests included; AC-17 checked; winning a level unlocks the next one,
+including after a reload; a defeat changes nothing; the reset clears the
+selector.
 ```
 
-## 9. Fusion sur `dev`
+## 7. Sound
 
-Relecture de cohérence de l'ensemble des specs (voir "Avant chaque commit" dans `CLAUDE.md`), mise à jour de "Points tranchés à l'implémentation", ajout de Delta aux crédits de "About" s'il utilise des assets tiers (aucun prévu), fusion de `game/delta` sur `dev`. Le jeu est publié à la prochaine fusion de `dev` sur `main`.
+**Criterion:** each sound plays at the right moment, respects the "Sound" setting and stops during pause.
 
-**Statut :** fait.
+**Status:** done.
+
+**Prompt:**
+```
+Implement step 7 of specs/delta/BUILD-PLAN.md: sounds of Delta.
+
+Create src/games/delta/render/sounds.ts according to "Sound" (specs/delta/technical-specifications.md)
+and "Sounds" (style-guide.md), connected to context.audio.output().
+
+Done when: each sound plays at the right moment; muting the sound mutes them all; no
+sound during pause.
+```
+
+## 8. Game entry and finishing touches
+
+**Criterion:** all [manual] criteria rechecked on a real phone.
+
+**Status:** done.
+
+**Prompt:**
+```
+Implement step 8 of specs/delta/BUILD-PLAN.md: game entry and finishing touches of Delta.
+
+Finalize src/content/games/delta.en.md and .fr.md ("Texts" in
+specs/delta/functional-specifications.md), the texts of src/games/delta/i18n/, and the
+cover public/covers/delta.webp ("Cover" in specs/delta/style-guide.md).
+
+Go over all the [manual] criteria (AC-12 to AC-17) on desktop and on a phone, play
+the 20 levels, and list for me what remains to be fixed, including levels that are too easy or
+too hard.
+
+Done when: all acceptance criteria are checked.
+```
+
+## 9. Merge into `dev`
+
+Consistency review of all the specs (see "Before each commit" in `CLAUDE.md`), update of "Implementation decisions", addition of Delta to the credits of "About" if it uses third-party assets (none planned), merge of `game/delta` into `dev`. The game is published at the next merge of `dev` into `main`.
+
+**Status:** done.

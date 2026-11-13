@@ -4,7 +4,7 @@ import { parseLevel } from './level-parser';
 import { narrowestWindows, solveRoom } from './solver';
 import type { LevelSource, RoomSource } from './types';
 
-// Difficulty criteria of "Points tranchés à l'implémentation" (technical-specifications.md).
+// Difficulty criteria of "Implementation decisions" (technical-specifications.md).
 const SERIES_WINDOWS = [10, 8, 6, 5];
 const INTRODUCTIONS = [0, 5, 10, 15];
 const SERIES_MECHANICS: ((room: RoomSource) => RoomSource)[][] = [

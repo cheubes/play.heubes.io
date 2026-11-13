@@ -1,175 +1,175 @@
-# Plan de construction : Lantern
+# Build plan: Lantern
 
-Neuf étapes, chacune démontrable avant de passer à la suivante. Specs du jeu : `functional-specifications.md`, `game-model.md`, `technical-specifications.md`, `style-guide.md` de ce dossier.
+Nine steps, each one demonstrable before moving on to the next. Game specs: `functional-specifications.md`, `game-model.md`, `technical-specifications.md`, `style-guide.md` in this folder.
 
-Prérequis : specs du jeu validées, branche `game/lantern` créée depuis `dev`.
+Prerequisites: game specs validated, `game/lantern` branch created from `dev`.
 
 ## 1. Simulation
 
-**Critère :** AC-01 à AC-09 couverts par des tests ; `vitest run` passe.
+**Criterion:** AC-01 to AC-09 covered by tests; `vitest run` passes.
 
-**Statut :** fait.
+**Status:** done.
 
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 1 de specs/lantern/BUILD-PLAN.md : simulation de Lantern.
+Implement step 1 of specs/lantern/BUILD-PLAN.md: Lantern simulation.
 
-Crée src/games/lantern/logic/ (types.ts, level-parser.ts, light.ts, pathing.ts, shadows.ts,
-lantern.ts) en suivant specs/lantern/game-model.md ("Déroulement d'un pas", "Lumière") et les
-règles de specs/lantern/functional-specifications.md.
+Create src/games/lantern/logic/ (types.ts, level-parser.ts, light.ts, pathing.ts, shadows.ts,
+lantern.ts) following specs/lantern/game-model.md ("How a tick runs", "Light") and the
+rules of specs/lantern/functional-specifications.md.
 
-Écris les tests de AC-01 à AC-09 (noms préfixés par l'identifiant du critère), sur de petits
-donjons construits dans les tests. Pas de rendu à cette étape.
+Write the tests for AC-01 to AC-09 (names prefixed with the criterion's identifier), on small
+dungeons built in the tests. No rendering at this step.
 
-Critère de fin : vitest run passe.
-```
-
-## 2. Solveur et donjons
-
-**Critère :** AC-11 passe pour les 6 donjons, en moins de 10 secondes.
-
-**Statut :** fait.
-
-**Prompt :**
-```
-Implémente l'étape 2 de specs/lantern/BUILD-PLAN.md : solveur et donjons de Lantern.
-
-Crée src/games/lantern/logic/solver.ts (voir "Solveur" dans specs/lantern/game-model.md) et
-src/games/lantern/levels/levels.ts. Conçois 6 donjons selon "Progression" dans
-specs/lantern/functional-specifications.md. Propose-moi d'abord le plan de chaque donjon
-(carte des salles, chaîne d'objets et de portes, cachettes des éclats) et des critères de
-difficulté mesurables (longueur du plus court chemin, plus long trajet sans recharge, nombre
-d'ombres sur le chemin), et consigne ceux retenus, ainsi que tout ajustement des constantes,
-dans "Points tranchés à l'implémentation" (specs/lantern/technical-specifications.md).
-
-Écris le test AC-11 (toutes les "Contraintes de validation" de game-model.md).
-
-Critère de fin : vitest run passe, le test AC-11 prend moins de 10 secondes.
+Done when: vitest run passes.
 ```
 
-## 3. Reprise d'un niveau dans le socle
+## 2. Solver and dungeons
 
-Le socle gagne la reprise d'un niveau en cours (voir "Reprise d'un niveau" dans `game-page.md` et "Contrat d'un jeu" dans `technical-specifications.md`).
+**Criterion:** AC-11 passes for the 6 dungeons, in less than 10 seconds.
 
-**Critère :** les autres jeux fonctionnent comme avant ; un jeu de test qui signale un niveau en cours affiche la marque, "Resume" et la confirmation de recommencement.
+**Status:** done.
 
-**Statut :** fait.
-
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 3 de specs/lantern/BUILD-PLAN.md : reprise d'un niveau dans le socle.
+Implement step 2 of specs/lantern/BUILD-PLAN.md: Lantern solver and dungeons.
 
-Dans src/games/shell/, src/components/game-ui/ et src/i18n/, ajoute la reprise d'un niveau en
-cours selon "Reprise d'un niveau" dans specs/game-page.md, le champ inProgress de LevelEntry
-("Contrat d'un jeu" dans specs/technical-specifications.md) et la marque du sélecteur
-("Sélecteur de niveaux" dans specs/style-guide.md). Vérifie que les autres jeux ne sont pas
-affectés.
+Create src/games/lantern/logic/solver.ts (see "Solver" in specs/lantern/game-model.md) and
+src/games/lantern/levels/levels.ts. Design 6 dungeons according to "Progression" in
+specs/lantern/functional-specifications.md. First propose to me the plan of each dungeon
+(map of the rooms, chain of items and doors, hiding places of the shards) and measurable
+difficulty criteria (length of the shortest path, longest stretch without a refill, number
+of shadows on the path), and record the ones retained, as well as any adjustment of the constants,
+in "Implementation decisions" (specs/lantern/technical-specifications.md).
 
-Critère de fin : vitest run passe ; les autres jeux vérifiés dans le navigateur ; la marque,
-"Resume" et la confirmation vérifiées avec un niveau en cours simulé.
-```
+Write the AC-11 test (all the "Validation constraints" of game-model.md).
 
-## 4. Rendu et lumière
-
-**Critère :** "Play" affiche la première salle du donjon 1, éclairée selon `litCells` ; AC-15 et AC-16 vérifiés à la main.
-
-**Statut :** fait.
-
-**Prompt :**
-```
-Implémente l'étape 4 de specs/lantern/BUILD-PLAN.md : rendu de Lantern.
-
-Crée src/games/lantern/index.ts (GameDefinition, actions "lantern" et "room"),
-render/canvas.ts, render/draw.ts et lantern.css, en suivant "Rendu" et "Boucle de jeu" dans
-specs/lantern/technical-specifications.md et specs/lantern/style-guide.md. Ajoute les icônes
-flame et door-open à src/icons/ (voir "Iconographie" dans specs/style-guide.md). Crée le
-fichier de contenu minimal (src/content/games/lantern.en.md et .fr.md) et une couverture
-provisoire. Statistiques du HUD (huile, éclats).
-
-Critère de fin : la page /lantern/ affiche une salle éclairée et sombre, avec la carte ; AC-15
-et AC-16 vérifiés dans le navigateur, avec une salle de test qui contient tous les éléments, en
-portrait et en paysage.
+Done when: vitest run passes, the AC-11 test takes less than 10 seconds.
 ```
 
-## 5. Contrôles et effets
+## 3. Level resume in the shared core
 
-**Critère :** AC-12 et AC-14 vérifiés à la main, sur desktop et sur mobile.
+The shared core gains the resume of a level in progress (see "Level resume" in `game-page.md` and "Game contract" in `technical-specifications.md`).
 
-**Statut :** fait.
+**Criterion:** the other games work as before; a test game that flags a level in progress shows the mark, "Resume" and the restart confirmation.
 
-**Prompt :**
+**Status:** done.
+
+**Prompt:**
 ```
-Implémente l'étape 5 de specs/lantern/BUILD-PLAN.md : contrôles et effets de Lantern.
+Implement step 3 of specs/lantern/BUILD-PLAN.md: level resume in the shared core.
 
-Crée src/games/lantern/render/input.ts et render/effects.ts selon "Contrôles" et "Animations"
-dans specs/lantern/technical-specifications.md. Ajoute les annonces de "Accessibilité" dans
+In src/games/shell/, src/components/game-ui/ and src/i18n/, add the resume of a level in
+progress according to "Level resume" in specs/game-page.md, the inProgress field of LevelEntry
+("Game contract" in specs/technical-specifications.md) and the selector mark
+("Level selector" in specs/style-guide.md). Check that the other games are not
+affected.
+
+Done when: vitest run passes; the other games checked in the browser; the mark,
+"Resume" and the confirmation checked with a simulated level in progress.
+```
+
+## 4. Rendering and light
+
+**Criterion:** "Play" shows the first room of dungeon 1, lit according to `litCells`; AC-15 and AC-16 checked by hand.
+
+**Status:** done.
+
+**Prompt:**
+```
+Implement step 4 of specs/lantern/BUILD-PLAN.md: Lantern rendering.
+
+Create src/games/lantern/index.ts (GameDefinition, "lantern" and "room" actions),
+render/canvas.ts, render/draw.ts and lantern.css, following "Rendering" and "Game loop" in
+specs/lantern/technical-specifications.md and specs/lantern/style-guide.md. Add the
+flame and door-open icons to src/icons/ (see "Iconography" in specs/style-guide.md). Create the
+minimal content file (src/content/games/lantern.en.md and .fr.md) and a temporary
+cover. HUD statistics (oil, shards).
+
+Done when: the /lantern/ page shows a lit and dark room, with the map; AC-15
+and AC-16 checked in the browser, with a test room that contains all the elements, in
+portrait and in landscape.
+```
+
+## 5. Controls and effects
+
+**Criterion:** AC-12 and AC-14 checked by hand, on desktop and on mobile.
+
+**Status:** done.
+
+**Prompt:**
+```
+Implement step 5 of specs/lantern/BUILD-PLAN.md: Lantern controls and effects.
+
+Create src/games/lantern/render/input.ts and render/effects.ts according to "Controls" and "Animations"
+in specs/lantern/technical-specifications.md. Add the announcements of "Accessibility" in
 specs/lantern/functional-specifications.md.
 
-Critère de fin : AC-12 et AC-14 vérifiés dans le navigateur, desktop et mobile.
+Done when: AC-12 and AC-14 checked in the browser, desktop and mobile.
 ```
 
-## 6. Progression, reprise et résultats
+## 6. Progression, resume and results
 
-**Critère :** AC-10 couvert par des tests ; AC-13 et AC-17 vérifiés à la main ; la réinitialisation efface aussi les parties en cours.
+**Criterion:** AC-10 covered by tests; AC-13 and AC-17 checked by hand; the reset also erases the play sessions in progress.
 
-**Statut :** fait.
+**Status:** done.
 
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 6 de specs/lantern/BUILD-PLAN.md : progression, reprise et résultats.
+Implement step 6 of specs/lantern/BUILD-PLAN.md: progression, resume and results.
 
-Crée src/games/lantern/logic/progress.ts (voir "Données persistées" dans
-specs/lantern/game-model.md) et branche la reprise (voir "Reprise" dans
-specs/lantern/technical-specifications.md), getLevels, complete() avec les résultats et
-messages de "Statistiques et résultats" (specs/lantern/functional-specifications.md), et
-l'animation de victoire. Écris les tests de AC-10.
+Create src/games/lantern/logic/progress.ts (see "Persisted data" in
+specs/lantern/game-model.md) and wire up the resume (see "Resume" in
+specs/lantern/technical-specifications.md), getLevels, complete() with the results and
+messages of "Statistics and results" (specs/lantern/functional-specifications.md), and
+the victory animation. Write the tests for AC-10.
 
-Critère de fin : vitest run passe ; AC-13 et AC-17 vérifiés ; terminer un donjon déverrouille
-le suivant, y compris après rechargement ; la réinitialisation remet le sélecteur à zéro et
-efface les parties en cours.
-```
-
-## 7. Son
-
-**Critère :** chaque son se déclenche au bon moment, respecte le réglage "Son" et se coupe en pause.
-
-**Statut :** fait.
-
-**Prompt :**
-```
-Implémente l'étape 7 de specs/lantern/BUILD-PLAN.md : sons de Lantern.
-
-Crée src/games/lantern/render/sounds.ts selon "Son" (specs/lantern/technical-specifications.md)
-et "Sons" (style-guide.md), connecté à context.audio.output().
-
-Critère de fin : chaque son se déclenche au bon moment ; couper le son les coupe tous ; aucun
-son pendant la pause.
+Done when: vitest run passes; AC-13 and AC-17 checked; completing a dungeon unlocks
+the next one, including after a reload; the reset clears the selector and
+erases the play sessions in progress.
 ```
 
-## 8. Fiche du jeu et finitions
+## 7. Sound
 
-**Critère :** tous les critères [manuel] revérifiés sur un téléphone réel.
+**Criterion:** each sound triggers at the right moment, respects the "Sound" setting and stops during pause.
 
-**Statut :** fait.
+**Status:** done.
 
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 8 de specs/lantern/BUILD-PLAN.md : fiche et finitions de Lantern.
+Implement step 7 of specs/lantern/BUILD-PLAN.md: Lantern sounds.
 
-Finalise src/content/games/lantern.en.md et .fr.md ("Textes" dans
-specs/lantern/functional-specifications.md), les textes de src/games/lantern/i18n/, et la
-couverture public/covers/lantern.webp ("Couverture" dans specs/lantern/style-guide.md).
+Create src/games/lantern/render/sounds.ts according to "Sound" (specs/lantern/technical-specifications.md)
+and "Sounds" (style-guide.md), connected to context.audio.output().
 
-Repasse sur tous les critères [manuel] (AC-12 à AC-17) sur desktop et sur un téléphone, joue
-les 6 donjons en entier en notant le temps et les captures, et liste-moi ce qui reste à
-corriger, y compris les salles trop dures, les passages fantômes introuvables et les donjons
-hors de la fourchette de 8 à 15 minutes.
-
-Critère de fin : tous les critères d'acceptation sont vérifiés.
+Done when: each sound triggers at the right moment; muting the sound mutes them all; no
+sound during pause.
 ```
 
-## 9. Fusion sur `dev`
+## 8. Game entry and finishing touches
 
-Relecture de cohérence de l'ensemble des specs (voir "Avant chaque commit" dans `CLAUDE.md`), mise à jour de "Points tranchés à l'implémentation", ajout de Lantern aux crédits de "About" s'il utilise des assets tiers (aucun prévu), fusion de `game/lantern` sur `dev`. Le jeu est publié à la prochaine fusion de `dev` sur `main`.
+**Criterion:** all the [manual] criteria checked again on a real phone.
 
-**Statut :** fait.
+**Status:** done.
+
+**Prompt:**
+```
+Implement step 8 of specs/lantern/BUILD-PLAN.md: Lantern game entry and finishing touches.
+
+Finalize src/content/games/lantern.en.md and .fr.md ("Texts" in
+specs/lantern/functional-specifications.md), the texts of src/games/lantern/i18n/, and the
+cover public/covers/lantern.webp ("Cover" in specs/lantern/style-guide.md).
+
+Go over all the [manual] criteria again (AC-12 to AC-17) on desktop and on a phone, play
+the 6 dungeons in full while noting the time and the catches, and list for me what remains to
+be fixed, including rooms that are too hard, ghost passages that cannot be found and dungeons
+outside the 8 to 15 minute range.
+
+Done when: all the acceptance criteria are checked.
+```
+
+## 9. Merge into `dev`
+
+Consistency review of all the specs (see "Before each commit" in `CLAUDE.md`), update of "Implementation decisions", addition of Lantern to the credits of "About" if it uses third-party assets (none planned), merge of `game/lantern` into `dev`. The game is published at the next merge of `dev` into `main`.
+
+**Status:** done.

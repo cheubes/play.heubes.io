@@ -14,7 +14,7 @@ const icons = import.meta.glob<string>('/src/icons/*.svg', {
 
 const source = icons[`/src/icons/${name}.svg`];
 if (source === undefined) {
-  throw new Error(`Unknown icon "${name}": add it to src/icons/ and to "Iconographie" in specs/style-guide.md.`);
+  throw new Error(`Unknown icon "${name}": add it to src/icons/ and to "Iconography" in specs/style-guide.md.`);
 }
 
 const content = source.match(/<svg[^>]*>([\s\S]*)<\/svg>/)?.[1] ?? '';

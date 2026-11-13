@@ -1,64 +1,64 @@
-# Charte graphique : Coffer
+# Style guide: Coffer
 
-## Direction artistique
+## Art direction
 
-L'établi d'un ébéniste, le soir, sous une lampe. Chaque coffret est taillé dans un bois différent (érable blond, noyer, ébène, laque rouge), avec des ferrures en laiton et des incrustations d'ivoire. Les mécanismes sont précis et satisfaisants à manipuler : un tiroir qui coulisse, un cadran qui crante, une clé qui tourne. Les gravures sont fines, presque cachées dans le veinage. L'ouverture du couvercle libère une lueur chaude, comme un trésor de boîte à musique.
+A cabinetmaker's workbench, in the evening, under a lamp. Each box is carved from a different wood (blond maple, walnut, ebony, red lacquer), with brass fittings and ivory inlays. The mechanisms are precise and satisfying to handle: a drawer that slides, a dial that clicks into place, a key that turns. The engravings are fine, almost hidden in the grain. Opening the lid releases a warm glow, like a music box treasure.
 
 ## Palette
 
-Custom properties déclarées sur `.game-coffer`. Aucune couleur ne contraste avec les quatre bois à la fois : chaque mécanisme associe un corps `--coffer-brass` et un contour `--coffer-ink`. Le laiton est lisible sur le noyer, l'ébène et la laque, l'encre sur l'érable.
+Custom properties declared on `.game-coffer`. No color contrasts with all four woods at once: each mechanism combines a `--coffer-brass` body and a `--coffer-ink` outline. Brass is readable on walnut, ebony and lacquer, ink on maple.
 
-| Custom property | Valeur | Contraste | Usage |
+| Custom property | Value | Contrast | Usage |
 |---|---|---|---|
-| `--coffer-maple` | `#D8B98A` | 10,3:1 sur `--color-bg` | Bois d'érable. |
-| `--coffer-walnut` | `#7A5233` | | Bois de noyer. |
-| `--coffer-ebony` | `#2B2420` | 1,3:1 sur `--color-bg` | Bois d'ébène (le bord en laiton du coffret le détache du fond). |
-| `--coffer-lacquer` | `#8E2B2B` | | Laque rouge. |
-| `--coffer-grain` | `rgb(0 0 0 / 0.12)` | | Veinage du bois (décoratif). |
-| `--coffer-brass` | `#E3BD6B` | 1,0 / 3,8 / 8,5 / 4,6:1 sur érable, noyer, ébène, laque ; 9,8:1 sur `--color-surface` | Corps des mécanismes, ferrures, objets. |
-| `--coffer-ink` | `#1A1410` | 9,7 / 2,7 / 1,2 / 2,2:1 sur érable, noyer, ébène, laque ; 10,2:1 sur `--coffer-brass` | Contours, gravures sur l'érable, symboles des cadrans. |
-| `--coffer-ivory` | `#F3EAD8` | 1,6 / 5,7 / 12,8 / 6,9:1 sur érable, noyer, ébène, laque | Gravures sur les bois sombres, incrustations. |
-| `--coffer-glow` | `#FFD98A` | | Lueur de l'intérieur du coffret à la victoire (décorative). |
+| `--coffer-maple` | `#D8B98A` | 10.3:1 on `--color-bg` | Maple wood. |
+| `--coffer-walnut` | `#7A5233` | | Walnut wood. |
+| `--coffer-ebony` | `#2B2420` | 1.3:1 on `--color-bg` | Ebony wood (the box's brass edge sets it apart from the background). |
+| `--coffer-lacquer` | `#8E2B2B` | | Red lacquer. |
+| `--coffer-grain` | `rgb(0 0 0 / 0.12)` | | Wood grain (decorative). |
+| `--coffer-brass` | `#E3BD6B` | 1.0 / 3.8 / 8.5 / 4.6:1 on maple, walnut, ebony, lacquer; 9.8:1 on `--color-surface` | Body of mechanisms, fittings, objects. |
+| `--coffer-ink` | `#1A1410` | 9.7 / 2.7 / 1.2 / 2.2:1 on maple, walnut, ebony, lacquer; 10.2:1 on `--coffer-brass` | Outlines, engravings on maple, dial symbols. |
+| `--coffer-ivory` | `#F3EAD8` | 1.6 / 5.7 / 12.8 / 6.9:1 on maple, walnut, ebony, lacquer | Engravings on dark woods, inlays. |
+| `--coffer-glow` | `#FFD98A` | | Glow of the box's interior on victory (decorative). |
 
-Les gravures sont en `--coffer-ink` sur l'érable, en `--coffer-ivory` sur les trois autres bois.
+Engravings are in `--coffer-ink` on maple, in `--coffer-ivory` on the three other woods.
 
-## Éléments de jeu
+## Game elements
 
-| Élément | Apparence |
+| Element | Appearance |
 |---|---|
-| Face | Carré de bois avec son veinage, bord en laiton, coins renforcés. |
-| Flèche de bord | Chevron `--color-text` (token du site) sur une pastille `--color-surface` à 85 %, à l'extérieur de la face, au milieu du bord. |
-| Tiroir | Façade rectangulaire avec une poignée en laiton ; ouvert, il dépasse de la face et montre son fond plus sombre. |
-| Panneau coulissant | Plaque de bois légèrement en relief, rainures sur deux bords ; ouvert, il a glissé et découvre une cavité. |
-| Trappe | Plaque carrée à charnière en laiton ; ouverte, elle est basculée et montre la cavité. |
-| Compartiment bloqué | Pas de signe distinctif avant qu'on le touche : le tremblement et le son l'indiquent. |
-| Cadran | Disque en laiton cerclé d'encre, une fenêtre qui montre la valeur courante en `--coffer-ink`, une encoche en haut. |
-| Bouton | Disque en laiton ; sorti, ombre portée et reflet ; enfoncé, cercle intérieur et sans ombre. |
-| Levier | Manette en laiton sur un socle, inclinée à gauche ou à droite. |
-| Serrure | Plaque en laiton avec un trou de serrure dont la forme répète l'anneau de la clé attendue ; remplie, la clé y est visible. |
-| Emplacement | Creux en forme de l'objet attendu ; rempli, l'objet y est posé. |
-| Couvercle | Toute la face du dessus, avec une ferrure centrale ; s'ouvre vers l'arrière. |
-| Gravure | Points, symboles ou chiffres fins, en encre ou en ivoire selon le bois. |
-| Clés | Tige en laiton, anneau rond, carré ou triangulaire. |
-| Gemmes | Pierre ronde ou carrée, facettes claires sur fond `--coffer-brass` (même teinte, formes différentes). |
-| Pièce, manivelle | Disque en laiton gravé ; manivelle coudée. |
-| Breloque | Petit pendentif en forme d'étoile, en laiton poli, dans un emplacement à part, à gauche de l'inventaire. |
-| Inventaire | Six places carrées de 48px, fond `--color-surface`, bord `--color-border` (tokens du site) ; l'objet sélectionné est cerclé de `--color-accent`. |
-| Curseur clavier, anneau d'indice | Trait de 2px `--color-accent` (token du site) doublé à l'intérieur d'un trait de 2px `--coffer-ink` : le cyan reste lisible sur les bois sombres, l'encre sur l'érable. |
-| Bulle d'indice | Fond `--color-surface-raised`, texte `--color-text` (tokens du site), `--radius-md`, au-dessus de la face. |
+| Face | Square of wood with its grain, brass edge, reinforced corners. |
+| Edge arrow | `--color-text` chevron (site token) on a `--color-surface` disc at 85%, outside the face, at the middle of the edge. |
+| Drawer | Rectangular front with a brass handle; when open, it sticks out of the face and shows its darker bottom. |
+| Sliding panel | Slightly raised wooden plate, grooves on two edges; when open, it has slid and reveals a cavity. |
+| Hatch | Square plate with a brass hinge; when open, it is swung over and shows the cavity. |
+| Blocked compartment | No distinctive sign before it is tapped: the shake and the sound indicate it. |
+| Dial | Brass disc ringed with ink, a window showing the current value in `--coffer-ink`, a notch at the top. |
+| Button | Brass disc; when out, drop shadow and highlight; when pressed in, inner circle and no shadow. |
+| Lever | Brass handle on a base, tilted to the left or to the right. |
+| Lock | Brass plate with a keyhole whose shape repeats the bow of the awaited key; when filled, the key is visible in it. |
+| Slot | Recess in the shape of the awaited object; when filled, the object sits in it. |
+| Lid | The whole top face, with a central fitting; opens toward the back. |
+| Engraving | Fine dots, symbols or digits, in ink or ivory depending on the wood. |
+| Keys | Brass shank, round, square or triangular bow. |
+| Gems | Round or square stone, light facets on a `--coffer-brass` background (same hue, different shapes). |
+| Coin, crank | Engraved brass disc; bent crank. |
+| Charm | Small star-shaped pendant, in polished brass, in a separate slot, to the left of the inventory. |
+| Inventory | Six square 48px slots, `--color-surface` background, `--color-border` edge (site tokens); the selected object is circled with `--color-accent`. |
+| Keyboard cursor, hint ring | 2px `--color-accent` stroke (site token) lined on the inside with a 2px `--coffer-ink` stroke: the cyan stays readable on dark woods, the ink on maple. |
+| Hint bubble | `--color-surface-raised` background, `--color-text` text (site tokens), `--radius-md`, above the face. |
 
 ## Animations
 
-Des gestes d'objet précieux : le coffret pivote avec un peu d'inertie, les tiroirs coulissent, les cadrans crantent, les objets filent vers l'inventaire. À la victoire, le couvercle s'ouvre lentement sur une lueur chaude. Durées et comportement en mouvement réduit : voir `technical-specifications.md`.
+The gestures of a precious object: the box rotates with a little inertia, drawers slide, dials click into place, objects fly to the inventory. On victory, the lid slowly opens onto a warm glow. Durations and reduced motion behavior: see `technical-specifications.md`.
 
-## Sons
+## Sounds
 
-Sons de bois et de métal fin : frottement à la rotation, toc sourd sur un mécanisme bloqué, glissement puis clic d'un tiroir, cliquetis de cadran, clic de bouton ou de levier, tintement d'un objet ramassé, clic de serrure, carillon de la breloque, et une petite mélodie de boîte à musique à l'ouverture. Détail de la synthèse dans `technical-specifications.md`.
+Sounds of wood and fine metal: rubbing on rotation, a dull knock on a blocked mechanism, the slide then click of a drawer, the clicking of a dial, the click of a button or lever, the chime of a picked-up object, the click of a lock, the charm's chime, and a short music box melody on opening. Synthesis details in `technical-specifications.md`.
 
-## Assets tiers
+## Third-party assets
 
-Aucun.
+None.
 
-## Couverture
+## Cover
 
-Un coffret de noyer à ferrures en laiton, vu de trois quarts sous une lampe : un tiroir dérobé entrouvert laisse voir une petite clé, un cadran à trois chiffres sur la face avant, et le couvercle entrebâillé laisse filtrer une lueur dorée.
+A walnut box with brass fittings, seen in three-quarter view under a lamp: a hidden drawer, ajar, reveals a small key, a three-digit dial on the front face, and the lid, slightly open, lets a golden glow seep out.

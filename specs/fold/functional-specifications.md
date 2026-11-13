@@ -1,116 +1,116 @@
-# Spécification fonctionnelle : Fold
+# Functional specification: Fold
 
-Titre : "Fold" en anglais, "Pli" en français.
+Title: "Fold" in English, "Pli" in French.
 
 ## Concept
 
-Un puzzle de pliage (genre `puzzle`). Une feuille de papier quadrillée porte un motif de cases colorées. Le joueur la plie le long des lignes de la grille, et chaque rabat se retourne et vient se poser par-dessus le reste. La feuille est opaque : on ne voit que la couche du dessus. Le but est d'obtenir, sur la face visible, le motif d'une carte modèle. Tout se joue dans l'ordre des plis : le dernier rabat posé est celui qu'on voit, et le retournement inverse ce qu'il emporte.
+A folding puzzle (genre `puzzle`). A sheet of grid paper carries a pattern of colored squares. The player folds it along the grid lines, and each flap flips over and lands on top of the rest. The sheet is opaque: only the top layer is visible. The goal is to get, on the visible face, the pattern of a goal card. Everything comes down to the order of the folds: the last flap laid down is the one you see, and flipping reverses what it carries.
 
-## Objectif du joueur
+## Player goal
 
-Reproduire le motif de la carte modèle, en taille et en couleurs, en un minimum de plis. Il n'y a pas de défaite.
+Reproduce the pattern of the goal card, in size and in colors, in as few folds as possible. There is no defeat.
 
-## Règles
+## Rules
 
-1. La feuille de départ est une grille rectangulaire de 3 × 3 à 6 × 6 cases. Une case est du papier nu, du papier imprimé d'une encre (vermillon, indigo, ocre ou vert), ou une découpe (pas de papier).
-2. Le papier est imprimé à l'identique sur ses deux faces : une case retournée garde sa couleur.
-3. À tout moment, la feuille est un ensemble de piles posées sur une grille. Une pile est une suite de couches de papier, de bas en haut. La feuille occupe le plus petit rectangle qui contient toutes les piles non vides.
-4. Un pli suit une ligne intérieure de ce rectangle, verticale ou horizontale, et rabat l'une des deux parties (la partie mobile) sur l'autre (la partie fixe). Chaque pile de la partie mobile est retournée, couche du dessus en dessous, et posée par-dessus la pile située à sa position symétrique par rapport à la ligne.
-5. La partie mobile peut être plus grande que la partie fixe : elle déborde alors au-delà du bord de la partie fixe.
-6. La face visible d'une position est la couleur de la couche du dessus de sa pile ; une position sans couche est vide. Une découpe n'est pas une couche : à travers elle, on voit la couche du dessous.
-7. Une case peut être épinglée. Une pile qui contient une case épinglée ne bouge plus : un pli dont la partie mobile contient une telle pile est impossible. Un rabat peut se poser sur une pile épinglée, qui le fixe à son tour.
-8. Chaque pli compte un coup. Un pli impossible est sans effet et ne compte pas.
-9. Le niveau est résolu dès que la face visible de la feuille est identique au motif de la carte modèle : mêmes dimensions, et même contenu (encre, papier nu ou vide) à chaque position.
-10. Annuler ramène l'état précédant le dernier pli et décrémente le compteur, jusqu'à l'état initial. Recommencer ramène la feuille dépliée et remet le compteur à zéro.
+1. The starting sheet is a rectangular grid of 3 × 3 to 6 × 6 squares. A square is plain paper, paper printed with one ink (vermilion, indigo, ochre or green), or a cut-out (no paper).
+2. The paper is printed identically on both sides: a flipped square keeps its color.
+3. At any time, the sheet is a set of stacks laid on a grid. A stack is a sequence of paper layers, from bottom to top. The sheet occupies the smallest rectangle that contains all non-empty stacks.
+4. A fold follows an inner line of this rectangle, vertical or horizontal, and folds one of the two parts (the moving part) over the other (the fixed part). Each stack of the moving part is flipped, top layer to the bottom, and laid on top of the stack at its mirror position across the line.
+5. The moving part can be larger than the fixed part: it then extends beyond the edge of the fixed part.
+6. The visible face of a position is the color of the top layer of its stack; a position with no layer is empty. A cut-out is not a layer: through it, you see the layer below.
+7. A square can be pinned. A stack that contains a pinned square no longer moves: a fold whose moving part contains such a stack is impossible. A flap can land on a pinned stack, which in turn holds it in place.
+8. Each fold counts as one move. An impossible fold has no effect and does not count.
+9. The level is solved as soon as the visible face of the sheet is identical to the pattern of the goal card: same dimensions, and same content (ink, plain paper or empty) at each position.
+10. Undo brings back the state before the last fold and decrements the counter, down to the initial state. Restart brings back the unfolded sheet and resets the counter to zero.
 
-## Contrôles
+## Controls
 
-| Action | Clavier | Souris | Tactile |
+| Action | Keyboard | Mouse | Touch |
 |---|---|---|---|
-| Plier | `Maj` + flèche : rabat la partie située à l'opposé de la flèche par-dessus la ligne sélectionnée, dans le sens de la flèche | Glisser sur la feuille dans le sens du pli, puis relâcher | Glisser le doigt sur la feuille dans le sens du pli, puis relâcher |
-| Choisir la ligne de pli | Flèches : ligne voisine de même orientation ; une flèche de l'autre orientation passe à la ligne centrale de cette orientation | La ligne suit le geste (voir ci-dessous) | La ligne suit le geste (voir ci-dessous) |
-| Renoncer à un pli en cours | Sans objet | Revenir au point de départ avant de relâcher | Revenir au point de départ avant de relâcher |
-| Annuler le dernier pli | `Z` ou `Retour arrière` | Bouton "Undo" du HUD | Bouton "Undo" du HUD |
-| Recommencer le niveau | `R` (commun) | Bouton "Restart" du HUD (commun) | Bouton "Restart" du HUD (commun) |
-| Pause | `Échap` ou `P` (commun) | Bouton pause du HUD (commun) | Bouton pause du HUD (commun) |
+| Fold | `Shift` + arrow: folds the part opposite the arrow over the selected line, in the direction of the arrow | Drag across the sheet in the direction of the fold, then release | Drag your finger across the sheet in the direction of the fold, then release |
+| Choose the fold line | Arrows: next line of the same orientation; an arrow of the other orientation moves to the middle line of that orientation | The line follows the gesture (see below) | The line follows the gesture (see below) |
+| Give up a fold in progress | Not applicable | Go back to the starting point before releasing | Go back to the starting point before releasing |
+| Undo the last fold | `Z` or `Backspace` | "Undo" button in the HUD | "Undo" button in the HUD |
+| Restart the level | `R` (shared) | "Restart" button in the HUD (shared) | "Restart" button in the HUD (shared) |
+| Pause | `Esc` or `P` (shared) | Pause button in the HUD (shared) | Pause button in the HUD (shared) |
 
-Le geste reproduit celui du papier : glisser vers la droite tire le bord gauche de la feuille vers la droite. La ligne de pli suit le milieu entre ce bord et sa position tirée, calée sur la ligne de la grille la plus proche, et un aperçu montre où le rabat va se poser. Le geste peut commencer n'importe où sur la feuille : seul le déplacement compte, pas le point de départ, ce qui évite les gestes de bord d'écran du système. Seuils et calcul dans `technical-specifications.md`.
+The gesture mimics the one made with paper: dragging to the right pulls the left edge of the sheet to the right. The fold line follows the midpoint between this edge and its pulled position, snapped to the nearest grid line, and a preview shows where the flap will land. The gesture can start anywhere on the sheet: only the movement counts, not the starting point, which avoids the system's screen-edge gestures. Thresholds and calculation in `technical-specifications.md`.
 
 ## Progression
 
-- 20 niveaux, en quatre séries de cinq :
-  - niveaux 1 à 5 : un ou deux plis, deux encres au plus ;
-  - niveaux 6 à 10 : ordre des plis, superpositions sur plusieurs couches, jusqu'à quatre encres ;
-  - niveaux 11 à 15 : découpes, qui laissent voir les couches du dessous ;
-  - niveaux 16 à 20 : épingles, combinaison de toutes les mécaniques.
-- Le premier niveau d'une série qui introduit une mécanique la rend évidente, avec une solution de deux plis au plus.
-- Déverrouillage : le niveau 1 est disponible au départ ; chaque niveau terminé déverrouille le suivant.
-- Par : nombre minimal de plis pour résoudre le niveau, calculé par le solveur (voir `game-model.md`), au plus 6.
-- Statut `perfect` : le meilleur résultat du joueur sur ce niveau est égal au par.
+- 20 levels, in four series of five:
+  - levels 1 to 5: one or two folds, two inks at most;
+  - levels 6 to 10: order of the folds, overlaps across several layers, up to four inks;
+  - levels 11 to 15: cut-outs, which let the layers below show through;
+  - levels 16 to 20: pins, combination of all the mechanics.
+- The first level of a series that introduces a mechanic makes it obvious, with a solution of two folds at most.
+- Unlocking: level 1 is available from the start; each completed level unlocks the next one.
+- Par: minimum number of folds to solve the level, computed by the solver (see `game-model.md`), at most 6.
+- `perfect` status: the player's best result on this level equals the par.
 
-## Statistiques et résultats
+## Statistics and results
 
-- HUD : "Moves" / "Coups" et "Par" / "Par". Action de jeu : "Undo" / "Annuler", désactivée quand il n'y a rien à annuler.
-- Panneau de fin de niveau : coups joués, par, meilleur résultat ("Best" / "Record").
-- Message du résultat parfait : "Perfect! Solved in the minimum number of moves." / "Parfait ! Résolu en un minimum de coups."
-- Message sinon : "Solved in <n> moves. Can you do it in <par>?" / "Résolu en <n> coups. Sauras-tu le faire en <par> ?"
+- HUD: "Moves" / "Coups" and "Par" / "Par". Game action: "Undo" / "Annuler", disabled when there is nothing to undo.
+- End-of-level panel: moves played, par, best result ("Best" / "Record").
+- Perfect result message: "Perfect! Solved in the minimum number of moves." / "Parfait ! Résolu en un minimum de coups."
+- Message otherwise: "Solved in <n> moves. Can you do it in <par>?" / "Résolu en <n> coups. Sauras-tu le faire en <par> ?"
 
-## Écrans et états propres au jeu
+## Game-specific screens and states
 
-- **Disposition** : l'aire de jeu montre la feuille et, à côté, la carte modèle ("Goal" / "Modèle"), en réduction. La carte est au-dessus de la feuille en portrait, à sa gauche en paysage.
-- **Début de niveau** : la feuille apparaît dépliée, centrée.
-- **Pli en cours** : pendant le geste, la ligne de pli est mise en évidence et un aperçu translucide du rabat apparaît à sa position d'arrivée.
-- **Pli** : au relâcher, le rabat tourne autour de la ligne et se pose sur la partie fixe ; la feuille glisse pour rester centrée.
-- **Pli impossible** : les épingles qui bloquent le pli sont mises en évidence, avec un son sourd, sans compter de coup.
-- **Victoire** : la feuille se presse brièvement et la carte modèle s'illumine, puis le panneau de fin de niveau s'ouvre.
+- **Layout**: the play area shows the sheet and, next to it, the goal card ("Goal" / "Modèle"), scaled down. The card is above the sheet in portrait, to its left in landscape.
+- **Start of level**: the sheet appears unfolded, centered.
+- **Fold in progress**: during the gesture, the fold line is highlighted and a translucent preview of the flap appears at its landing position.
+- **Fold**: on release, the flap rotates around the line and lands on the fixed part; the sheet slides to stay centered.
+- **Impossible fold**: the pins blocking the fold are highlighted, with a dull sound, without counting a move.
+- **Victory**: the sheet presses briefly and the goal card lights up, then the end-of-level panel opens.
 
 ## Orientation
 
-Les deux orientations sont prises en charge : la carte modèle change de place (voir "Disposition"), et la feuille est mise à l'échelle pour tenir dans l'aire de jeu.
+Both orientations are supported: the goal card changes place (see "Layout"), and the sheet is scaled to fit in the play area.
 
-## Accessibilité
+## Accessibility
 
-- Chaque encre porte, en plus de sa couleur, un motif propre (voir "Éléments de jeu" dans `style-guide.md`) : la face visible et la carte modèle se lisent sans percevoir les couleurs. Les motifs sont symétriques, pour qu'une case retournée se lise de la même façon.
-- Le papier nu, l'encre et le vide se distinguent par leur luminosité et leur motif ; une découpe a un bord en pointillés.
-- Les épingles se distinguent par leur forme (tête ronde cerclée).
-- La ligne de pli sélectionnée est tracée d'un double trait, lisible sur le papier comme sur le fond.
-- Annonces après chaque pli : "Move <n>. Sheet <w> by <h>." / "Coup <n>. Feuille de <w> sur <h>.", suivies, quand la feuille a les dimensions du modèle, de "<k> of <total> squares match." / "<k> cases sur <total> conformes." Annonce aussi les plis impossibles ("A pin holds this side." / "Une épingle retient ce côté.") et les annulations ("Undo. Move <n>." / "Annulé. Coup <n>.").
-- Limite connue : le motif de la feuille et de la carte n'est pas décrit aux lecteurs d'écran. Le jeu est pleinement jouable au clavier, mais il suppose de voir le plateau.
+- Each ink carries, in addition to its color, its own pattern (see "Game elements" in `style-guide.md`): the visible face and the goal card can be read without perceiving colors. The patterns are symmetrical, so that a flipped square reads the same way.
+- Plain paper, ink and empty are told apart by their lightness and their pattern; a cut-out has a dotted edge.
+- Pins are told apart by their shape (round ringed head).
+- The selected fold line is drawn with a double stroke, readable on the paper as well as on the background.
+- Announcements after each fold: "Move <n>. Sheet <w> by <h>." / "Coup <n>. Feuille de <w> sur <h>.", followed, when the sheet has the dimensions of the goal, by "<k> of <total> squares match." / "<k> cases sur <total> conformes." Also announces impossible folds ("A pin holds this side." / "Une épingle retient ce côté.") and undos ("Undo. Move <n>." / "Annulé. Coup <n>.").
+- Known limitation: the pattern of the sheet and of the card is not described to screen readers. The game is fully playable with the keyboard, but it assumes you can see the board.
 
-## Textes
+## Texts
 
-Accroche :
-- EN : "Fold the sheet until its top layer matches the pattern."
-- FR : "Plie la feuille jusqu'à ce que sa face visible reproduise le modèle."
+Tagline:
+- EN: "Fold the sheet until its top layer matches the pattern."
+- FR: "Plie la feuille jusqu'à ce que sa face visible reproduise le modèle."
 
-How to play / Comment jouer :
-- EN : "Drag across the sheet to fold it: the fold line follows halfway between the edge you pull and where it lands. The folded part flips over and lands on top, so the last fold is the one you see. Match the pattern on the card, same size and same colors. Cut-out squares let the layers below show through, and pinned squares hold their part in place."
-- FR : "Fais glisser ton doigt sur la feuille pour la plier : la ligne de pli suit le milieu entre le bord que tu tires et l'endroit où il arrive. La partie pliée se retourne et se pose par-dessus, c'est donc le dernier pli qu'on voit. Reproduis le motif de la carte, même taille et mêmes couleurs. Les découpes laissent voir les couches du dessous, et les épingles retiennent leur partie de la feuille."
+How to play / Comment jouer:
+- EN: "Drag across the sheet to fold it: the fold line follows halfway between the edge you pull and where it lands. The folded part flips over and lands on top, so the last fold is the one you see. Match the pattern on the card, same size and same colors. Cut-out squares let the layers below show through, and pinned squares hold their part in place."
+- FR: "Fais glisser ton doigt sur la feuille pour la plier : la ligne de pli suit le milieu entre le bord que tu tires et l'endroit où il arrive. La partie pliée se retourne et se pose par-dessus, c'est donc le dernier pli qu'on voit. Reproduis le motif de la carte, même taille et mêmes couleurs. Les découpes laissent voir les couches du dessous, et les épingles retiennent leur partie de la feuille."
 
-Controls / Contrôles : le tableau de la section "Contrôles", traduit.
+Controls / Contrôles: the table of the "Controls" section, translated.
 
-## Critères d'acceptation
+## Acceptance criteria
 
-- **AC-01** [test] Étant donné un pli vertical ou horizontal, avec l'une ou l'autre partie mobile, alors chaque pile de la partie mobile se retrouve, dans l'ordre inverse de ses couches, par-dessus la pile de sa position symétrique par rapport à la ligne, et les piles de la partie fixe ne bougent pas.
-- **AC-02** [test] Après un pli, la feuille est ramenée au plus petit rectangle qui contient ses piles non vides ; une partie mobile plus grande que la partie fixe déborde au-delà de son bord.
-- **AC-03** [test] La face visible d'une position est la couleur de la couche du dessus ; une position sans couche est vide ; une découpe dans un rabat laisse voir la couche du dessous.
-- **AC-04** [test] Un pli dont la partie mobile contient une pile épinglée, ou qui ne suit pas une ligne intérieure de la feuille, ne change ni l'état ni le compteur ; un rabat posé sur une pile épinglée ne bouge plus ensuite.
-- **AC-05** [test] Un pli possible incrémente le compteur de 1.
-- **AC-06** [test] Le niveau est résolu si et seulement si la face visible a les dimensions du modèle et le même contenu à chaque position.
-- **AC-07** [test] Annuler restaure exactement l'état précédent et décrémente le compteur ; annuler en état initial est sans effet ; recommencer restaure la feuille dépliée avec un compteur à zéro.
-- **AC-08** [test] Sans sauvegarde, le niveau 1 est `available` et les suivants `locked` ; terminer le niveau n rend le niveau n+1 `available` ; un niveau dont le record est égal au par est `perfect` ; le record est le plus petit nombre de coups.
-- **AC-09** [test] Chaque niveau du jeu est valide, n'est pas résolu dans son état initial, est résoluble, et son par est égal au nombre minimal de plis trouvé par le solveur.
-- **AC-10** [manuel] À la souris comme au doigt, la ligne de pli suit la moitié du déplacement, l'aperçu montre la position d'arrivée du rabat, relâcher plie, et revenir au point de départ avant de relâcher renonce au pli ; au clavier, les flèches déplacent la ligne et `Maj` + flèche plie.
-- **AC-11** [manuel] Une entrée reçue pendant une animation de pli termine immédiatement l'animation, puis est traitée.
-- **AC-12** [manuel] En mouvement réduit, les plis et les annulations sont instantanés.
-- **AC-13** [manuel] En niveaux de gris, chaque encre, le papier nu, le vide, les épingles et la ligne de pli restent lisibles, sur la feuille comme sur la carte modèle.
-- **AC-14** [manuel] Une feuille de 6 × 6 et sa carte modèle tiennent ensemble dans l'aire de jeu d'un téléphone de 360 × 640 px, en portrait comme en paysage, avec des cases d'au moins 40 px sur la feuille.
-- **AC-15** [manuel] Le panneau de fin de niveau affiche coups, par et record, et la mise en valeur "perfect" quand le par est atteint.
+- **AC-01** [test] Given a vertical or horizontal fold, with either part moving, then each stack of the moving part ends up, in the reverse order of its layers, on top of the stack at its mirror position across the line, and the stacks of the fixed part do not move.
+- **AC-02** [test] After a fold, the sheet is reduced to the smallest rectangle that contains its non-empty stacks; a moving part larger than the fixed part extends beyond its edge.
+- **AC-03** [test] The visible face of a position is the color of the top layer; a position with no layer is empty; a cut-out in a flap lets the layer below show through.
+- **AC-04** [test] A fold whose moving part contains a pinned stack, or that does not follow an inner line of the sheet, changes neither the state nor the counter; a flap laid on a pinned stack no longer moves afterwards.
+- **AC-05** [test] A possible fold increments the counter by 1.
+- **AC-06** [test] The level is solved if and only if the visible face has the dimensions of the goal and the same content at each position.
+- **AC-07** [test] Undo restores exactly the previous state and decrements the counter; undo in the initial state has no effect; restart restores the unfolded sheet with a counter at zero.
+- **AC-08** [test] Without a save, level 1 is `available` and the following ones `locked`; completing level n makes level n+1 `available`; a level whose best equals the par is `perfect`; the best is the smallest number of moves.
+- **AC-09** [test] Each level of the game is valid, is not solved in its initial state, is solvable, and its par equals the minimum number of folds found by the solver.
+- **AC-10** [manual] With the mouse as with a finger, the fold line follows half of the movement, the preview shows the landing position of the flap, releasing folds, and going back to the starting point before releasing gives up the fold; with the keyboard, the arrows move the line and `Shift` + arrow folds.
+- **AC-11** [manual] An input received during a fold animation immediately finishes the animation, then is processed.
+- **AC-12** [manual] In reduced motion, folds and undos are instant.
+- **AC-13** [manual] In grayscale, each ink, plain paper, empty, the pins and the fold line remain readable, on the sheet as well as on the goal card.
+- **AC-14** [manual] A 6 × 6 sheet and its goal card fit together in the play area of a 360 × 640 px phone, in portrait as well as in landscape, with squares of at least 40 px on the sheet.
+- **AC-15** [manual] The end-of-level panel shows moves, par and best, and the "perfect" highlight when the par is reached.
 
-## Hors périmètre
+## Out of scope
 
-- Plis en diagonale ou hors des lignes de la grille.
-- Rabat glissé sous la partie fixe (pli "vallée" ou "montagne") : un rabat se pose toujours par-dessus.
-- Faces différentes au recto et au verso, retournement de toute la feuille.
-- Déplier un pli autrement qu'en annulant.
-- Chronomètre, indices, éditeur de niveaux.
+- Diagonal folds or folds off the grid lines.
+- Flap tucked under the fixed part ("valley" or "mountain" fold): a flap always lands on top.
+- Different faces on the front and back, flipping the whole sheet.
+- Unfolding a fold other than by undoing.
+- Timer, hints, level editor.

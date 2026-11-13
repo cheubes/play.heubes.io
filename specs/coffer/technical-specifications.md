@@ -1,105 +1,105 @@
-# Spécifications techniques : Coffer
+# Technical specifications: Coffer
 
-## Rendu
+## Rendering
 
-DOM et SVG, avec des transformations CSS 3D pour les rotations.
+DOM and SVG, with CSS 3D transforms for the rotations.
 
-- Le coffret est un cube CSS (`transform-style: preserve-3d`, `perspective`) dont chaque face est un `<svg>` de `viewBox="0 0 100 100"`. Une rotation tourne le cube d'un quart de tour ; pour le dessus et le dessous atteints depuis une autre face que l'avant, le cube tourne aussi autour de l'axe vertical, pour finir aligné sur l'avant (règle 2).
-- Les mécanismes sont des groupes SVG dessinés par type, avec `role="button"`, un nom accessible (`aria-label`) et un état (`aria-pressed` ou texte d'état) tenus à jour. Les inscriptions ont `role="img"` et un nom accessible.
-- Les faces cachées restent dans le DOM, avec `aria-hidden="true"` et `inert`, pour que seule la face affichée soit lue et actionnable.
-- L'inventaire et les flèches de bord sont des `<button>` HTML dans l'aire de jeu, avec leur nom accessible.
+- The box is a CSS cube (`transform-style: preserve-3d`, `perspective`) whose faces are each an `<svg>` with `viewBox="0 0 100 100"`. A rotation turns the cube a quarter turn; for the top and the bottom reached from a face other than the front, the cube also turns around the vertical axis, to end up aligned with the front (rule 2).
+- Mechanisms are SVG groups drawn by type, with `role="button"`, an accessible name (`aria-label`) and a state (`aria-pressed` or state text) kept up to date. Inscriptions have `role="img"` and an accessible name.
+- Hidden faces stay in the DOM, with `aria-hidden="true"` and `inert`, so that only the displayed face is read and operable.
+- The inventory and the edge arrows are HTML `<button>`s in the play area, with their accessible name.
 
-Taille : la face est le plus grand carré qui tient dans l'aire de jeu avec l'inventaire (une rangée de six places de 48px sous la face en portrait, une colonne à sa droite en paysage) et les flèches de bord (44px), avec une marge de `--space-4`, plafonnée à 560px.
+Size: the face is the largest square that fits in the play area together with the inventory (a row of six 48px slots below the face in portrait, a column to its right in landscape) and the edge arrows (44px), with a margin of `--space-4`, capped at 560px.
 
-Alternatives écartées :
-- **Canvas 2D** : il faudrait gérer soi-même le repérage des clics, la rotation en perspective et toute l'accessibilité ; le SVG donne des éléments nommés, actionnables et lisibles par les lecteurs d'écran.
-- **Moteur 3D** : écarté avec la rotation libre (voir "Hors périmètre" dans `functional-specifications.md`).
+Rejected alternatives:
+- **Canvas 2D**: we would have to handle click hit-testing, perspective rotation and all of the accessibility ourselves; SVG provides named elements that are operable and readable by screen readers.
+- **3D engine**: rejected along with free rotation (see "Out of scope" in `functional-specifications.md`).
 
-## Organisation du code
+## Code organization
 
-| Module | Rôle |
+| Module | Role |
 |---|---|
-| `logic/types.ts` | Types de `game-model.md`. |
-| `logic/level-parser.ts` | `parseLevel`, index des éléments et des contenus. |
-| `logic/conditions.ts` | Évaluation des conditions, visibilité. |
-| `logic/coffer.ts` | `createState`, `rotate`, `activate`, ouvertures automatiques. |
-| `logic/search.ts` | États et actions abstraits, recherche en largeur (partagée par les indices et les tests). |
+| `logic/types.ts` | Types from `game-model.md`. |
+| `logic/level-parser.ts` | `parseLevel`, index of elements and contents. |
+| `logic/conditions.ts` | Evaluation of conditions, visibility. |
+| `logic/coffer.ts` | `createState`, `rotate`, `activate`, automatic openings. |
+| `logic/search.ts` | Abstract states and actions, breadth-first search (shared by the hints and the tests). |
 | `logic/hints.ts` | `hint`. |
-| `logic/progress.ts` | Sauvegarde `CofferSave`, parties en cours, règle du statut `perfect`, autour de `getUnlockEntries`. |
-| `levels/levels.ts` | Les 12 coffrets. |
-| `render/box.ts` | Cube, faces, flèches de bord, dimensionnement. |
-| `render/elements.ts` | Dessin de chaque type d'élément et de ses états, noms accessibles. |
-| `render/inventory.ts` | Inventaire et sélection d'objet. |
-| `render/animations.ts` | Rotations, ouvertures, objets ramassés, indices, victoire. |
-| `render/input.ts` | Pointeur et clavier. |
-| `render/sounds.ts` | Synthèse des sons. |
-| `index.ts` | `GameDefinition`, action "hint", reprise. |
+| `logic/progress.ts` | `CofferSave` save, play sessions in progress, `perfect` status rule, around `getUnlockEntries`. |
+| `levels/levels.ts` | The 12 boxes. |
+| `render/box.ts` | Cube, faces, edge arrows, sizing. |
+| `render/elements.ts` | Drawing of each element type and its states, accessible names. |
+| `render/inventory.ts` | Inventory and object selection. |
+| `render/animations.ts` | Rotations, openings, picked-up objects, hints, victory. |
+| `render/input.ts` | Pointer and keyboard. |
+| `render/sounds.ts` | Sound synthesis. |
+| `index.ts` | `GameDefinition`, "hint" action, resume. |
 
-Utilitaires communs : `getUnlockEntries` (`unlock.ts`) et `nextSelection` (`selection.ts`) pour le curseur clavier, avec les centres des éléments à l'écran.
+Shared utilities: `getUnlockEntries` (`unlock.ts`) and `nextSelection` (`selection.ts`) for the keyboard cursor, with the on-screen centers of the elements.
 
-## Reprise
+## Resume
 
-- `getLevels` signale les coffrets présents dans `inProgress` (voir "Contrat d'un jeu" dans `technical-specifications.md`).
-- `start(levelId)` crée l'état depuis la partie en cours s'il y en a une, sinon depuis l'état initial du coffret ; le temps reprend à `elapsedMs`.
-- `restart()` efface la partie en cours et recommence le coffret. La confirmation est demandée par l'hôte avant l'appel (voir "Reprise d'un niveau" dans `game-page.md`).
-- `pause()` écrit la partie en cours, pour qu'une fermeture de la page après une perte de focus ne perde rien.
+- `getLevels` flags the boxes present in `inProgress` (see "Game contract" in `technical-specifications.md`).
+- `start(levelId)` creates the state from the play session in progress if there is one, otherwise from the initial state of the box; the time resumes at `elapsedMs`.
+- `restart()` erases the play session in progress and restarts the box. Confirmation is asked by the host before the call (see "Level resume" in `game-page.md`).
+- `pause()` writes the play session in progress, so that closing the page after a loss of focus loses nothing.
 
-## Contrôles
+## Controls
 
-- Pointeur : un `pointerup` sur un élément appelle `activate`, sauf si le pointeur s'est déplacé de plus de 10px depuis le `pointerdown`. Un déplacement de plus de 40px, à dominante horizontale ou verticale, fait pivoter le coffret au relâcher : vers la gauche, rotation `right` ; vers la droite, `left` ; vers le bas, `up` ; vers le haut, `down`. Un glisser vers une rotation indisponible ne fait rien.
-- Clavier : le curseur parcourt, avec `nextSelection`, les éléments actionnables de la face, les objets de l'inventaire et les flèches de bord. Il démarre sur le premier élément actionnable de la face, dans l'ordre de lecture, et y revient après chaque rotation. `Espace` et `Entrée` activent l'élément sous le curseur ; `Maj` + flèche fait pivoter (`Maj` + `→` montre la face de droite, `Maj` + `↑` le dessus) ; `Backspace` désélectionne l'objet ; `H` demande un indice (raccourci de l'action du HUD).
-- Le curseur clavier n'est affiché qu'après une première touche du clavier, et masqué dès une utilisation du pointeur. Une touche qui fait apparaître le curseur ne fait que l'afficher.
-- Une entrée reçue pendant une animation appelle `finish()` sur les animations en cours, puis est traitée (règle commune).
+- Pointer: a `pointerup` on an element calls `activate`, unless the pointer has moved more than 10px since the `pointerdown`. A movement of more than 40px, predominantly horizontal or vertical, rotates the box on release: to the left, rotation `right`; to the right, `left`; downward, `up`; upward, `down`. A swipe toward an unavailable rotation does nothing.
+- Keyboard: the cursor moves, with `nextSelection`, through the operable elements of the face, the objects in the inventory and the edge arrows. It starts on the first operable element of the face, in reading order, and returns there after each rotation. `Space` and `Enter` activate the element under the cursor; `Shift` + arrow rotates (`Shift` + `→` shows the right face, `Shift` + `↑` the top); `Backspace` deselects the object; `H` asks for a hint (shortcut for the HUD action).
+- The keyboard cursor is shown only after a first keyboard key press, and hidden as soon as the pointer is used. A key press that makes the cursor appear only shows it.
+- An input received during an animation calls `finish()` on the running animations, then is processed (shared rule).
 
-## Indices
+## Hints
 
-La recherche en largeur d'un indice tourne dans le fil principal, sur l'état abstrait courant. Avec au plus 200 000 états (voir "Contraintes de validation" dans `game-model.md`), elle reste sous 150ms sur un mobile milieu de gamme ; le bouton passe en chargement (`aria-busy`) le temps du calcul.
+The breadth-first search for a hint runs on the main thread, on the current abstract state. With at most 200,000 states (see "Validation constraints" in `game-model.md`), it stays under 150ms on a mid-range mobile device; the button switches to a loading state (`aria-busy`) for the duration of the computation.
 
 ## Animations
 
-| Animation | Normale | Mouvement réduit |
+| Animation | Normal | Reduced motion |
 |---|---|---|
-| Rotation | Quart de tour du cube, 400ms, `--ease-in-out` | Fondu enchaîné de 150ms entre les deux faces |
-| Mécanisme bloqué | Tremblement horizontal de 2 unités, 200ms | Contour épaissi 200ms, sans mouvement |
-| Tiroir, panneau, trappe | Le tiroir sort, le panneau glisse, la trappe bascule, 300ms, `--ease-out` | Changement immédiat |
-| Cadran | La valeur défile d'un cran, 150ms | Changement immédiat |
-| Bouton, levier | Enfoncement ou basculement, 120ms | Changement immédiat |
-| Objet ramassé | L'objet file vers sa place dans l'inventaire, 300ms | Il apparaît directement dans l'inventaire |
-| Indice | Bulle en fondu, 150ms ; au palier 2, anneau qui pulse autour du mécanisme | Bulle sans fondu ; anneau fixe |
-| Breloque | Éclat de 400ms dans son compartiment, puis trajet vers l'inventaire | Elle apparaît directement dans son emplacement |
-| Victoire | Le couvercle s'ouvre lentement sur une lueur, 800ms, puis `complete()` | `complete()` immédiat |
+| Rotation | Quarter turn of the cube, 400ms, `--ease-in-out` | 150ms crossfade between the two faces |
+| Blocked mechanism | Horizontal shake of 2 units, 200ms | Thickened outline for 200ms, without movement |
+| Drawer, panel, hatch | The drawer slides out, the panel slides, the hatch swings open, 300ms, `--ease-out` | Immediate change |
+| Dial | The value scrolls by one notch, 150ms | Immediate change |
+| Button, lever | Pressing in or flipping, 120ms | Immediate change |
+| Object picked up | The object flies to its slot in the inventory, 300ms | It appears directly in the inventory |
+| Hint | Bubble fading in, 150ms; at tier 2, a ring pulsing around the mechanism | Bubble without fade; static ring |
+| Charm | 400ms sparkle in its compartment, then travel to the inventory | It appears directly in its slot |
+| Victory | The lid slowly opens onto a glow, 800ms, then `complete()` | Immediate `complete()` |
 
-## Son
+## Sound
 
-Synthèse Web Audio, sans fichier, connectée à `context.audio.output()` :
+Web Audio synthesis, without files, connected to `context.audio.output()`:
 
-| Son | Synthèse | Déclencheur |
+| Sound | Synthesis | Trigger |
 |---|---|---|
-| Rotation | Frottement de bois (bruit filtré passe-bande), 250ms, faible | Rotation |
-| Bloqué | Toc sourd (sinusoïde grave très brève et bruit passe-bas) | Mécanisme bloqué |
-| Compartiment | Glissement de bois puis clic, 300ms | Compartiment qui s'ouvre |
-| Cadran | Cliquetis de cran (deux clics très brefs) | Cadran tourné |
-| Bouton, levier | Clic mécanique | Bouton ou levier inversé |
-| Objet ramassé | Tintement doux selon la matière (métal, pierre) | Objet ramassé |
-| Logement rempli | Clic de serrure, plus grave | Objet placé |
-| Breloque | Carillon clair à trois notes | Breloque trouvée |
-| Victoire | Petite mélodie de boîte à musique (cinq notes d'une gamme pentatonique), 1,5 s | Couvercle ouvert |
+| Rotation | Wood rubbing (band-pass filtered noise), 250ms, quiet | Rotation |
+| Blocked | Dull knock (very brief low sine wave and low-pass noise) | Blocked mechanism |
+| Compartment | Wood sliding then a click, 300ms | Compartment opening |
+| Dial | Notch clicking (two very brief clicks) | Dial turned |
+| Button, lever | Mechanical click | Button or lever toggled |
+| Object picked up | Soft chime depending on the material (metal, stone) | Object picked up |
+| Socket filled | Lock click, lower | Object placed |
+| Charm | Clear three-note chime | Charm found |
+| Victory | Short music box melody (five notes of a pentatonic scale), 1.5 s | Lid opened |
 
 ## Tests
 
-- Tests des critères AC-01 à AC-09 dans `logic/*.test.ts`, sur de petits coffrets construits dans les tests pour AC-01 à AC-07.
-- AC-09 parcourt tous les états abstraits de chaque coffret (au plus 200 000) pour vérifier l'absence d'impasse : le test complet reste sous 10 secondes en CI.
+- Tests of criteria AC-01 to AC-09 in `logic/*.test.ts`, on small boxes built in the tests for AC-01 to AC-07.
+- AC-09 walks through all abstract states of each box (at most 200,000) to check there is no dead end: the full test stays under 10 seconds in CI.
 
 ## Performance
 
-- `activate` reste sous 1ms.
-- Une rotation n'anime que `transform` ; les faces ne sont pas redessinées.
-- Le module publié reste sous 40 Ko compressé.
+- `activate` stays under 1ms.
+- A rotation animates only `transform`; faces are not redrawn.
+- The published module stays under 40 KB compressed.
 
-## Nouvelles dépendances
+## New dependencies
 
-Aucune.
+None.
 
-## Points tranchés à l'implémentation
+## Implementation decisions
 
-Aucun pour l'instant.
+None so far.

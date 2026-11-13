@@ -1,14 +1,14 @@
-# Modèle de jeu : Prism
+# Game model: Prism
 
-Contrat de `src/games/prism/logic/`. Les règles sont définies dans `functional-specifications.md` ; ce fichier fixe leur représentation.
+Contract of `src/games/prism/logic/`. The rules are defined in `functional-specifications.md`; this file sets their representation.
 
-## Entités
+## Entities
 
-### Couleurs
+### Colors
 
-Une couleur est un ensemble de primaires, représenté par un masque de bits : rouge = 1, vert = 2, bleu = 4.
+A color is a set of primaries, represented by a bit mask: red = 1, green = 2, blue = 4.
 
-| Nom (`ColorName`) | Masque |
+| Name (`ColorName`) | Mask |
 |---|---|
 | `red` | 1 |
 | `green` | 2 |
@@ -18,107 +18,107 @@ Une couleur est un ensemble de primaires, représenté par un masque de bits : 
 | `cyan` | 6 |
 | `white` | 7 |
 
-Les niveaux utilisent les noms ; la logique travaille sur les masques.
+Levels use the names; the logic works on the masks.
 
-### Directions et positions
+### Directions and positions
 
-`Direction` : `up`, `down`, `left`, `right`. `Position` : `row`, `col`, entiers à partir de 0, origine en haut à gauche.
+`Direction`: `up`, `down`, `left`, `right`. `Position`: `row`, `col`, integers starting at 0, origin at the top left.
 
-### Éléments
+### Elements
 
-Chaque élément a un `id` (dérivé de sa position : `e-<row>-<col>`) et une position.
+Each element has an `id` (derived from its position: `e-<row>-<col>`) and a position.
 
-| Type | Attributs |
+| Type | Attributes |
 |---|---|
 | `wall` | |
 | `source` | `color`, `direction` |
 | `target` | `color` |
-| `mirror` | `orientation` (`slash` ou `backslash`, état initial), `fixed` (défaut `false`) |
-| `prism` | `spin` (`left` ou `right` : côté vers lequel le rouge est dévié, relativement à la direction du faisceau ; état initial), `fixed` (défaut `false`) |
+| `mirror` | `orientation` (`slash` or `backslash`, initial state), `fixed` (default `false`) |
+| `prism` | `spin` (`left` or `right`: side toward which red is deflected, relative to the beam's direction; initial state), `fixed` (default `false`) |
 | `filter` | `color` |
 
-### Niveau
+### Level
 
-`id`, `rows`, `cols`, `elements`, `par`. Un niveau a au moins une source, au moins une cible, et au plus 14 éléments orientables.
+`id`, `rows`, `cols`, `elements`, `par`. A level has at least one source, at least one target, and at most 14 turnable elements.
 
-## État de jeu
+## Game state
 
 ```ts
 interface PrismState {
-  toggled: ReadonlySet<string>;   // id des éléments orientables dans l'état opposé à leur état initial
+  toggled: ReadonlySet<string>;   // ids of the turnable elements in the state opposite to their initial state
   moves: number;
-  history: ReadonlySet<string>[]; // valeurs précédentes de toggled, la plus récente en dernier
+  history: ReadonlySet<string>[]; // previous values of toggled, most recent last
 }
 ```
 
-L'état est immuable : chaque transition retourne un nouvel état. Représenter l'état par l'ensemble des éléments basculés simplifie le solveur : le par est la taille minimale d'un tel ensemble qui résout le niveau.
+The state is immutable: each transition returns a new state. Representing the state by the set of toggled elements simplifies the solver: par is the minimum size of such a set that solves the level.
 
 ## Transitions
 
 ```ts
 createState(level: Level): PrismState
-toggle(level: Level, state: PrismState, position: Position): PrismState   // inchangé (même référence) si rien d'orientable
+toggle(level: Level, state: PrismState, position: Position): PrismState   // unchanged (same reference) if nothing is turnable
 undo(state: PrismState): PrismState
 restart(level: Level): PrismState
 computeBeams(level: Level, state: PrismState): BeamResult
 isSolved(level: Level, state: PrismState): boolean
 
 interface BeamResult {
-  steps: BeamStep[];                       // pour le rendu
-  received: Record<string, number>;        // id de cible -> masque reçu
-  lit: Record<string, boolean>;            // id de cible -> allumée
+  steps: BeamStep[];                       // for rendering
+  received: Record<string, number>;        // target id -> received mask
+  lit: Record<string, boolean>;            // target id -> lit
 }
 
 interface BeamStep {
-  from: Position;          // case de départ du tronçon
+  from: Position;          // starting cell of the segment
   direction: Direction;
-  color: number;           // masque
-  end: 'cell' | 'blocked'; // 'cell' : jusqu'au centre de la case suivante ; 'blocked' : jusqu'au bord de la case (mur, source, bord du plateau)
+  color: number;           // mask
+  end: 'cell' | 'blocked'; // 'cell': up to the center of the next cell; 'blocked': up to the edge of the cell (wall, source, edge of the board)
 }
 ```
 
-### Calcul des faisceaux
+### Beam computation
 
-File de travail de triplets (position, direction, couleur), initialisée avec chaque source (sa position, sa direction, sa couleur). Pour chaque triplet :
+Work queue of triples (position, direction, color), initialized with each source (its position, its direction, its color). For each triple:
 
-1. S'il a déjà été traité, l'ignorer (règle 9).
-2. Calculer la case suivante dans la direction.
-3. Hors du plateau, mur ou source : enregistrer un tronçon `blocked` et s'arrêter.
-4. Sinon, enregistrer un tronçon `cell`, puis selon le contenu de la case suivante :
-   - vide : ajouter (case suivante, même direction, même couleur) ;
-   - cible : ajouter la couleur à la couleur reçue par la cible, s'arrêter ;
-   - miroir : ajouter (case suivante, direction réfléchie, même couleur) ;
-   - prisme : pour chaque primaire de la couleur, ajouter (case suivante, direction de cette primaire, primaire seule) ;
-   - filtre : si l'intersection avec la couleur du filtre est non vide, ajouter (case suivante, même direction, intersection).
+1. If it has already been processed, ignore it (rule 9).
+2. Compute the next cell in the direction.
+3. Outside the board, wall or source: record a `blocked` segment and stop.
+4. Otherwise, record a `cell` segment, then depending on the content of the next cell:
+   - empty: add (next cell, same direction, same color);
+   - target: add the color to the color received by the target, stop;
+   - mirror: add (next cell, reflected direction, same color);
+   - prism: for each primary of the color, add (next cell, direction of that primary, primary alone);
+   - filter: if the intersection with the filter's color is not empty, add (next cell, same direction, intersection).
 
-Table de réflexion :
+Reflection table:
 
-| Direction d'arrivée | Miroir `/` | Miroir `\` |
+| Incoming direction | `/` mirror | `\` mirror |
 |---|---|---|
 | `right` | `up` | `down` |
 | `left` | `down` | `up` |
 | `up` | `right` | `left` |
 | `down` | `left` | `right` |
 
-Prisme : le vert garde la direction. Avec `spin: 'left'`, le rouge tourne d'un quart de tour à gauche de la direction (pour `right` : `up`) et le bleu à droite (pour `right` : `down`). Avec `spin: 'right'`, c'est l'inverse.
+Prism: green keeps the direction. With `spin: 'left'`, red turns a quarter turn to the left of the direction (for `right`: `up`) and blue to the right (for `right`: `down`). With `spin: 'right'`, it is the opposite.
 
-## Contenu
+## Content
 
-### Fichier et encodage
+### File and encoding
 
-Les niveaux sont dans `src/games/prism/levels/levels.ts`, un tableau ordonné :
+The levels are in `src/games/prism/levels/levels.ts`, an ordered array:
 
 ```ts
 interface LevelSource {
-  id: string;                 // kebab-case, stable : clé de sauvegarde
+  id: string;                 // kebab-case, stable: save key
   par: number;
   rows: number;
   cols: number;
-  elements: ElementSource[];  // { type, at: [row, col], ...attributs du type }
+  elements: ElementSource[];  // { type, at: [row, col], ...attributes of the type }
 }
 ```
 
-Exemple (niveau d'introduction, par 1) :
+Example (introduction level, par 1):
 
 ```ts
 {
@@ -134,31 +134,31 @@ Exemple (niveau d'introduction, par 1) :
 }
 ```
 
-Le libellé affiché d'un niveau est sa position ("Level 7" / "Niveau 7"), pas son `id`. Le contenu ne dépend pas de la langue.
+The displayed label of a level is its position ("Level 7" / "Niveau 7"), not its `id`. The content does not depend on the language.
 
-### Solveur
+### Solver
 
-`logic/solver.ts` énumère tous les sous-ensembles d'éléments orientables à faire basculer (au plus 2^14) et retient la taille du plus petit sous-ensemble qui résout le niveau : c'est le par. Il n'est utilisé que par les tests.
+`logic/solver.ts` enumerates all the subsets of turnable elements to toggle (at most 2^14) and keeps the size of the smallest subset that solves the level: that is the par. It is used only by the tests.
 
-## Données persistées
+## Persisted data
 
-Clé `play:prism`, version 1, même forme que Tilt :
+Key `play:prism`, version 1, same shape as Tilt:
 
 ```ts
 interface PrismSave {
-  best: Record<string, number>;   // id de niveau -> plus petit nombre de coups
+  best: Record<string, number>;   // level id -> smallest number of moves
 }
 ```
 
-Le statut des niveaux se déduit de `best` et du `par`, avec les mêmes règles que Tilt. La logique de progression est commune aux deux jeux et vit dans `src/games/shell/progress.ts` (voir "Organisation du code" dans `technical-specifications.md`).
+The status of the levels is derived from `best` and `par`, with the same rules as Tilt. The progression logic is shared by both games and lives in `src/games/shell/progress.ts` (see "Code organization" in `technical-specifications.md`).
 
-## Contraintes de validation
+## Validation constraints
 
-Vérifiées par les tests (AC-12) sur chaque niveau de `levels.ts` :
+Checked by the tests (AC-12) on each level of `levels.ts`:
 
-- `id` unique, en kebab-case ;
-- `rows` et `cols` entre 5 et 8 ; chaque élément dans le plateau, au plus un élément par case ;
-- au moins une source et une cible ; au plus 14 éléments orientables ;
-- couleurs et directions valides ;
-- l'état initial n'est pas résolu ;
-- le solveur trouve une solution, et `par` est égal au nombre minimal de bascules.
+- unique `id`, in kebab-case;
+- `rows` and `cols` between 5 and 8; each element inside the board, at most one element per cell;
+- at least one source and one target; at most 14 turnable elements;
+- valid colors and directions;
+- the initial state is not solved;
+- the solver finds a solution, and `par` equals the minimum number of toggles.

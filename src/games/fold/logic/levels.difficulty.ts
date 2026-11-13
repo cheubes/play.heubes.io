@@ -6,7 +6,7 @@ import { isMoving, visibleFace } from './sheet';
 import { countSequences, solve } from './solver';
 import type { Fold, FoldState, Level, LevelSource } from './types';
 
-// Difficulty criteria of "Points tranchés à l'implémentation" (technical-specifications.md).
+// Difficulty criteria of "Implementation decisions" (technical-specifications.md).
 const INTRODUCTIONS = [0, 5, 10, 15];
 const INTRODUCTION_MAX_PAR = 2;
 const SERIES_MIN_PAR = 3;

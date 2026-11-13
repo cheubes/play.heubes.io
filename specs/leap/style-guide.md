@@ -1,57 +1,57 @@
-# Charte graphique : Leap
+# Style guide: Leap
 
-## Direction artistique
+## Art direction
 
-L'intérieur d'une horloge géante, dans la pénombre. Les salles sont faites de poutres de laiton patiné, de grands rouages tournent lentement à l'arrière-plan, et un petit automate crème, avec une clé de remontage dans le dos et un œil lumineux, y trotte sans s'arrêter. Le danger est rouge-orangé et franc, les mécanismes utiles (ressorts, leviers, portes) ont chacun leur couleur vive. L'ensemble évoque un jouet mécanique : précis, un peu attendrissant.
+The inside of a giant clock, in the half-light. The rooms are made of patinated brass beams, large gears turn slowly in the background, and a small cream automaton, with a winding key on its back and a glowing eye, trots through them without stopping. Danger is a frank red-orange, and the useful mechanisms (springs, levers, doors) each have their own bright color. The whole evokes a mechanical toy: precise, a little endearing.
 
 ## Palette
 
-Custom properties déclarées sur `.game-leap`. Contrastes mesurés sur `--leap-bg`. Les éléments posés sur un mur (piques, ressorts) sont cernés de `--leap-bg`, qui les détache du laiton.
+Custom properties declared on `.game-leap`. Contrasts measured on `--leap-bg`. Elements placed on a wall (spikes, springs) are outlined with `--leap-bg`, which sets them apart from the brass.
 
-| Custom property | Valeur | Contraste | Usage |
+| Custom property | Value | Contrast | Usage |
 |---|---|---|---|
-| `--leap-bg` | `#121A1F` | | Fond des salles, contour des éléments posés sur les murs. |
-| `--leap-backdrop` | `#1A252C` | | Rouages du décor (décoratifs). |
-| `--leap-wall` | `#B08A4E` | 5,5:1 | Murs. |
-| `--leap-wall-edge` | `#E0B56A` | 9,2:1 | Arête supérieure des murs. |
-| `--leap-spike` | `#FF6B4A` | 6,2:1 | Piques. |
-| `--leap-platform` | `#C9D3DA` | 11,6:1 | Plateformes traversables et mobiles. |
-| `--leap-spring` | `#5EE08A` | 10,5:1 | Ressorts. |
-| `--leap-mechanism` | `#4FC3F7` | 8,8:1 | Leviers et portes. |
-| `--leap-runner` | `#F4EBDD` | 14,9:1 | Automate. |
-| `--leap-cog` | `#FFD24A` | 12,2:1 | Rouage à ramasser, œil de l'automate. |
-| `--leap-exit` | `#B9A6FF` | 8,3:1 | Arche de sortie. |
+| `--leap-bg` | `#121A1F` | | Room background, outline of elements placed on walls. |
+| `--leap-backdrop` | `#1A252C` | | Backdrop gears (decorative). |
+| `--leap-wall` | `#B08A4E` | 5.5:1 | Walls. |
+| `--leap-wall-edge` | `#E0B56A` | 9.2:1 | Top edge of walls. |
+| `--leap-spike` | `#FF6B4A` | 6.2:1 | Spikes. |
+| `--leap-platform` | `#C9D3DA` | 11.6:1 | Pass-through and moving platforms. |
+| `--leap-spring` | `#5EE08A` | 10.5:1 | Springs. |
+| `--leap-mechanism` | `#4FC3F7` | 8.8:1 | Levers and doors. |
+| `--leap-runner` | `#F4EBDD` | 14.9:1 | Automaton. |
+| `--leap-cog` | `#FFD24A` | 12.2:1 | Cog to collect, automaton's eye. |
+| `--leap-exit` | `#B9A6FF` | 8.3:1 | Exit arch. |
 
-## Éléments de jeu
+## Game elements
 
-| Élément | Apparence |
+| Element | Appearance |
 |---|---|
-| Mur | Case pleine `--leap-wall`, arête supérieure `--leap-wall-edge` quand la case au-dessus n'est pas un mur, rivets discrets. |
-| Piques | Trois triangles `--leap-spike` cernés de `--leap-bg`, pointe vers le haut (sol) ou vers le bas (plafond), sur la moitié de la case. |
-| Plateforme traversable | Lame fine (1/6 de case) `--leap-platform` sur le haut de la case, avec de petites encoches. |
-| Plateforme mobile | Même lame, sur 1 à 3 cases, avec un petit rail en pointillés `--leap-platform` à 35 % d'opacité qui montre son trajet. |
-| Ressort | Spirale `--leap-spring` sur le bas de la case, surmontée d'un plateau. |
-| Levier | Manette `--leap-mechanism` sur un socle, inclinée à gauche ou à droite selon l'état des portes. |
-| Porte fermée | Case de barreaux verticaux `--leap-mechanism`. |
-| Porte ouverte | Contour en pointillés `--leap-mechanism`, sans barreaux. |
-| Entrée | Petit socle en laiton au sol (décoratif). |
-| Sortie | Arche `--leap-exit` qui occupe la case, avec une lueur intérieure. |
-| Rouage | Roue dentée `--leap-cog` à huit dents, qui flotte légèrement. |
-| Automate | Silhouette ronde `--leap-runner`, deux petites jambes, œil `--leap-cog` du côté où il court, clé de remontage dans le dos. |
-| Indicateur de départ | Texte (Chakra Petch 600 `sm`, `--color-text-muted`, token du site) sous l'entrée, sur une pastille `--leap-bg` (`--radius-sm`) gardée dans la salle quand l'entrée touche un mur, avec une petite flèche dans le sens de départ. |
+| Wall | Solid `--leap-wall` cell, `--leap-wall-edge` top edge when the cell above is not a wall, discreet rivets. |
+| Spikes | Three `--leap-spike` triangles outlined with `--leap-bg`, pointing up (floor) or down (ceiling), over half of the cell. |
+| Pass-through platform | Thin `--leap-platform` blade (1/6 of a cell) at the top of the cell, with small notches. |
+| Moving platform | Same blade, over 1 to 3 cells, with a small dotted `--leap-platform` rail at 35% opacity that shows its path. |
+| Spring | `--leap-spring` coil at the bottom of the cell, topped with a plate. |
+| Lever | `--leap-mechanism` handle on a base, tilted left or right depending on the state of the doors. |
+| Closed door | Cell of vertical `--leap-mechanism` bars. |
+| Open door | Dotted `--leap-mechanism` outline, without bars. |
+| Entry | Small brass base on the floor (decorative). |
+| Exit | `--leap-exit` arch filling the cell, with an inner glow. |
+| Cog | `--leap-cog` toothed wheel with eight teeth, floating slightly. |
+| Automaton | Round `--leap-runner` silhouette, two small legs, `--leap-cog` eye on the side it runs toward, winding key on its back. |
+| Start indicator | Text (Chakra Petch 600 `sm`, `--color-text-muted`, site token) under the entry, on a `--leap-bg` pill (`--radius-sm`) kept inside the room when the entry touches a wall, with a small arrow in the starting direction. |
 
 ## Animations
 
-Un jouet mécanique : l'automate s'étire au saut et s'écrase à l'atterrissage, soulève un peu de poussière, se disloque en pièces à la chute et se remonte à l'entrée. Les grands rouages du fond tournent lentement. Les salles s'enchaînent par un glissement. Durées et comportement en mouvement réduit : voir `technical-specifications.md`.
+A mechanical toy: the automaton stretches when jumping and squashes when landing, kicks up a little dust, breaks apart into pieces when falling and winds itself back up at the entry. The large background gears turn slowly. Rooms follow one another with a slide. Durations and reduced motion behavior: see `technical-specifications.md`.
 
-## Sons
+## Sounds
 
-Sons de mécanique miniature : un bip qui monte au saut, des tics d'horlogerie à l'atterrissage et au demi-tour, un "boing" pour le ressort, un clac de levier, un carillon pour le rouage, un bruit de ferraille à la chute, deux notes à la sortie d'une salle et un accord à la fin du niveau. Détail de la synthèse dans `technical-specifications.md`.
+Miniature mechanical sounds: a beep that rises on the jump, clockwork ticks on landing and on turning around, a "boing" for the spring, a lever clack, a chime for the cog, a scrap-metal noise on falling, two notes on leaving a room and a chord at the end of the level. Synthesis details in `technical-specifications.md`.
 
-## Assets tiers
+## Third-party assets
 
-Aucun.
+None.
 
-## Couverture
+## Cover
 
-L'automate en plein saut au-dessus d'une rangée de piques, dans une salle de laiton, un rouage doré juste devant lui ; à l'arrière-plan, de grands rouages sombres et l'arche violette de la sortie.
+The automaton mid-jump above a row of spikes, in a brass room, a golden cog just ahead of it; in the background, large dark gears and the purple exit arch.

@@ -1,153 +1,153 @@
-# Plan de construction : Leap
+# Build plan: Leap
 
-Huit étapes, chacune démontrable avant de passer à la suivante. Specs du jeu : `functional-specifications.md`, `game-model.md`, `technical-specifications.md`, `style-guide.md` de ce dossier.
+Eight steps, each one demonstrable before moving on to the next. Game specs: `functional-specifications.md`, `game-model.md`, `technical-specifications.md`, `style-guide.md` in this folder.
 
-Prérequis : specs du jeu validées, Prism fusionné sur `dev`, branche `game/leap` créée depuis `dev`.
+Prerequisites: game specs validated, Prism merged into `dev`, `game/leap` branch created from `dev`.
 
 ## 1. Simulation
 
-**Critère :** AC-01 à AC-10 couverts par des tests ; `vitest run` passe.
+**Criterion:** AC-01 to AC-10 covered by tests; `vitest run` passes.
 
-**Statut :** fait.
+**Status:** done.
 
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 1 de specs/leap/BUILD-PLAN.md : simulation de Leap.
+Implement step 1 of specs/leap/BUILD-PLAN.md: Leap simulation.
 
-Crée src/games/leap/logic/ (types.ts, level-parser.ts, collision.ts, leap.ts) en suivant
-specs/leap/game-model.md ("Déroulement d'un pas") et les règles de
+Create src/games/leap/logic/ (types.ts, level-parser.ts, collision.ts, leap.ts) following
+specs/leap/game-model.md ("How a tick runs") and the rules of
 specs/leap/functional-specifications.md.
 
-Écris les tests de AC-01 à AC-10 (noms préfixés par l'identifiant du critère), sur de petites
-salles construites dans les tests. Pas de rendu à cette étape.
+Write the tests for AC-01 to AC-10 (names prefixed with the criterion's identifier), on small
+rooms built in the tests. No rendering at this step.
 
-Critère de fin : vitest run passe.
+Done when: vitest run passes.
 ```
 
-## 2. Solveur et salles
+## 2. Solver and rooms
 
-**Critère :** AC-12 passe pour les 40 salles, en moins de 10 secondes.
+**Criterion:** AC-12 passes for the 40 rooms, in less than 10 seconds.
 
-**Statut :** fait.
+**Status:** done.
 
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 2 de specs/leap/BUILD-PLAN.md : solveur et niveaux de Leap.
+Implement step 2 of specs/leap/BUILD-PLAN.md: Leap solver and levels.
 
-Crée src/games/leap/logic/solver.ts (voir "Solveur" dans specs/leap/game-model.md) et
-src/games/leap/levels/levels.ts. Conçois 20 niveaux de deux salles selon "Progression" dans
-specs/leap/functional-specifications.md. Propose-moi des critères de difficulté avant de
-concevoir les salles (par exemple la largeur de la fenêtre de saut la plus étroite, mesurée
-avec le solveur), et consigne ceux retenus, ainsi que tout ajustement des constantes, dans
-"Points tranchés à l'implémentation" (specs/leap/technical-specifications.md).
+Create src/games/leap/logic/solver.ts (see "Solver" in specs/leap/game-model.md) and
+src/games/leap/levels/levels.ts. Design 20 levels of two rooms according to "Progression" in
+specs/leap/functional-specifications.md. Propose difficulty criteria to me before
+designing the rooms (for example the width of the narrowest jump window, measured
+with the solver), and record the ones chosen, along with any adjustment of the constants, in
+"Implementation decisions" (specs/leap/technical-specifications.md).
 
-Écris le test AC-12 (toutes les "Contraintes de validation" de game-model.md).
+Write the AC-12 test (all the "Validation constraints" of game-model.md).
 
-Présente-moi la liste des niveaux (id, mécaniques, fenêtre la plus étroite par salle) avant de
-conclure.
+Present the list of levels to me (id, mechanics, narrowest window per room) before
+wrapping up.
 
-Critère de fin : vitest run passe, le test AC-12 prend moins de 10 secondes.
-```
-
-## 3. Rendu et boucle de jeu
-
-**Critère :** "Play" affiche la première salle du niveau 1, conforme à la charte ; AC-16 et AC-17 vérifiés à la main.
-
-**Statut :** fait.
-
-**Prompt :**
-```
-Implémente l'étape 3 de specs/leap/BUILD-PLAN.md : rendu et boucle de Leap.
-
-Crée src/games/leap/index.ts (GameDefinition), render/canvas.ts, render/draw.ts,
-render/loop.ts et leap.css, en suivant "Rendu" et "Boucle de jeu" dans
-specs/leap/technical-specifications.md et specs/leap/style-guide.md. Crée le fichier de
-contenu minimal (src/content/games/leap.en.md et .fr.md) et une couverture provisoire.
-Statistiques du HUD (rouages, temps).
-
-Critère de fin : la page /leap/ affiche la salle et l'automate y court dès un appui (contrôles
-provisoires) ; AC-16 et AC-17 vérifiés dans le navigateur, avec une salle qui utilise tous
-les types de cases, en portrait et en paysage.
+Done when: vitest run passes, the AC-12 test takes less than 10 seconds.
 ```
 
-## 4. Contrôles et effets
+## 3. Rendering and game loop
 
-**Critère :** AC-13, AC-14 et AC-15 vérifiés à la main, sur desktop et sur mobile.
+**Criterion:** "Play" shows the first room of level 1, consistent with the style guide; AC-16 and AC-17 checked by hand.
 
-**Statut :** fait.
+**Status:** done.
 
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 4 de specs/leap/BUILD-PLAN.md : contrôles et effets de Leap.
+Implement step 3 of specs/leap/BUILD-PLAN.md: Leap rendering and loop.
 
-Crée src/games/leap/render/input.ts et render/effects.ts selon "Contrôles" et "Animations"
-dans specs/leap/technical-specifications.md, avec l'indicateur de départ. Ajoute les annonces
-de "Accessibilité" dans specs/leap/functional-specifications.md.
+Create src/games/leap/index.ts (GameDefinition), render/canvas.ts, render/draw.ts,
+render/loop.ts and leap.css, following "Rendering" and "Game loop" in
+specs/leap/technical-specifications.md and specs/leap/style-guide.md. Create the minimal
+content file (src/content/games/leap.en.md and .fr.md) and a temporary cover.
+HUD statistics (cogs, time).
 
-Critère de fin : AC-13, AC-14 et AC-15 vérifiés dans le navigateur, desktop et mobile.
-```
-
-## 5. Progression et résultats
-
-**Critère :** AC-11 couvert par des tests ; AC-18 vérifié à la main ; la progression survit à un rechargement ; la réinitialisation fonctionne.
-
-**Statut :** fait.
-
-**Prompt :**
-```
-Implémente l'étape 5 de specs/leap/BUILD-PLAN.md : progression et résultats de Leap.
-
-Crée src/games/leap/logic/progress.ts (voir "Données persistées" dans specs/leap/game-model.md) :
-la logique de statuts reste propre à Leap, Delta l'extraira dans src/games/shell/ à son étape 6.
-Puis getLevels, complete() avec le résultat et les messages de "Statistiques et résultats"
-(specs/leap/functional-specifications.md), et l'animation de fin de niveau. Écris les tests
-de AC-11.
-
-Critère de fin : vitest run passe ; AC-18 vérifié ; terminer un niveau
-déverrouille le suivant, y compris après rechargement ; la réinitialisation remet le
-sélecteur à zéro.
+Done when: the /leap/ page shows the room and the automaton runs in it as soon as a press happens (temporary
+controls); AC-16 and AC-17 checked in the browser, with a room that uses all
+the cell types, in portrait and in landscape.
 ```
 
-## 6. Son
+## 4. Controls and effects
 
-**Critère :** chaque son se déclenche au bon moment, respecte le réglage "Son" et se coupe en pause.
+**Criterion:** AC-13, AC-14 and AC-15 checked by hand, on desktop and on mobile.
 
-**Statut :** fait.
+**Status:** done.
 
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 6 de specs/leap/BUILD-PLAN.md : sons de Leap.
+Implement step 4 of specs/leap/BUILD-PLAN.md: Leap controls and effects.
 
-Crée src/games/leap/render/sounds.ts selon "Son" (specs/leap/technical-specifications.md)
-et "Sons" (style-guide.md), connecté à context.audio.output().
+Create src/games/leap/render/input.ts and render/effects.ts according to "Controls" and "Animations"
+in specs/leap/technical-specifications.md, with the start indicator. Add the announcements
+from "Accessibility" in specs/leap/functional-specifications.md.
 
-Critère de fin : chaque son se déclenche au bon moment ; couper le son les coupe tous ; aucun
-son pendant la pause.
-```
-
-## 7. Fiche du jeu et finitions
-
-**Critère :** tous les critères [manuel] revérifiés sur un téléphone réel.
-
-**Statut :** fait.
-
-**Prompt :**
-```
-Implémente l'étape 7 de specs/leap/BUILD-PLAN.md : fiche et finitions de Leap.
-
-Finalise src/content/games/leap.en.md et .fr.md ("Textes" dans
-specs/leap/functional-specifications.md), les textes de src/games/leap/i18n/, et la
-couverture public/covers/leap.webp ("Couverture" dans specs/leap/style-guide.md).
-
-Repasse sur tous les critères [manuel] (AC-13 à AC-18) sur desktop et sur un téléphone, joue
-les 20 niveaux, et liste-moi ce qui reste à corriger, y compris les salles trop faciles ou trop
-difficiles.
-
-Critère de fin : tous les critères d'acceptation sont vérifiés.
+Done when: AC-13, AC-14 and AC-15 checked in the browser, desktop and mobile.
 ```
 
-## 8. Fusion sur `dev`
+## 5. Progression and results
 
-Relecture de cohérence de l'ensemble des specs (voir "Avant chaque commit" dans `CLAUDE.md`), mise à jour de "Points tranchés à l'implémentation", ajout de Leap aux crédits de "About" s'il utilise des assets tiers (aucun prévu), fusion de `game/leap` sur `dev`. Le jeu est publié à la prochaine fusion de `dev` sur `main`.
+**Criterion:** AC-11 covered by tests; AC-18 checked by hand; progress survives a reload; the reset works.
 
-**Statut :** fait.
+**Status:** done.
+
+**Prompt:**
+```
+Implement step 5 of specs/leap/BUILD-PLAN.md: Leap progression and results.
+
+Create src/games/leap/logic/progress.ts (see "Persisted data" in specs/leap/game-model.md):
+the status logic stays specific to Leap, Delta will extract it into src/games/shell/ at its step 6.
+Then getLevels, complete() with the result and the messages from "Statistics and results"
+(specs/leap/functional-specifications.md), and the end-of-level animation. Write the tests
+for AC-11.
+
+Done when: vitest run passes; AC-18 checked; completing a level
+unlocks the next one, including after a reload; the reset clears the
+selector.
+```
+
+## 6. Sound
+
+**Criterion:** each sound triggers at the right moment, respects the "Sound" setting and is cut during pause.
+
+**Status:** done.
+
+**Prompt:**
+```
+Implement step 6 of specs/leap/BUILD-PLAN.md: Leap sounds.
+
+Create src/games/leap/render/sounds.ts according to "Sound" (specs/leap/technical-specifications.md)
+and "Sounds" (style-guide.md), connected to context.audio.output().
+
+Done when: each sound triggers at the right moment; muting the sound mutes them all; no
+sound during pause.
+```
+
+## 7. Game entry and finishing touches
+
+**Criterion:** all the [manual] criteria rechecked on a real phone.
+
+**Status:** done.
+
+**Prompt:**
+```
+Implement step 7 of specs/leap/BUILD-PLAN.md: Leap game entry and finishing touches.
+
+Finalize src/content/games/leap.en.md and .fr.md ("Texts" in
+specs/leap/functional-specifications.md), the texts of src/games/leap/i18n/, and the
+cover public/covers/leap.webp ("Cover" in specs/leap/style-guide.md).
+
+Go back over all the [manual] criteria (AC-13 to AC-18) on desktop and on a phone, play
+the 20 levels, and list for me what remains to be fixed, including rooms that are too easy or too
+hard.
+
+Done when: all the acceptance criteria are checked.
+```
+
+## 8. Merge into `dev`
+
+Consistency review of all the specs (see "Before each commit" in `CLAUDE.md`), update of "Implementation decisions", addition of Leap to the credits of "About" if it uses third-party assets (none planned), merge of `game/leap` into `dev`. The game is published at the next merge of `dev` into `main`.
+
+**Status:** done.

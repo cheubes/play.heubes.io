@@ -26,7 +26,7 @@ After editing `public/favicon.svg`, regenerate `favicon.ico` and `apple-touch-ic
 
 ## Repository layout
 
-- `specs/`: design specifications (in French), the source of truth for every implementation decision.
+- `specs/`: design specifications, the source of truth for every implementation decision.
 - `specs/_template/`: template folder to copy when specifying a new game.
 - `BUILD-PLAN.md`: incremental build plan for the site.
 - `CLAUDE.md`: working rules for AI-assisted development.
