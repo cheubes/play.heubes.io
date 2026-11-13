@@ -1,69 +1,69 @@
-# Modèle de jeu : Lantern
+# Game model: Lantern
 
-Contrat de `src/games/lantern/logic/`. Les règles sont définies dans `functional-specifications.md` ; ce fichier fixe leur représentation et leurs valeurs.
+Contract of `src/games/lantern/logic/`. The rules are defined in `functional-specifications.md`; this file sets their representation and their values.
 
-## Entités
+## Entities
 
-### Constantes
+### Constants
 
-1 pas = 1/60 s. Les positions sont des cases entières ; les déplacements prennent plusieurs pas, pendant lesquels l'entité est entre deux cases (le rendu interpole).
+1 tick = 1/60 s. Positions are whole cells; movements take several ticks, during which the entity is between two cells (rendering interpolates).
 
-| Constante | Valeur |
+| Constant | Value |
 |---|---|
-| Durée d'un pas de l'explorateur | 12 pas (5 cases par seconde) |
-| Durée d'un pas d'une ombre qui patrouille | 30 pas |
-| Durée d'un pas d'une ombre qui chasse | 18 pas |
-| Distance de chasse | 6 cases, en chemin par les cases sombres |
-| Portée d'une source normale (lanterne, brasero) | 2,5 cases (distance euclidienne entre centres) |
-| Portée d'une source forte (lanterne à mèche longue) | 3,5 cases |
-| Huile | 0 à 100 ; 1 consommée toutes les 30 pas, lanterne allumée (50 s pour une lanterne pleine) |
-| Fiole d'huile | +40, sans dépasser 100 |
-| Brasero allumé pour la première fois | lanterne remplie à 100 |
-| Huile d'un point de reprise | au moins 30 ; une lanterne vide y est rallumée |
-| Révélation d'un mur fantôme | à au plus 2,5 cases de l'explorateur, lanterne voilée ou vide |
+| Duration of an explorer step | 12 ticks (5 cells per second) |
+| Duration of a step of a patrolling shadow | 30 ticks |
+| Duration of a step of a chasing shadow | 18 ticks |
+| Chase distance | 6 cells, as a path through the dark cells |
+| Range of a normal source (lantern, brazier) | 2.5 cells (Euclidean distance between centers) |
+| Range of a strong source (lantern with long wick) | 3.5 cells |
+| Oil | 0 to 100; 1 consumed every 30 ticks, lantern lit (50 s for a full lantern) |
+| Oil flask | +40, without exceeding 100 |
+| Brazier lit for the first time | lantern refilled to 100 |
+| Checkpoint oil | at least 30; an empty lantern is relit there |
+| Ghost wall reveal | at most 2.5 cells from the explorer, lantern veiled or empty |
 
-Ces valeurs peuvent être ajustées pendant la conception des donjons ; tout changement est consigné dans "Points tranchés à l'implémentation" (`technical-specifications.md`).
+These values can be adjusted while designing the dungeons; any change is recorded in "Implementation decisions" (`technical-specifications.md`).
 
-### Cases d'une salle
+### Room cells
 
-Une salle est une grille de 10 × 10 : un anneau de bord (murs et portes) autour de 8 × 8 cases intérieures. Caractères :
+A room is a 10 × 10 grid: a border ring (walls and doors) around 8 × 8 interior cells. Characters:
 
-| Caractère | Case |
+| Character | Cell |
 |---|---|
-| `.` | Sol |
-| `#` | Mur |
-| `g` | Mur fantôme |
-| `b` | Brasero |
-| `B` | Grand brasero |
-| `c` | Caisse (sur un sol) |
-| `p` | Plaque |
-| `o` | Fiole d'huile |
-| `k` | Petite clé |
-| `K` | Grande clé |
-| `w` | Mèche longue |
-| `*` | Éclat de lumière |
-| `D` | Porte (sur le bord seulement) |
-| `s` | Départ d'une ombre |
-| `S` | Départ d'une ombre dense |
+| `.` | Floor |
+| `#` | Wall |
+| `g` | Ghost wall |
+| `b` | Brazier |
+| `B` | Great brazier |
+| `c` | Crate (on a floor) |
+| `p` | Plate |
+| `o` | Oil flask |
+| `k` | Small key |
+| `K` | Great key |
+| `w` | Long wick |
+| `*` | Light shard |
+| `D` | Door (on the border only) |
+| `s` | Shadow start |
+| `S` | Dense shadow start |
 
-Les objets, les caisses et les départs d'ombre sont posés sur un sol.
+Items, crates and shadow starts are placed on a floor.
 
-### Portes
+### Doors
 
-Chaque porte relie deux salles voisines sur la carte, par leurs bords communs, à la même position. Sortes : `open`, `locked` (petite clé), `great` (grande clé), `sealed-braziers`, `sealed-plates`. Une porte scellée l'est du côté de sa salle, la première de `between` ; de l'autre côté, elle est franchissable une fois ouverte.
+Each door connects two neighboring rooms on the map, through their shared borders, at the same position. Kinds: `open`, `locked` (small key), `great` (great key), `sealed-braziers`, `sealed-plates`. A sealed door is sealed on the side of its room, the first one in `between`; on the other side, it can be passed once open.
 
-### Ombres
+### Shadows
 
-`patrol` : liste de cases intérieures voisines formant une boucle, parcourue dans l'ordre. Une ombre dense ne bouge pas (pas de patrouille) ; elle ne quitte sa case que pour fuir une source forte.
+`patrol`: list of neighboring interior cells forming a loop, traveled in order. A dense shadow does not move (no patrol); it only leaves its cell to flee a strong source.
 
-### Donjon
+### Dungeon
 
-`id`, `rooms` (par position sur la carte `[col, row]`), `doors`, `start` (salle et case d'entrée). Une seule salle contient le grand brasero.
+`id`, `rooms` (by position on the map `[col, row]`), `doors`, `start` (room and entrance cell). Only one room contains the great brazier.
 
-## État de jeu
+## Game state
 
 ```ts
-interface DungeonState {           // état enregistré au point de reprise
+interface DungeonState {           // state recorded at the checkpoint
   room: [number, number];
   hero: { x: number; y: number; facing: Direction };
   oil: number;
@@ -71,29 +71,29 @@ interface DungeonState {           // état enregistré au point de reprise
   wick: boolean;
   keys: number;
   greatKey: boolean;
-  shards: readonly string[];       // id des éclats trouvés
-  taken: ReadonlySet<string>;      // objets ramassés (id dérivé de la salle et de la case)
-  opened: ReadonlySet<string>;     // portes ouvertes pour de bon
-  lit: ReadonlySet<string>;        // braseros allumés
-  revealed: ReadonlySet<string>;   // murs fantômes révélés
-  crates: Readonly<Record<string, readonly [number, number][]>>;   // positions des caisses, par salle
-  visited: ReadonlySet<string>;    // salles visitées (carte)
+  shards: readonly string[];       // ids of the shards found
+  taken: ReadonlySet<string>;      // items picked up (id derived from the room and the cell)
+  opened: ReadonlySet<string>;     // doors opened for good
+  lit: ReadonlySet<string>;        // braziers lit
+  revealed: ReadonlySet<string>;   // ghost walls revealed
+  crates: Readonly<Record<string, readonly [number, number][]>>;   // crate positions, by room
+  visited: ReadonlySet<string>;    // rooms visited (map)
   runTicks: number;
   caught: number;
 }
 
 interface LanternState extends DungeonState {
   tick: number;
-  burn: number;                    // pas lanterne allumée depuis la dernière huile consommée
-  move: Movement | null;           // pas en cours (départ, arrivée, durée, pas restants)
+  burn: number;                    // ticks with the lantern lit since the last oil consumed
+  move: Movement | null;           // step in progress (start, arrival, duration, remaining ticks)
   order: { path: [number, number][] } | { direction: Direction } | null;
-  shadows: readonly Shadow[];      // ombres de la salle courante
+  shadows: readonly Shadow[];      // shadows of the current room
   checkpoint: DungeonState;
   outcome: 'playing' | 'complete';
 }
 ```
 
-L'état est immuable : chaque transition retourne un nouvel état. Aucun aléatoire.
+The state is immutable: each transition returns a new state. No randomness.
 
 ## Transitions
 
@@ -103,77 +103,77 @@ step(level: Level, state: LanternState, input: Input): LanternState
 litCells(level: Level, state: DungeonState): ReadonlyMap<string, 'normal' | 'strong'>
 
 type Input = {
-  goTo?: [number, number];         // case visée (chemin calculé à la réception)
-  hold?: Direction | null;         // direction maintenue
+  goTo?: [number, number];         // target cell (path computed on receipt)
+  hold?: Direction | null;         // held direction
   toggleLantern?: boolean;
   backToEntrance?: boolean;
 };
 ```
 
-### Déroulement d'un pas
+### How a tick runs
 
-1. `tick` et `runTicks` augmentent de 1.
-2. Ordres : `goTo` remplace l'ordre par un plus court chemin vers la case (par les cases franchissables connues : sols, plaques, objets, portes ouvertes, murs fantômes révélés ; une caisse, une porte fermée ou un brasero éteint au bout du chemin est accepté comme dernier pas). `hold` remplace l'ordre par une direction. `toggleLantern` voile une lanterne allumée ou rallume une lanterne voilée qui a de l'huile. `backToEntrance` restaure le point de reprise et termine le pas.
-3. Explorateur : sans pas en cours, il commence le pas suivant de son ordre, si la case visée est franchissable (sinon, l'ordre de chemin est abandonné ; l'ordre de direction attend). Contre une caisse : poussée selon la règle 3, si la case suivante est un sol, une plaque ou un mur fantôme révélé, sans caisse, ni ombre, ni objet. Contre une porte : ouverture selon la règle 10 (petite clé consommée, grande clé gardée), puis passage, si la case d'entrée de la salle voisine n'a pas de caisse. Contre un brasero éteint, lanterne allumée : brasero allumé, huile à 100. Un pas dure 12 pas ; l'explorateur occupe sa case d'arrivée dès le début du pas.
-4. Arrivée sur une case : objets ramassés (une fiole rallume une lanterne vide) ; plaques mises à jour ; sur une porte du bord : changement de salle (l'explorateur arrive sur la case d'entrée de la salle voisine, la case intérieure devant la porte opposée, en un pas de 12 pas ; `visited` mis à jour, nouvelles ombres, objet de la case d'entrée ramassé, puis point de reprise enregistré, avec au moins 30 d'huile ; l'état courant, lui, garde son huile).
-5. Huile : lanterne allumée, 1 consommée tous les 30 pas où elle est allumée (`burn`) ; à 0, `lantern` passe à `out`.
-6. Lumière : `litCells` calcule les cases éclairées (voir ci-dessous).
-7. Ombres, dans l'ordre de la salle : une ombre sur une case éclairée (éclairée fort pour une ombre dense) fuit vers la case voisine sombre (non éclairée fort pour une ombre dense) la plus éloignée de l'explorateur, en un pas de 18 pas, s'il y en a une, et se dissipe sinon, jusqu'à la prochaine entrée dans la salle ; sinon, une ombre (non dense) à au plus 6 cases de l'explorateur par les cases sombres avance d'une case vers lui (un pas de 18 pas) ; sinon elle continue sa patrouille (un pas de 30 pas), en attendant si la case suivante est éclairée ; écartée de sa patrouille, elle la rejoint par les cases sombres, vers la case qu'elle visait. Une ombre n'entre jamais dans une case éclairée (éclairée fort pour une ombre dense), une caisse, un mur ou une autre ombre.
-8. Capture : si une ombre et l'explorateur occupent la même case, ou échangent leurs cases pendant ce pas, `caught` augmente de 1 et le point de reprise est restauré (en gardant `caught` et `runTicks`).
-9. Murs fantômes : lanterne voilée ou vide, ceux à au plus 2,5 cases de l'explorateur sont révélés.
-10. Grand brasero allumé : `outcome` passe à `complete`.
+1. `tick` and `runTicks` increase by 1.
+2. Orders: `goTo` replaces the order with a shortest path to the cell (through the known passable cells: floors, plates, items, open doors, revealed ghost walls; a crate, a closed door or an unlit brazier at the end of the path is accepted as the last step). `hold` replaces the order with a direction. `toggleLantern` veils a lit lantern or relights a veiled lantern that has oil. `backToEntrance` restores the checkpoint and ends the tick.
+3. Explorer: with no step in progress, he starts the next step of his order, if the target cell is passable (otherwise, a path order is abandoned; a direction order waits). Against a crate: pushed according to rule 3, if the next cell is a floor, a plate or a revealed ghost wall, with no crate, shadow or item. Against a door: opened according to rule 10 (small key consumed, great key kept), then passed through, if the entrance cell of the neighboring room has no crate. Against an unlit brazier, lantern lit: brazier lit, oil to 100. A step lasts 12 ticks; the explorer occupies his arrival cell from the start of the step.
+4. Arrival on a cell: items picked up (a flask relights an empty lantern); plates updated; on a border door: room change (the explorer arrives on the entrance cell of the neighboring room, the interior cell in front of the opposite door, in a 12-tick step; `visited` updated, new shadows, item on the entrance cell picked up, then checkpoint recorded, with at least 30 oil; the current state, for its part, keeps its oil).
+5. Oil: lantern lit, 1 consumed every 30 ticks during which it is lit (`burn`); at 0, `lantern` becomes `out`.
+6. Light: `litCells` computes the lit cells (see below).
+7. Shadows, in the room's order: a shadow on a lit cell (strongly lit for a dense shadow) flees to the neighboring dark cell (not strongly lit for a dense shadow) farthest from the explorer, in an 18-tick step, if there is one, and dissipates otherwise, until the next entry into the room; otherwise, a (non-dense) shadow at most 6 cells from the explorer through the dark cells advances one cell toward him (an 18-tick step); otherwise it continues its patrol (a 30-tick step), waiting if the next cell is lit; when pushed off its patrol, it rejoins it through the dark cells, toward the cell it was heading for. A shadow never enters a lit cell (strongly lit for a dense shadow), a crate, a wall or another shadow.
+8. Catch: if a shadow and the explorer occupy the same cell, or swap their cells during this tick, `caught` increases by 1 and the checkpoint is restored (keeping `caught` and `runTicks`).
+9. Ghost walls: lantern veiled or empty, those at most 2.5 cells from the explorer are revealed.
+10. Great brazier lit: `outcome` becomes `complete`.
 
-### Lumière
+### Light
 
-Pour chaque source allumée (la lanterne de l'explorateur, sur sa case ; chaque brasero allumé), une case intérieure est éclairée si la distance entre centres est au plus la portée de la source, et si le segment entre les deux centres ne traverse aucune case opaque (mur, mur fantôme non révélé, caisse, brasero), les deux extrémités exceptées. Le parcours du segment suit l'algorithme de Bresenham. Une case est éclairée fort si une source forte l'éclaire.
+For each lit source (the explorer's lantern, on his cell; each lit brazier), an interior cell is lit if the distance between centers is at most the source's range, and if the segment between the two centers crosses no opaque cell (wall, unrevealed ghost wall, crate, brazier), the two ends excepted. The segment is traversed with Bresenham's algorithm. A cell is strongly lit if a strong source lights it.
 
-## Contenu
+## Content
 
-### Fichier et encodage
+### File and encoding
 
-Les donjons sont dans `src/games/lantern/levels/levels.ts`, un tableau ordonné :
+The dungeons are in `src/games/lantern/levels/levels.ts`, an ordered array:
 
 ```ts
 interface LevelSource {
-  id: string;                                        // kebab-case, stable : clé de sauvegarde
+  id: string;                                        // kebab-case, stable: save key
   start: { room: [number, number]; at: [number, number] };
   rooms: {
-    at: [number, number];                            // position sur la carte
-    grid: string[];                                  // 10 chaînes de 10 caractères
-    patrols?: [number, number][][];                  // une patrouille par ombre `s`, dans l'ordre de lecture de leurs départs ; les ombres denses n'en ont pas
+    at: [number, number];                            // position on the map
+    grid: string[];                                  // 10 strings of 10 characters
+    patrols?: [number, number][][];                  // one patrol per `s` shadow, in the reading order of their starts; dense shadows have none
   }[];
-  doors: { between: [[number, number], [number, number]]; kind: DoorKind }[];   // salles voisines ; la position de la porte vient des grilles
+  doors: { between: [[number, number], [number, number]]; kind: DoorKind }[];   // neighboring rooms; the door position comes from the grids
 }
 ```
 
-Le libellé affiché d'un donjon est sa position ("Level 3" / "Niveau 3"). Le contenu ne dépend pas de la langue.
+The displayed label of a dungeon is its position ("Level 3" / "Niveau 3"). The content does not depend on the language.
 
-### Solveur
+### Solver
 
-`logic/solver.ts` fait une recherche en largeur sur les états du donjon sans les ombres mobiles ni l'huile : position de l'explorateur, objets, portes, braseros, murs fantômes révélés (la lanterne peut être voilée à tout moment), caisses. Les ombres denses y sont des obstacles fixes tant que l'explorateur n'a pas la mèche longue, et disparaissent ensuite. L'explorateur allume chaque brasero et révèle chaque mur fantôme dès qu'il passe à côté, puisque sans ombres ni huile cela ne fait qu'ouvrir des passages. Il donne un plus court chemin vers le grand brasero et vers chaque éclat. La partie de référence joue ce plus court chemin en temps réel, coups contre les braseros compris, lanterne allumée sauf le temps d'un pas pour révéler un mur fantôme, sans attendre. Le solveur n'est utilisé que par les tests.
+`logic/solver.ts` runs a breadth-first search over the dungeon states without the moving shadows or the oil: explorer position, items, doors, braziers, revealed ghost walls (the lantern can be veiled at any time), crates. Dense shadows are fixed obstacles there as long as the explorer does not have the long wick, and disappear afterward. The explorer lights each brazier and reveals each ghost wall as soon as he passes next to it, since without shadows or oil this only opens passages. It gives a shortest path to the great brazier and to each shard. The reference playthrough plays this shortest path in real time, moves against braziers included, lantern lit except for the time of one step to reveal a ghost wall, without waiting. The solver is only used by the tests.
 
-## Données persistées
+## Persisted data
 
-Clé `play:lantern`, version 1 :
+Key `play:lantern`, version 1:
 
 ```ts
 interface LanternSave {
-  levels: Record<string, { allShards: boolean }>;   // donjon terminé au moins une fois ; allShards : avec ses trois éclats
-  inProgress: Record<string, DungeonState>;         // point de reprise d'un donjon commencé et pas terminé
+  levels: Record<string, { allShards: boolean }>;   // dungeon completed at least once; allShards: with its three shards
+  inProgress: Record<string, DungeonState>;         // checkpoint of a dungeon started and not completed
 }
 ```
 
-- Le point de reprise est écrit au lancement d'un donjon qui n'en a pas, puis à chaque entrée dans une salle ; il est effacé quand le donjon est terminé ou recommencé ; après un recommencement, il n'est de nouveau écrit qu'à l'entrée dans une autre salle.
-- Les entrées du sélecteur viennent de `getUnlockEntries` (`src/games/shell/unlock.ts`), avec `allShards` comme règle du statut `perfect`, et la marque "en cours" pour les donjons présents dans `inProgress`.
-- Une entrée dont l'`id` n'existe plus dans `levels.ts` est ignorée, et un point de reprise illisible ou incohérent avec le donjon est effacé.
+- The checkpoint is written when a dungeon that has none is launched, then each time a room is entered; it is erased when the dungeon is completed or restarted; after a restart, it is only written again on entering another room.
+- The selector entries come from `getUnlockEntries` (`src/games/shell/unlock.ts`), with `allShards` as the rule for the `perfect` status, and the "in progress" mark for the dungeons present in `inProgress`.
+- An entry whose `id` no longer exists in `levels.ts` is ignored, and an unreadable checkpoint, or one inconsistent with the dungeon, is erased.
 
-## Contraintes de validation
+## Validation constraints
 
-Vérifiées par les tests (AC-11) sur chaque donjon de `levels.ts` :
+Checked by the tests (AC-11) on each dungeon of `levels.ts`:
 
-- `id` unique, en kebab-case ; de 6 à 10 salles, à des positions distinctes, toutes reliées ;
-- grilles de 10 × 10 caractères de l'alphabet ; bord fait de murs et de portes ; chaque porte a sa porte correspondante dans la salle voisine, et une entrée dans `doors` ;
-- un grand brasero ; trois éclats ; au plus trois caisses et quatre ombres par salle ; patrouilles en boucle de cases voisines, sur des sols ;
-- le grand brasero et chaque éclat sont atteignables depuis le départ ; depuis chaque point de reprise atteignable, le grand brasero reste atteignable (aucune impasse, notamment par une clé utilisée sur la mauvaise porte) ;
-- sur le plus court chemin, chaque trajet entre deux recharges (brasero allumé, fiole) tient en 200 pas de l'explorateur ;
-- la partie de référence se termine sans capture.
+- unique `id`, in kebab-case; 6 to 10 rooms, at distinct positions, all connected;
+- grids of 10 × 10 characters from the alphabet; border made of walls and doors; each door has its matching door in the neighboring room, and an entry in `doors`;
+- one great brazier; three shards; at most three crates and four shadows per room; patrols forming a loop of neighboring cells, on floors;
+- the great brazier and each shard are reachable from the start; from each reachable checkpoint, the great brazier stays reachable (no dead end, in particular through a key used on the wrong door);
+- on the shortest path, each stretch between two refills (brazier lit, flask) fits in 200 explorer steps;
+- the reference playthrough ends without a catch.

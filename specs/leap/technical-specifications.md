@@ -1,121 +1,121 @@
-# Spécifications techniques : Leap
+# Technical specifications: Leap
 
-## Rendu
+## Rendering
 
-Canvas 2D, à la densité de l'écran (`devicePixelRatio`), sur le fond `--leap-bg` de la salle :
+Canvas 2D, at the screen density (`devicePixelRatio`), over the room's `--leap-bg` background:
 
-1. **rouages du décor** : un petit `<canvas>` par grand rouage, dessiné une fois et tourné par la Web Animations API ;
-2. **décor** : murs, piques, plateformes fixes, ressorts, sortie, rails des plateformes mobiles ; dessiné une fois par salle (et à chaque redimensionnement), puisqu'il ne change pas ;
-3. **scène** : portes, leviers, plateformes mobiles, rouage, automate et effets ; redessinée à chaque image.
+1. **backdrop gears**: one small `<canvas>` per large gear, drawn once and rotated by the Web Animations API;
+2. **decor**: walls, spikes, fixed platforms, springs, exit, rails of the moving platforms; drawn once per room (and on each resize), since it does not change;
+3. **scene**: doors, levers, moving platforms, cog, automaton and effects; redrawn on every frame.
 
-Le décor et la scène forment la partie qui glisse au changement de salle ; les rouages du décor restent en place.
+The decor and the scene form the part that slides on room change; the backdrop gears stay in place.
 
-Taille : `fitCellSize` (`src/games/shell/dom.ts`) avec une salle de 12 × 12 cases, cases plafonnées à 48px. Les positions de la logique (en unités, 240 par case) sont converties en pixels au dessin.
+Size: `fitCellSize` (`src/games/shell/dom.ts`) with a room of 12 × 12 cells, cells capped at 48px. Logic positions (in units, 240 per cell) are converted to pixels when drawing.
 
-Alternatives écartées :
-- **DOM et CSS** : un seul personnage en mouvement serait abordable, mais l'interpolation entre pas, les effets de particules et le dessin des tuiles par code sont plus simples et plus sûrs à 60 images par seconde sur un canvas.
-- **SVG** : mêmes limites pour les effets, et rien à gagner sur le repérage des clics, puisque le bouton se touche n'importe où.
-- **Moteur de jeu 2D (Phaser...)** : nouvelle dépendance lourde pour une physique de quelques règles, que la logique pure doit de toute façon porter pour être testée.
+Alternatives rejected:
+- **DOM and CSS**: a single moving character would be manageable, but interpolation between ticks, particle effects and drawing tiles in code are simpler and safer at 60 frames per second on a canvas.
+- **SVG**: same limits for effects, and nothing to gain on click hit-testing, since the button is tapped anywhere.
+- **2D game engine (Phaser...)**: a heavy new dependency for physics made of a few rules, which the pure logic must carry anyway to be tested.
 
-## Boucle de jeu
+## Game loop
 
-- La logique avance par pas fixes de 1/60 s (`step`). Une boucle `requestAnimationFrame` accumule le temps écoulé et applique autant de pas que nécessaire, quatre au plus par image (au-delà, le retard est abandonné).
-- Les appuis sont enregistrés entre deux pas et transmis au pas suivant (`pressed`). Plusieurs appuis entre deux pas comptent pour un.
-- Le rendu interpole la position de l'automate et des plateformes mobiles entre le pas précédent et le pas courant, pour un mouvement fluide sur un écran à 120Hz.
-- `pause()` arrête la boucle et oublie le temps accumulé ; `resume()` la relance sans rattrapage.
-- Quand `outcome` passe à `complete`, la boucle joue la sortie de l'automate, puis appelle `complete()` avec le statut `completed` ou `perfect`.
+- The logic advances in fixed ticks of 1/60 s (`step`). A `requestAnimationFrame` loop accumulates elapsed time and applies as many ticks as needed, at most four per frame (beyond that, the backlog is dropped).
+- Presses are recorded between two ticks and passed to the next tick (`pressed`). Several presses between two ticks count as one.
+- Rendering interpolates the position of the automaton and of the moving platforms between the previous tick and the current tick, for smooth motion on a 120Hz screen.
+- `pause()` stops the loop and forgets the accumulated time; `resume()` restarts it without catching up.
+- When `outcome` becomes `complete`, the loop plays the automaton's exit, then calls `complete()` with the `completed` or `perfect` status.
 
-## Organisation du code
+## Code organization
 
-| Module | Rôle |
+| Module | Role |
 |---|---|
-| `logic/types.ts` | Types et constantes de `game-model.md`. |
-| `logic/level-parser.ts` | `parseLevel` : grilles, entrées, plateformes mobiles. |
-| `logic/collision.ts` | Boîtes, chevauchements, contacts avec les cases. |
+| `logic/types.ts` | Types and constants from `game-model.md`. |
+| `logic/level-parser.ts` | `parseLevel`: grids, entries, moving platforms. |
+| `logic/collision.ts` | Boxes, overlaps, contacts with cells. |
 | `logic/leap.ts` | `createState`, `step`. |
-| `logic/solver.ts` | Solveur et mesure de la fenêtre de saut, pour les tests uniquement. |
-| `logic/progress.ts` | Record et sauvegarde `LeapSave`. Statuts des niveaux par `src/games/shell/unlock.ts`. |
-| `levels/levels.ts` | Les 20 niveaux. |
-| `render/canvas.ts` | Canvas, densité, dimensionnement. |
-| `render/draw.ts` | Dessin du décor et de la scène. |
-| `render/loop.ts` | Boucle de jeu sur `src/games/shell/loop.ts`, partagée avec Delta : appui lu au pas suivant, interpolation entre deux états, fin de niveau. |
-| `render/input.ts` | Appuis clavier et pointeur, indicateur de départ. |
-| `render/effects.ts` | Étirement, poussière, chute, rouage, changement de salle. |
-| `render/sounds.ts` | Synthèse des sons. |
+| `logic/solver.ts` | Solver and jump window measurement, for tests only. |
+| `logic/progress.ts` | Best time and `LeapSave` save. Level statuses through `src/games/shell/unlock.ts`. |
+| `levels/levels.ts` | The 20 levels. |
+| `render/canvas.ts` | Canvas, density, sizing. |
+| `render/draw.ts` | Drawing of the decor and the scene. |
+| `render/loop.ts` | Game loop on top of `src/games/shell/loop.ts`, shared with Delta: press read at the next tick, interpolation between two states, end of level. |
+| `render/input.ts` | Keyboard and pointer presses, start indicator. |
+| `render/effects.ts` | Stretching, dust, fall, cog, room change. |
+| `render/sounds.ts` | Sound synthesis. |
 | `index.ts` | `GameDefinition`. |
 
-## Contrôles
+## Controls
 
-- Pointeur : un `pointerdown` n'importe où dans l'aire de jeu compte comme un appui. Pas de seuil ni de geste : la réactivité prime.
-- Clavier : `keydown` de `Espace`, `Entrée` ou `ArrowUp`, en ignorant les répétitions (`event.repeat`).
-- L'indicateur de départ affiche le texte adapté à la dernière entrée utilisée (pointeur ou clavier).
-- Un appui pendant un effet de chute ou de changement de salle termine l'effet (règle commune), puis est transmis au pas suivant : il lance l'automate.
+- Pointer: a `pointerdown` anywhere in the play area counts as a press. No threshold or gesture: responsiveness comes first.
+- Keyboard: `keydown` of `Space`, `Enter` or `ArrowUp`, ignoring repeats (`event.repeat`).
+- The start indicator shows the text matching the last input used (pointer or keyboard).
+- A press during a fall or room change effect ends the effect (shared rule), then is passed to the next tick: it launches the automaton.
 
 ## Animations
 
-Le mouvement de l'automate et des plateformes mobiles est la simulation : il ne change ni en mouvement réduit ni sur une entrée (voir "Animations" dans `technical-specifications.md`).
+The movement of the automaton and of the moving platforms is the simulation: it does not change in reduced motion nor on an input (see "Animations" in `technical-specifications.md`).
 
-| Animation | Normale | Mouvement réduit |
+| Animation | Normal | Reduced motion |
 |---|---|---|
-| Étirement au saut, écrasement à l'atterrissage | Échelle verticale 1,15 au saut, 0,85 à l'atterrissage, retour en 120ms | Aucun |
-| Poussière | Quelques particules à l'atterrissage et au demi-tour, 250ms | Aucune |
-| Chute | L'automate se disloque en quatre pièces qui retombent, 400ms, puis réapparition à l'entrée | L'automate disparaît, 400ms d'attente, puis réapparition |
-| Rouage ramassé | Le rouage file vers l'automate avec un éclat, 200ms | Il disparaît |
-| Bascule des portes | Les barreaux glissent, 150ms | Changement immédiat |
-| Changement de salle | La nouvelle salle glisse à la place de l'ancienne, dans le sens de la sortie, 300ms, `--ease-in-out` | Changement immédiat |
-| Rouages du décor | Rotation lente et continue de grands rouages en fond | Rouages fixes |
-| Fin de niveau | L'automate entre dans l'arche de sortie et s'y efface, 300ms, puis `complete()` | `complete()` immédiat |
+| Stretch on jump, squash on landing | Vertical scale 1.15 on jump, 0.85 on landing, back in 120ms | None |
+| Dust | A few particles on landing and on turning around, 250ms | None |
+| Fall | The automaton breaks apart into four pieces that fall down, 400ms, then respawn at the entry | The automaton disappears, 400ms wait, then respawn |
+| Cog collected | The cog flies toward the automaton with a flash, 200ms | It disappears |
+| Door swap | The bars slide, 150ms | Immediate change |
+| Room change | The new room slides in to replace the old one, in the direction of the exit, 300ms, `--ease-in-out` | Immediate change |
+| Backdrop gears | Slow, continuous rotation of large gears in the background | Fixed gears |
+| End of level | The automaton enters the exit arch and fades out in it, 300ms, then `complete()` | Immediate `complete()` |
 
-L'attente de 400ms après une chute est conservée en mouvement réduit : elle marque la chute, sans mouvement.
+The 400ms wait after a fall is kept in reduced motion: it marks the fall, without movement.
 
-## Son
+## Sound
 
-Synthèse Web Audio, sans fichier, connectée à `context.audio.output()` :
+Web Audio synthesis, without files, connected to `context.audio.output()`:
 
-| Son | Synthèse | Déclencheur |
+| Sound | Synthesis | Trigger |
 |---|---|---|
-| Saut | Bip court ascendant (carré filtré, 300 à 600Hz), 80ms | Saut |
-| Atterrissage | Tic mécanique (bruit filtré passe-bande), 30ms, faible | Atterrissage |
-| Demi-tour | Clic métallique très bref, faible | Demi-tour contre un mur |
-| Ressort | "Boing" : sinusoïde de 200 à 700Hz avec vibrato, 250ms | Ressort |
-| Levier | Clac mécanique (deux clics à 30ms d'écart) | Levier |
-| Rouage | Carillon clair (deux notes ascendantes), 300ms | Rouage ramassé |
-| Chute | Bruit de ferraille descendant (bruit filtré dont la fréquence baisse), 350ms | Chute |
-| Sortie de salle | Deux notes en tierce, 250ms | Fin de la première salle |
-| Fin de niveau | Accord qui s'ouvre (trois notes décalées de 60ms), 900ms | Fin de niveau |
+| Jump | Short rising beep (filtered square, 300 to 600Hz), 80ms | Jump |
+| Landing | Mechanical tick (band-pass filtered noise), 30ms, quiet | Landing |
+| Turn around | Very brief metallic click, quiet | Turning around against a wall |
+| Spring | "Boing": sine wave from 200 to 700Hz with vibrato, 250ms | Spring |
+| Lever | Mechanical clack (two clicks 30ms apart) | Lever |
+| Cog | Bright chime (two rising notes), 300ms | Cog collected |
+| Fall | Descending scrap-metal noise (filtered noise with falling frequency), 350ms | Fall |
+| Room exit | Two notes a third apart, 250ms | End of the first room |
+| End of level | Opening chord (three notes staggered by 60ms), 900ms | End of level |
 
 ## Tests
 
-- Tests des critères AC-01 à AC-12 dans `logic/*.test.ts`, sur de petites salles construites dans les tests pour AC-01 à AC-10.
-- AC-12 lance le solveur deux fois par salle (40 salles) : le test complet reste sous 10 secondes en CI. Si ce n'est pas tenable, les résultats du solveur sont consignés dans "Points tranchés à l'implémentation" avec la mesure, avant tout changement de la contrainte.
-- Les critères de difficulté des salles ("Points tranchés à l'implémentation") sont vérifiés par `logic/levels.difficulty.ts`, hors AC-12 et hors de `vitest run` : ils explorent tous les états de chaque salle (jusqu'à 3,5 millions avec une plateforme mobile) et prennent environ une minute. Ils sont lancés par `npm run test:difficulty`, en CI comme à chaque modification des niveaux.
+- Tests of criteria AC-01 to AC-12 in `logic/*.test.ts`, on small rooms built in the tests for AC-01 to AC-10.
+- AC-12 runs the solver twice per room (40 rooms): the full test stays under 10 seconds in CI. If that cannot be held, the solver results are recorded in "Implementation decisions" with the measurement, before any change to the constraint.
+- The room difficulty criteria ("Implementation decisions") are checked by `logic/levels.difficulty.ts`, outside AC-12 and outside `vitest run`: they explore all the states of each room (up to 3.5 million with a moving platform) and take about a minute. They are run by `npm run test:difficulty`, in CI as well as on every change to the levels.
 
 ## Performance
 
-- Un pas de simulation reste sous 0,1ms.
-- Le dessin d'une image reste sous 2ms sur un mobile milieu de gamme récent : le décor n'est pas redessiné à chaque image.
-- Le module publié reste sous 40 Ko compressé.
+- A simulation tick stays under 0.1ms.
+- Drawing a frame stays under 2ms on a recent mid-range phone: the decor is not redrawn on every frame.
+- The published module stays under 40 KB compressed.
 
-## Nouvelles dépendances
+## New dependencies
 
-Aucune.
+None.
 
-## Points tranchés à l'implémentation
+## Implementation decisions
 
-- **2026-11-02 / Géométrie du ressort** : le ressort est une surface traversable au bas de sa case, au niveau du sol ; il se déclenche dès que l'automate s'y pose, en tombant ou en y marchant, si sa boîte chevauche la case. À égalité avec le sol voisin, le ressort l'emporte. Raison : `game-model.md` ne fixait pas sa hauteur ; un ressort sur le chemin fait toujours rebondir, sans précision demandée.
-- **2026-11-02 / Tolérance au ressort** : le rebond d'un ressort remet `coyote` à 0. Raison : l'atterrissage sur le ressort met `coyote` à 6, et un appui (ou un appui retenu) dans les pas suivants remplaçait le rebond par un saut normal, plus bas.
-- **2026-11-02 / Zones de contact** : levier, rouage et sortie se touchent sur toute leur case ; un contact demande un chevauchement strict (un bord commun ne compte pas), comme pour les solides et les piques. Raison : seule la boîte des piques est fixée par `game-model.md`.
-- **2026-11-02 / Atterrissage** : parmi les surfaces franchies pendant un pas, l'automate se pose sur la plus haute. Une plateforme mobile est franchie si le bas de la boîte, avant le pas, n'était pas sous son dessus au pas précédent, et l'atteint ou le dépasse après le pas, à sa position du pas courant. Raison : "au pas précédent" (étape 4) doit tenir compte du déplacement de la plateforme pendant le pas.
-- **2026-11-02 / Entraînement par une plateforme mobile** : le déplacement transmis s'arrête au contact d'un solide, sans demi-tour, et, vers le haut, sous un plafond. Raison : seule la course de l'automate le fait se retourner (règle 3).
-- **2026-11-02 / Levier retouché pendant une bascule en attente** : les deux bascules s'annulent, et plus rien n'est en attente. Raison : chaque contact échange les portes (règle 8).
-- **2026-11-02 / Fenêtre de saut** : la difficulté d'une salle se mesure par sa fenêtre W, en pas : la plus grande largeur w telle qu'il existe un chemin vers le but où chaque appui nécessaire peut tomber n'importe où dans une plage de w pas consécutifs. Elle est calculée sur le graphe complet des états de la salle, pour la sortie et pour la sortie avec le rouage ; elle est infinie si le but s'atteint sans appui. La fenêtre d'un niveau est la plus petite fenêtre de sortie de ses deux salles. Raison : la largeur de la fenêtre la plus étroite mesure la précision demandée, indépendamment du chemin choisi.
-- **2026-11-02 / Critères de difficulté** : toute fenêtre, rouage compris, fait au moins 4 pas ; la fenêtre d'un niveau fait au moins 10, 8, 6 puis 5 pas selon la série, et ne croît pas d'un niveau au suivant dans une série ; chaque salle demande au moins un saut, sauf si un ressort suffit ; la sortie la plus rapide prend de 2 à 20 secondes, sans minimum pour la première salle des niveaux 1, 6, 11 et 16 ; cette première salle a une fenêtre de sortie d'au moins 15 pas ; dans les séries 2 à 4, chaque salle a une mécanique de sa série sans laquelle la sortie est inatteignable (plateformes traversables ou ressorts, leviers, plateformes mobiles) ; le rouage demande un détour d'au moins 2 secondes, ou a une fenêtre plus étroite que la sortie. Raison : "Progression" (`functional-specifications.md`) demande une difficulté croissante, une mécanique évidente à son introduction et un rouage plus risqué, sans les mesurer. Le minimum, d'abord fixé à 3 secondes sans exception, est ramené à 2 : une salle se traverse en 1,7 seconde, et 3 secondes imposaient un aller-retour complet même aux salles d'introduction.
-- **2026-11-02 / Constantes** : aucun ajustement des constantes de `game-model.md` pour la conception des 40 salles.
-- **2026-11-02 / Clé des états du solveur** : le solveur élimine les états selon tout l'état de l'automate (y compris `grounded`, `coyote` et `onLever`) et la bascule en attente, en plus des champs cités par `game-model.md`. Raison : deux états qui ne diffèrent que par ces champs n'ont pas le même avenir ; les confondre peut faire manquer une solution.
-- **2026-11-02 / Périodes des plateformes mobiles** : les plateformes mobiles d'une même salle ont la même période. Raison : le nombre d'états croît avec le plus petit commun multiple des périodes ; avec deux périodes de 90 et 60 pas, une seule salle demandait 9 secondes de solveur, au-delà du budget d'AC-12.
-- **2026-11-02 / Rail des plateformes mobiles** : le rail en pointillés est dessiné en `--leap-platform` à 35 % d'opacité, et non en `--leap-backdrop`. Raison : en `--leap-backdrop`, il était presque invisible sur le fond et disparaissait sur les rouages du décor, de la même couleur ; la couleur des plateformes le rattache à la plateforme qu'il guide.
-- **2026-11-02 / Rouages du décor à part** : le fond et les grands rouages ne sont plus dessinés dans le canvas du décor, mais dans un canvas par rouage, sous le décor, tourné par la Web Animations API. Raison : la rotation continue demandait de redessiner le décor à chaque image, que la spec réserve à la scène ; une rotation par le compositeur ne coûte rien au dessin et se met en pause avec les autres animations.
-- **2026-11-02 / Poussière** : les particules de poussière sont en `--leap-wall-edge`. Raison : la charte ne fixait pas leur couleur ; le laiton clair évoque la poussière soulevée du sol de l'horloge.
-- **2026-11-02 / Indicateur de départ avant toute entrée** : tant que le joueur n'a ni touché ni appuyé sur une touche, l'indicateur suppose le tactile si l'appareil a un pointeur grossier (`pointer: coarse`), le clavier sinon. La souris compte comme le tactile ("Tap to start" / "Touche pour partir") : la spec ne définit qu'un texte par type d'entrée, pointeur ou clavier.
-- **2026-11-02 / Pastille de l'indicateur** : l'indicateur de départ est posé sur une pastille `--leap-bg` et gardé dans la salle. Raison : sous l'entrée, il tombe sur le laiton du mur, où `--color-text-muted` était presque illisible (contraste d'environ 1,3:1, environ 7:1 sur la pastille) ; centré sous une entrée qui touche un mur, il débordait de la salle.
-- **2026-11-02 / Sauvegarde à la fin du niveau** : le résultat est enregistré dès que le niveau est terminé, avant l'animation de sortie, et un appui pendant celle-ci ouvre aussitôt le panneau de fin. Raison : quitter pendant l'animation garde la progression (comme Prism) ; l'appui suit la règle commune, une entrée termine l'animation en cours.
+- **2026-11-02 / Spring geometry**: the spring is a pass-through surface at the bottom of its cell, at floor level; it triggers as soon as the automaton lands on it, by falling or walking onto it, if its box overlaps the cell. When level with the neighboring floor, the spring wins. Reason: `game-model.md` did not set its height; a spring on the path always bounces, without requiring precision.
+- **2026-11-02 / Spring tolerance**: a spring's bounce resets `coyote` to 0. Reason: landing on the spring sets `coyote` to 6, and a press (or a buffered press) in the following ticks replaced the bounce with a normal, lower jump.
+- **2026-11-02 / Contact zones**: lever, cog and exit are touched over their whole cell; a contact requires a strict overlap (a shared edge does not count), as for solids and spikes. Reason: only the spike box is set by `game-model.md`.
+- **2026-11-02 / Landing**: among the surfaces crossed during a tick, the automaton lands on the highest one. A moving platform is crossed if the bottom of the box, before the tick, was not below its top at the previous tick, and reaches or passes it after the tick, at its position for the current tick. Reason: "at the previous tick" (step 4) must account for the platform's movement during the tick.
+- **2026-11-02 / Carrying by a moving platform**: the transmitted movement stops on contact with a solid, without turning around, and, upward, under a ceiling. Reason: only the automaton's run makes it turn around (rule 3).
+- **2026-11-02 / Lever touched again during a pending swap**: the two swaps cancel each other out, and nothing is pending anymore. Reason: each contact swaps the doors (rule 8).
+- **2026-11-02 / Jump window**: a room's difficulty is measured by its window W, in ticks: the largest width w such that there is a path to the goal where each required press can fall anywhere within a range of w consecutive ticks. It is computed on the full state graph of the room, for the exit and for the exit with the cog; it is infinite if the goal is reached without a press. A level's window is the smallest exit window of its two rooms. Reason: the width of the narrowest window measures the precision required, regardless of the path chosen.
+- **2026-11-02 / Difficulty criteria**: every window, cog included, is at least 4 ticks; a level's window is at least 10, 8, 6 then 5 ticks depending on the series, and does not grow from one level to the next within a series; each room requires at least one jump, unless a spring is enough; the fastest exit takes from 2 to 20 seconds, with no minimum for the first room of levels 1, 6, 11 and 16; that first room has an exit window of at least 15 ticks; in series 2 to 4, each room has a mechanic of its series without which the exit is unreachable (pass-through platforms or springs, levers, moving platforms); the cog requires a detour of at least 2 seconds, or has a narrower window than the exit. Reason: "Progression" (`functional-specifications.md`) asks for increasing difficulty, a mechanic that is obvious when introduced and a riskier cog, without measuring them. The minimum, first set to 3 seconds without exception, is lowered to 2: a room is crossed in 1.7 seconds, and 3 seconds forced a full round trip even in the introduction rooms.
+- **2026-11-02 / Constants**: no adjustment of the `game-model.md` constants for the design of the 40 rooms.
+- **2026-11-02 / Solver state key**: the solver prunes states based on the whole state of the automaton (including `grounded`, `coyote` and `onLever`) and the pending swap, in addition to the fields listed by `game-model.md`. Reason: two states that differ only by these fields do not have the same future; merging them can make a solution be missed.
+- **2026-11-02 / Moving platform periods**: the moving platforms of the same room have the same period. Reason: the number of states grows with the least common multiple of the periods; with two periods of 90 and 60 ticks, a single room required 9 seconds of solver time, beyond the AC-12 budget.
+- **2026-11-02 / Moving platform rail**: the dotted rail is drawn in `--leap-platform` at 35% opacity, not in `--leap-backdrop`. Reason: in `--leap-backdrop`, it was almost invisible on the background and disappeared over the backdrop gears, of the same color; the platform color ties it to the platform it guides.
+- **2026-11-02 / Separate backdrop gears**: the background and the large gears are no longer drawn in the decor canvas, but in one canvas per gear, under the decor, rotated by the Web Animations API. Reason: the continuous rotation required redrawing the decor on every frame, which the spec reserves for the scene; a rotation by the compositor costs nothing in drawing and pauses with the other animations.
+- **2026-11-02 / Dust**: the dust particles are in `--leap-wall-edge`. Reason: the style guide did not set their color; the light brass evokes dust raised from the clock's floor.
+- **2026-11-02 / Start indicator before any input**: as long as the player has neither tapped nor pressed a key, the indicator assumes touch if the device has a coarse pointer (`pointer: coarse`), the keyboard otherwise. The mouse counts as touch ("Tap to start" / "Touche pour partir"): the spec only defines one text per input type, pointer or keyboard.
+- **2026-11-02 / Start indicator pill**: the start indicator sits on a `--leap-bg` pill and is kept inside the room. Reason: under the entry, it falls on the brass of the wall, where `--color-text-muted` was almost unreadable (contrast of about 1.3:1, about 7:1 on the pill); centered under an entry that touches a wall, it overflowed the room.
+- **2026-11-02 / Save at the end of the level**: the result is saved as soon as the level is complete, before the exit animation, and a press during it opens the end panel immediately. Reason: leaving during the animation keeps the progress (as in Prism); the press follows the shared rule, an input ends the current animation.

@@ -6,7 +6,7 @@ import { createState, step } from './slash';
 import { THROW_RECOVER_TICKS } from './types';
 import type { EnemyType, Level, LevelSource, SlashState } from './types';
 
-// Difficulty and interest criteria of "Points tranchés à l'implémentation" (technical-specifications.md).
+// Difficulty and interest criteria of "Implementation decisions" (technical-specifications.md).
 const LIMIT_TICKS = 10800;
 const REACTIONS = [5, 10, 15, 20, 30, 40];
 const PHASES = 4;

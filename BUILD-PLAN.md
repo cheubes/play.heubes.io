@@ -1,294 +1,294 @@
-# Plan de construction incrémental
+# Incremental build plan
 
-Douze étapes pour le site, chacune démontrable dans un navigateur avant de passer à la suivante, plus un plan par jeu. Voir `CLAUDE.md` pour la structure de `specs/` et les règles d'usage des spécifications.
+Twelve steps for the site, each one demonstrable in a browser before moving on to the next, plus one plan per game. See `CLAUDE.md` for the structure of `specs/` and the rules for using the specifications.
 
-Les étapes 4 à 10 s'appuient sur un jeu de test jetable (`sandbox`, voir étape 4), qui permet de construire et d'éprouver le socle des jeux sans dépendre d'un vrai jeu. Il reste en place pendant la construction des deux jeux pilotes, Tilt et Prism, chacun selon son propre plan. L'étape 11 le retire, puis le site est déployé (étape 12).
+Steps 4 to 10 rely on a throwaway test game (`sandbox`, see step 4), which makes it possible to build and stress-test the shared core of the games without depending on a real game. It stays in place while the two pilot games, Tilt and Prism, are built, each following its own plan. Step 11 removes it, then the site is deployed (step 12).
 
-Ordre global : étapes 1 à 10, Tilt, Prism, étape 11, étape 12.
+Overall order: steps 1 to 10, Tilt, Prism, step 11, step 12.
 
-## 1. Squelette Astro + chrome commun
+## 1. Astro skeleton + shared chrome
 
-Projet Astro, tokens de la charte, polices, icônes, en-tête et pied de page fixe sur une page vide. Voir "Stack technique" et "Structure des fichiers" dans `technical-specifications.md`, et `style-guide.md` ("Couleurs", "Typographie", "Espacements, grille et responsive", "En-tête", "Pied de page").
+Astro project, style guide tokens, fonts, icons, header and fixed footer on an empty page. See "Technical stack" and "File structure" in `technical-specifications.md`, and `style-guide.md` ("Colors", "Typography", "Spacing, grid and responsive", "Header", "Footer").
 
-**Critère :** `astro dev` tourne ; l'en-tête et le pied de page fixe respectent la charte, sur mobile et sur desktop.
+**Criterion:** `astro dev` runs; the header and the fixed footer follow the style guide, on mobile and on desktop.
 
-**Statut :** fait.
+**Status:** done.
 
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 1 du plan de construction (BUILD-PLAN.md) : squelette Astro et chrome commun.
+Implement step 1 of the build plan (BUILD-PLAN.md): Astro skeleton and shared chrome.
 
-Initialise le projet Astro en TypeScript strict (voir "Stack technique" et "Dépendances" dans
-specs/technical-specifications.md : versions exactes, dernière version stable de chaque
+Initialize the Astro project in strict TypeScript (see "Technical stack" and "Dependencies" in
+specs/technical-specifications.md: exact versions, latest stable version of each
 package).
 
-Crée src/styles/tokens.css et global.css (tous les tokens de specs/style-guide.md), les
-polices hébergées dans public/fonts/ avec leur licence ("Polices" dans
-technical-specifications.md), les icônes Lucide listées dans "Iconographie" (style-guide.md)
-dans src/icons/ avec le composant Icon.astro, puis BaseLayout.astro, Header.astro (logo-texte,
-sélecteur de langue visuel, pas encore fonctionnel) et Footer.astro (pied de page fixe).
+Create src/styles/tokens.css and global.css (all the tokens of specs/style-guide.md), the
+fonts hosted in public/fonts/ with their license ("Fonts" in
+technical-specifications.md), the Lucide icons listed in "Iconography" (style-guide.md)
+in src/icons/ with the Icon.astro component, then BaseLayout.astro, Header.astro (text logo,
+visual language selector, not functional yet) and Footer.astro (fixed footer).
 
-Crée une page de test minimale (src/pages/index.astro). Rien au-delà de cette étape.
+Create a minimal test page (src/pages/index.astro). Nothing beyond this step.
 
-Critère de fin : astro dev tourne, l'en-tête et le pied de page s'affichent conformes à la
-charte, sur mobile et sur desktop.
+Done when: astro dev runs, the header and the footer are displayed in line with the
+style guide, on mobile and on desktop.
 ```
 
-## 2. Outillage qualité et CI
+## 2. Quality tooling and CI
 
-Vérification des types, Vitest, workflow GitHub Actions sans déploiement. Voir "Hébergement et déploiement" et "Tests" dans `technical-specifications.md`.
+Type checking, Vitest, GitHub Actions workflow without deployment. See "Hosting and deployment" and "Tests" in `technical-specifications.md`.
 
-**Critère :** `astro check`, `vitest run` et `astro build` passent en local et dans une pull request.
+**Criterion:** `astro check`, `vitest run` and `astro build` pass locally and in a pull request.
 
-**Statut :** fait.
+**Status:** done.
 
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 2 du plan de construction (BUILD-PLAN.md) : outillage qualité et CI.
+Implement step 2 of the build plan (BUILD-PLAN.md): quality tooling and CI.
 
-Ajoute @astrojs/check et vitest (versions exactes, voir "Dépendances" dans
-specs/technical-specifications.md), les scripts npm correspondants, la config TypeScript
-stricte avec noUncheckedIndexedAccess ("JavaScript : conventions"), un premier test trivial
-pour valider la config Vitest, et .github/workflows/ci.yml avec le job de vérification (types,
-tests, build) sur pull request et push. Pas encore de job de déploiement (étape 12).
+Add @astrojs/check and vitest (exact versions, see "Dependencies" in
+specs/technical-specifications.md), the matching npm scripts, the strict TypeScript
+config with noUncheckedIndexedAccess ("JavaScript: conventions"), a first trivial test
+to validate the Vitest config, and .github/workflows/ci.yml with the check job (types,
+tests, build) on pull request and push. No deployment job yet (step 12).
 
-Critère de fin : les trois commandes passent en local ; le workflow passe sur une pull request.
-```
-
-## 3. Multilingue
-
-Routage `/` et `/fr/`, textes d'interface, sélecteur de langue fonctionnel, vues partagées entre les deux langues. Voir "Multilingue" dans `functional-specifications.md`, "Structure des URLs" et "Textes d'interface" dans `technical-specifications.md`.
-
-**Critère :** la page de test existe en `/` et `/fr/`, le sélecteur passe de l'une à l'autre, le pied de page est traduit.
-
-**Statut :** fait.
-
-**Prompt :**
-```
-Implémente l'étape 3 du plan de construction (BUILD-PLAN.md) : multilingue.
-
-Configure l'i18n d'Astro ("Structure des URLs" dans specs/technical-specifications.md), crée
-src/i18n/en.json, fr.json et index.ts ("Textes d'interface"), le pattern pages -> views
-("Structure des fichiers"), et rends le sélecteur de langue fonctionnel (même page dans l'autre
-langue, voir "Multilingue" dans specs/functional-specifications.md et "En-tête" dans
-specs/style-guide.md). Mets <html lang> à jour.
-
-Critère de fin : / et /fr/ s'affichent dans leur langue, le sélecteur bascule de l'une à l'autre.
+Done when: the three commands pass locally; the workflow passes on a pull request.
 ```
 
-## 4. Content collection et jeu de test
+## 3. Multilingual
 
-Collection `games`, validation du contenu, jeu de test `sandbox` jetable. Voir "Jeu" et "Contraintes et règles de validation" dans `data-model.md`, "Schéma des content collections" et "Validation du contenu" dans `technical-specifications.md`.
+`/` and `/fr/` routing, interface texts, working language selector, views shared between the two languages. See "Multilingual" in `functional-specifications.md`, "URL structure" and "Interface texts" in `technical-specifications.md`.
 
-**Critère :** le build passe avec `sandbox` ; retirer un champ requis ou la couverture fait échouer le build ou les tests.
+**Criterion:** the test page exists at `/` and `/fr/`, the selector switches from one to the other, the footer is translated.
 
-**Statut :** fait.
+**Status:** done.
 
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 4 du plan de construction (BUILD-PLAN.md) : content collection et jeu de test.
+Implement step 3 of the build plan (BUILD-PLAN.md): multilingual.
 
-Crée src/content.config.ts ("Schéma des content collections" dans
-specs/technical-specifications.md, attributs de "Jeu" dans specs/data-model.md) et
-src/content/content.test.ts pour les contrôles entre fichiers ("Validation du contenu").
+Configure Astro's i18n ("URL structure" in specs/technical-specifications.md), create
+src/i18n/en.json, fr.json and index.ts ("Interface texts"), the pages -> views pattern
+("File structure"), and make the language selector functional (same page in the other
+language, see "Multilingual" in specs/functional-specifications.md and "Header" in
+specs/style-guide.md). Keep <html lang> up to date.
 
-Ajoute un jeu de test jetable, slug sandbox : src/content/games/sandbox.en.md et .fr.md (avec
-les sections "How to play" et "Controls"), public/covers/sandbox.webp, src/games/sandbox/index.ts
-(une GameDefinition vide à ce stade) et src/games/sandbox/i18n/. Marque-le explicitement comme
-contenu jetable à retirer à l'étape 11.
-
-Critère de fin : astro build et vitest run passent ; retire volontairement un champ requis
-puis la couverture, vérifie que l'un ou l'autre échoue, puis remets-les.
+Done when: / and /fr/ are displayed in their language, the selector switches from one to the other.
 ```
 
-## 5. Page d'accueil
+## 4. Content collection and test game
 
-Voir `home-page.md`, "Tuiles" et "Badge de genre" dans `style-guide.md`.
+`games` collection, content validation, throwaway `sandbox` test game. See "Game" and "Constraints and validation rules" in `data-model.md`, "Content collections schema" and "Content validation" in `technical-specifications.md`.
 
-**Critère :** la tuile de `sandbox` s'affiche dans les deux langues et mène à sa page ; l'état "catalogue vide" s'affiche si l'on retire temporairement le jeu.
+**Criterion:** the build passes with `sandbox`; removing a required field or the cover makes the build or the tests fail.
 
-**Statut :** fait.
+**Status:** done.
 
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 5 du plan de construction (BUILD-PLAN.md) : page d'accueil.
+Implement step 4 of the build plan (BUILD-PLAN.md): content collection and test game.
 
-Construis HomePage.astro et GameCard.astro en suivant specs/home-page.md (introduction, grille,
-tri alphabétique par langue, chargement différé des couvertures, catalogue vide) et
-specs/style-guide.md ("Tuiles", "Badge de genre").
+Create src/content.config.ts ("Content collections schema" in
+specs/technical-specifications.md, attributes of "Game" in specs/data-model.md) and
+src/content/content.test.ts for the cross-file checks ("Content validation").
 
-Critère de fin : la tuile de sandbox s'affiche à l'accueil dans les deux langues et mène à
-/sandbox/ (même si la page n'existe pas encore) ; l'état vide s'affiche sans jeu.
-```
+Add a throwaway test game, slug sandbox: src/content/games/sandbox.en.md and .fr.md (with
+the "How to play" and "Controls" sections), public/covers/sandbox.webp, src/games/sandbox/index.ts
+(an empty GameDefinition at this stage) and src/games/sandbox/i18n/. Mark it explicitly as
+throwaway content to be removed in step 11.
 
-## 6. Page de jeu : mode hors partie
-
-Titre, accroche, bouton "Play", règles, tableau des contrôles, message sans JavaScript. Voir "Mode hors partie" et "États" dans `game-page.md`.
-
-**Critère :** `/sandbox/` et `/fr/sandbox/` affichent la fiche complète ; le bouton "Play" est présent mais inactif.
-
-**Statut :** fait.
-
-**Prompt :**
-```
-Implémente l'étape 6 du plan de construction (BUILD-PLAN.md) : page de jeu, mode hors partie.
-
-Construis GamePage.astro et les routes [slug].astro (deux langues) en suivant "Mode hors
-partie" dans specs/game-page.md : titre, badge, accroche, bouton Play (pas encore branché),
-règles issues du corps Markdown, tableau des contrôles stylé, message <noscript>. Pas encore
-de sélecteur de niveaux ni d'hôte de jeu.
-
-Critère de fin : /sandbox/ et /fr/sandbox/ affichent la fiche complète, conforme à la charte.
+Done when: astro build and vitest run pass; deliberately remove a required field
+then the cover, check that either one fails, then put them back.
 ```
 
-## 7. Hôte de jeu : contrat et cycle de vie
+## 5. Home page
 
-Chargement du module, modes en partie, pause et fin de niveau, HUD, panneaux, raccourcis communs, pause automatique, gestion du focus, plein écran. `sandbox` devient un jeu minimal qui exerce tout le contrat.
+See `home-page.md`, "Tiles" and "Genre badge" in `style-guide.md`.
 
-**Critère :** avec `sandbox`, on enchaîne Play, partie, pause (bouton, `Échap`, changement d'onglet), reprise, recommencer, fin de niveau et retour, au clavier comme au tactile ; le chrome se masque et réapparaît comme décrit dans `game-page.md`.
+**Criterion:** the `sandbox` tile is displayed in both languages and leads to its page; the "empty catalog" state is displayed if the game is temporarily removed.
 
-**Statut :** fait.
+**Status:** done.
 
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 7 du plan de construction (BUILD-PLAN.md) : hôte de jeu.
+Implement step 5 of the build plan (BUILD-PLAN.md): home page.
 
-Crée src/games/shell/ ("Hôte de jeu" et "Contrat d'un jeu" dans
-specs/technical-specifications.md) et les composants src/components/game-ui/ (HUD, panneaux de
-pause et de fin, voir "Interface commune des jeux" dans specs/style-guide.md). Implémente les
-modes de specs/game-page.md ("Modes de la page", "Mode en partie", "Pause", "Fin de niveau",
-états de chargement et d'erreur), les raccourcis communs, la pause automatique, la gestion du
-focus et des annonces ("Accessibilité" dans technical-specifications.md), le plein écran.
+Build HomePage.astro and GameCard.astro following specs/home-page.md (introduction, grid,
+alphabetical sort per language, lazy loading of the covers, empty catalog) and
+specs/style-guide.md ("Tiles", "Genre badge").
 
-Fais de sandbox un jeu minimal à trois niveaux qui exerce tout le contrat (par exemple :
-appuyer sur Espace ou toucher l'aire de jeu N fois pour finir le niveau N, avec une action
-"undo" et une statistique dans le HUD). Pas encore de stockage ni de son (étape 8).
-
-Critère de fin : tout le cycle de vie fonctionne avec sandbox, au clavier et au tactile, sur
-desktop et sur mobile.
+Done when: the sandbox tile is displayed on the home page in both languages and leads to
+/sandbox/ (even if the page does not exist yet); the empty state is displayed with no game.
 ```
 
-## 8. Services communs : stockage, son, niveaux
+## 6. Game page: out-of-game mode
 
-Enveloppe de stockage versionnée, préférences, service audio, sélecteur de niveaux, réinitialisation de la progression. Voir "Persistance" dans `data-model.md`, "Son" et "Persistance" dans `functional-specifications.md`, "Sélecteur de niveaux" dans `game-page.md`.
+Title, tagline, "Play" button, rules, controls table, message without JavaScript. See "Out-of-game mode" and "States" in `game-page.md`.
 
-**Critère :** la progression de `sandbox` survit à un rechargement ; le réglage "Son" est conservé ; la réinitialisation fonctionne ; le site reste utilisable avec `localStorage` bloqué.
+**Criterion:** `/sandbox/` and `/fr/sandbox/` display the full game entry; the "Play" button is present but inactive.
 
-**Statut :** fait.
+**Status:** done.
 
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 8 du plan de construction (BUILD-PLAN.md) : services communs.
+Implement step 6 of the build plan (BUILD-PLAN.md): game page, out-of-game mode.
 
-Dans src/games/shell/ : service de stockage (enveloppe versionnée, clés play:, migrations,
-stockage indisponible, voir "Persistance" dans specs/data-model.md) avec ses tests Vitest ;
-préférences du joueur (sound) ; service audio (AudioContext créé au premier Play, nœud de
-sortie coupé selon le réglage, suspendu en pause, voir "Son" dans
-specs/functional-specifications.md). Ajoute le sélecteur de niveaux et la réinitialisation
-avec confirmation (specs/game-page.md, "Sélecteur de niveaux" dans specs/style-guide.md).
+Build GamePage.astro and the [slug].astro routes (two languages) following "Out-of-game
+mode" in specs/game-page.md: title, badge, tagline, Play button (not wired yet),
+rules from the Markdown body, styled controls table, <noscript> message. No level
+selector or game host yet.
 
-Fais sauvegarder sa progression à sandbox et jouer un son simple, pour exercer ces services.
-
-Critère de fin : progression et réglage du son conservés après rechargement ; réinitialisation
-fonctionnelle ; aucun plantage avec localStorage bloqué.
+Done when: /sandbox/ and /fr/sandbox/ display the full game entry, in line with the style guide.
 ```
 
-## 9. Page "About" et licences
+## 7. Game host: contract and lifecycle
 
-Voir `about-page.md`.
+Module loading, in-game, pause and end-of-level modes, HUD, panels, shared shortcuts, automatic pause, focus management, fullscreen. `sandbox` becomes a minimal game that exercises the whole contract.
 
-**Critère :** `/about/` et `/fr/about/` affichent toutes les sections ; le lien "License" du pied de page mène à l'ancre `#license` ; le fichier `LICENSE` (MIT) existe à la racine.
+**Criterion:** with `sandbox`, you can chain Play, play session, pause (button, `Esc`, tab change), resume, restart, end of level and return, with the keyboard as well as by touch; the chrome hides and reappears as described in `game-page.md`.
 
-**Statut :** fait.
+**Status:** done.
 
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 9 du plan de construction (BUILD-PLAN.md) : page About et licences.
+Implement step 7 of the build plan (BUILD-PLAN.md): game host.
 
-Crée src/content/pages/about.en.md et about.fr.md, AboutPage.astro et les routes, en suivant
-specs/about-page.md (sections, ancres, crédits des polices et des icônes). Ajoute le fichier
-LICENSE (MIT) à la racine. Branche les liens du pied de page, y compris le lien "Created by" (voir "Pied de page"
-dans specs/style-guide.md).
+Create src/games/shell/ ("Game host" and "Game contract" in
+specs/technical-specifications.md) and the src/components/game-ui/ components (HUD, pause and
+end panels, see "Shared game interface" in specs/style-guide.md). Implement the
+modes of specs/game-page.md ("Page modes", "In-game mode", "Pause", "End of level",
+loading and error states), the shared shortcuts, the automatic pause, the management of
+focus and announcements ("Accessibility" in technical-specifications.md), fullscreen.
 
-Critère de fin : la page s'affiche dans les deux langues, les liens du pied de page mènent aux
-bonnes ancres.
-```
+Make sandbox a minimal three-level game that exercises the whole contract (for example:
+press Space or touch the play area N times to finish level N, with an "undo"
+action and a statistic in the HUD). No storage or sound yet (step 8).
 
-## 10. SEO et accessibilité
-
-Meta, liens alternatifs, Open Graph, sitemap, robots, lien d'évitement, audit. Voir "SEO" et "Accessibilité" dans `technical-specifications.md`.
-
-**Critère :** chaque page a ses meta et ses liens `hreflang` ; `sitemap.xml` liste toutes les pages des deux langues ; Lighthouse (mobile) au-dessus de 90 en accessibilité, bonnes pratiques et SEO sur l'accueil, `/sandbox/` et `/about/`.
-
-**Statut :** fait.
-
-**Prompt :**
-```
-Implémente l'étape 10 du plan de construction (BUILD-PLAN.md) : SEO et accessibilité.
-
-Ajoute dans BaseLayout les éléments de "SEO" (specs/technical-specifications.md) : title,
-description, canonical, hreflang, Open Graph, Twitter Card, avec public/og-image.png
-("Image de partage par défaut" dans specs/style-guide.md). Crée src/pages/sitemap.xml.ts et
-public/robots.txt. Ajoute le lien d'évitement et vérifie tous les points de "Accessibilité"
-(technical-specifications.md), en particulier la gestion du focus de l'hôte de jeu.
-
-Critère de fin : Lighthouse mobile au-dessus de 90 en accessibilité, bonnes pratiques et SEO
-sur /, /sandbox/ et /about/, dans les deux langues.
+Done when: the whole lifecycle works with sandbox, with the keyboard and by touch, on
+desktop and on mobile.
 ```
 
-## Jeux
+## 8. Shared services: storage, sound, levels
 
-Chaque jeu a son plan et son statut dans son dossier de specs. Cette liste donne seulement l'ordre de construction.
+Versioned storage envelope, preferences, audio service, level selector, progress reset. See "Persistence" in `data-model.md`, "Sound" and "Persistence" in `functional-specifications.md`, "Level selector" in `game-page.md`.
 
-1. **Tilt** : `specs/tilt/BUILD-PLAN.md`. Prérequis : étapes 1 à 10.
-2. **Prism** : `specs/prism/BUILD-PLAN.md`. Prérequis : Tilt fusionné.
-3. **Fold** : `specs/fold/BUILD-PLAN.md`. Prérequis : Prism fusionné.
-4. **Delta** : `specs/delta/BUILD-PLAN.md`. Prérequis : Fold fusionné.
-5. **Leap** : `specs/leap/BUILD-PLAN.md`. Prérequis : Prism fusionné. Construit avant Fold et Delta, hors de l'ordre de la liste.
-6. **Slash** : `specs/slash/BUILD-PLAN.md`. Prérequis : Delta et Leap fusionnés (Slash en extrait la boucle commune).
-7. **Coffer** : `specs/coffer/BUILD-PLAN.md`. Prérequis : Delta, Leap et Lantern fusionnés (Coffer utilise `unlock.ts` et la reprise d'un niveau en cours, ajoutée au socle par Lantern) ; indépendant de Slash.
-8. **Lantern** : `specs/lantern/BUILD-PLAN.md`. Prérequis : Delta, Leap et Slash fusionnés (Lantern utilise `unlock.ts` et la boucle commune) ; ajoute au socle la reprise d'un niveau en cours.
+**Criterion:** the progress of `sandbox` survives a reload; the "Sound" setting is kept; the reset works; the site remains usable with `localStorage` blocked.
 
-## 11. Retrait du jeu de test
+**Status:** done.
 
-Prérequis : Tilt et Prism fusionnés.
-
-**Critère :** plus aucune trace de `sandbox` ; l'accueil n'affiche plus que Tilt et Prism ; build et tests passent.
-
-**Statut :** fait.
-
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 11 du plan de construction (BUILD-PLAN.md) : retrait du jeu de test.
+Implement step 8 of the build plan (BUILD-PLAN.md): shared services.
 
-Supprime tout ce qui concerne sandbox (contenu, couverture, src/games/sandbox/, traductions,
-références éventuelles). Vérifie qu'aucun code du socle n'en dépendait.
+In src/games/shell/: storage service (versioned envelope, play: keys, migrations,
+unavailable storage, see "Persistence" in specs/data-model.md) with its Vitest tests;
+player preferences (sound); audio service (AudioContext created on the first Play, output
+node muted according to the setting, suspended during pause, see "Sound" in
+specs/functional-specifications.md). Add the level selector and the reset
+with confirmation (specs/game-page.md, "Level selector" in specs/style-guide.md).
 
-Critère de fin : grep -ri sandbox ne renvoie plus rien hors de BUILD-PLAN.md ; l'accueil
-n'affiche plus que Tilt et Prism ; astro build et vitest run passent.
+Make sandbox save its progress and play a simple sound, to exercise these services.
+
+Done when: progress and sound setting kept after a reload; reset
+working; no crash with localStorage blocked.
 ```
 
-## 12. Déploiement
+## 9. "About" page and licenses
 
-Job de déploiement GitHub Pages, domaine personnalisé, page 404 (voir `not-found-page.md`) et favicon (voir "Favicon" dans `style-guide.md`), tous deux faits. Voir "Hébergement et déploiement" dans `technical-specifications.md`. La fusion de `dev` sur `main` publie le site.
+See `about-page.md`.
 
-Prérequis : Tilt et Prism fusionnés, étape 11 faite, pour ne publier ni un catalogue vide ni le jeu de test.
+**Criterion:** `/about/` and `/fr/about/` display all the sections; the "License" link in the footer leads to the `#license` anchor; the `LICENSE` file (MIT) exists at the root.
 
-**Critère :** un push sur `main` déploie le site sur `https://play.heubes.io` en HTTPS ; une URL inconnue, avec ou sans barre oblique finale (`/xxxx`, `/fr/xxxx`), affiche la page 404, et `/about` redirige vers `/about/` ; l'aperçu de partage de l'accueil et d'une page de jeu, dans les deux langues, affiche titre, description et image dans le Sharing Debugger de Facebook et le Post Inspector de LinkedIn ; un test en échec bloque le déploiement.
+**Status:** done.
 
-**Statut :** fait.
-
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 12 du plan de construction (BUILD-PLAN.md) : déploiement.
+Implement step 9 of the build plan (BUILD-PLAN.md): About page and licenses.
 
-Ajoute le job de déploiement à .github/workflows/ci.yml (sur push sur main uniquement, après
-le job de vérification, voir "Hébergement et déploiement" dans
-specs/technical-specifications.md). Le favicon et la page 404 sont déjà en place, et le
-domaine se déclare dans les paramètres Pages, pas par un fichier CNAME. Liste-moi les
-réglages à faire côté GitHub (Pages : source GitHub Actions, domaine, HTTPS) et côté DNS
-(enregistrement CNAME), que je ferai moi-même.
+Create src/content/pages/about.en.md and about.fr.md, AboutPage.astro and the routes, following
+specs/about-page.md (sections, anchors, font and icon credits). Add the
+LICENSE file (MIT) at the root. Wire the footer links, including the "Created by" link (see "Footer"
+in specs/style-guide.md).
 
-Critère de fin : le site est servi sur https://play.heubes.io ; un test volontairement cassé
-sur une branche bloque le workflow.
+Done when: the page is displayed in both languages, the footer links lead to the
+right anchors.
+```
+
+## 10. SEO and accessibility
+
+Meta, alternate links, Open Graph, sitemap, robots, skip link, audit. See "SEO" and "Accessibility" in `technical-specifications.md`.
+
+**Criterion:** each page has its meta and its `hreflang` links; `sitemap.xml` lists all the pages in both languages; Lighthouse (mobile) above 90 in accessibility, best practices and SEO on the home page, `/sandbox/` and `/about/`.
+
+**Status:** done.
+
+**Prompt:**
+```
+Implement step 10 of the build plan (BUILD-PLAN.md): SEO and accessibility.
+
+Add to BaseLayout the elements of "SEO" (specs/technical-specifications.md): title,
+description, canonical, hreflang, Open Graph, Twitter Card, with public/og-image.png
+("Default share image" in specs/style-guide.md). Create src/pages/sitemap.xml.ts and
+public/robots.txt. Add the skip link and check every point of "Accessibility"
+(technical-specifications.md), in particular the focus management of the game host.
+
+Done when: Lighthouse mobile above 90 in accessibility, best practices and SEO
+on /, /sandbox/ and /about/, in both languages.
+```
+
+## Games
+
+Each game has its plan and its status in its specs folder. This list only gives the build order.
+
+1. **Tilt**: `specs/tilt/BUILD-PLAN.md`. Prerequisites: steps 1 to 10.
+2. **Prism**: `specs/prism/BUILD-PLAN.md`. Prerequisites: Tilt merged.
+3. **Fold**: `specs/fold/BUILD-PLAN.md`. Prerequisites: Prism merged.
+4. **Delta**: `specs/delta/BUILD-PLAN.md`. Prerequisites: Fold merged.
+5. **Leap**: `specs/leap/BUILD-PLAN.md`. Prerequisites: Prism merged. Built before Fold and Delta, out of the list order.
+6. **Slash**: `specs/slash/BUILD-PLAN.md`. Prerequisites: Delta and Leap merged (Slash extracts the shared loop from them).
+7. **Coffer**: `specs/coffer/BUILD-PLAN.md`. Prerequisites: Delta, Leap and Lantern merged (Coffer uses `unlock.ts` and the resume of a level in progress, added to the shared core by Lantern); independent of Slash.
+8. **Lantern**: `specs/lantern/BUILD-PLAN.md`. Prerequisites: Delta, Leap and Slash merged (Lantern uses `unlock.ts` and the shared loop); adds the resume of a level in progress to the shared core.
+
+## 11. Removing the test game
+
+Prerequisites: Tilt and Prism merged.
+
+**Criterion:** no trace of `sandbox` left; the home page only displays Tilt and Prism; build and tests pass.
+
+**Status:** done.
+
+**Prompt:**
+```
+Implement step 11 of the build plan (BUILD-PLAN.md): removing the test game.
+
+Delete everything related to sandbox (content, cover, src/games/sandbox/, translations,
+any references). Check that no shared core code depended on it.
+
+Done when: grep -ri sandbox no longer returns anything outside of BUILD-PLAN.md; the home page
+only displays Tilt and Prism; astro build and vitest run pass.
+```
+
+## 12. Deployment
+
+GitHub Pages deployment job, custom domain, 404 page (see `not-found-page.md`) and favicon (see "Favicon" in `style-guide.md`), both done. See "Hosting and deployment" in `technical-specifications.md`. Merging `dev` into `main` publishes the site.
+
+Prerequisites: Tilt and Prism merged, step 11 done, so as to publish neither an empty catalog nor the test game.
+
+**Criterion:** a push to `main` deploys the site to `https://play.heubes.io` over HTTPS; an unknown URL, with or without a trailing slash (`/xxxx`, `/fr/xxxx`), displays the 404 page, and `/about` redirects to `/about/`; the share preview of the home page and of a game page, in both languages, displays title, description and image in Facebook's Sharing Debugger and LinkedIn's Post Inspector; a failing test blocks the deployment.
+
+**Status:** done.
+
+**Prompt:**
+```
+Implement step 12 of the build plan (BUILD-PLAN.md): deployment.
+
+Add the deployment job to .github/workflows/ci.yml (on push to main only, after
+the check job, see "Hosting and deployment" in
+specs/technical-specifications.md). The favicon and the 404 page are already in place, and the
+domain is declared in the Pages settings, not through a CNAME file. List for me the
+settings to make on the GitHub side (Pages: GitHub Actions source, domain, HTTPS) and on the DNS side
+(CNAME record), which I will do myself.
+
+Done when: the site is served at https://play.heubes.io; a deliberately broken test
+on a branch blocks the workflow.
 ```

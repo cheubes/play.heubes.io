@@ -1,122 +1,122 @@
-# Spécifications techniques : Slash
+# Technical specifications: Slash
 
-## Rendu
+## Rendering
 
-Canvas 2D, comme Delta et Leap. Deux `<canvas>` superposés, à la densité de l'écran (`devicePixelRatio`) :
+Canvas 2D, as in Delta and Leap. Two stacked `<canvas>` elements, at the screen density (`devicePixelRatio`):
 
-1. **décor** : plancher de la scène, piliers, coulisses ; dessiné une fois par niveau (et à chaque redimensionnement) ;
-2. **scène** : marques des vagues, zones d'attaque, pantins et leurs fils, projectiles, héros, ligne de visée, jauge et effets ; redessiné à chaque image.
+1. **decor**: stage floor, pillars, wings; drawn once per level (and on each resize);
+2. **scene**: wave marks, attack zones, puppets and their strings, projectiles, hero, aiming line, gauge and effects; redrawn on every frame.
 
-Le refroidissement des couleurs pendant le ralenti est un filtre CSS (`filter: saturate() hue-rotate()`) posé sur les deux canvas, sans redessin.
+The cooling of the colors during slow motion is a CSS filter (`filter: saturate() hue-rotate()`) applied to both canvases, without redrawing.
 
-Taille : `fitCellSize` (`src/games/shell/dom.ts`) avec une arène de 12 × 12 cases, cases plafonnées à 48px. Les positions de la logique (240 unités par case) sont converties en pixels au dessin.
+Size: `fitCellSize` (`src/games/shell/dom.ts`) with an arena of 12 × 12 cells, cells capped at 48px. Logic positions (240 units per cell) are converted to pixels when drawing.
 
-Alternatives écartées :
-- **SVG ou DOM** : des dizaines d'objets en mouvement, des traînées et des étincelles à chaque image ; le canvas les dessine en un passage.
-- **Moteur de jeu 2D (Phaser...)** : nouvelle dépendance lourde ; la physique tient en quelques règles que la logique pure doit de toute façon porter pour être testée.
+Alternatives rejected:
+- **SVG or DOM**: dozens of moving objects, trails and sparks on every frame; the canvas draws them in one pass.
+- **2D game engine (Phaser...)**: a heavy new dependency; the physics fits in a few rules that the pure logic must carry anyway to be tested.
 
-## Boucle de jeu
+## Game loop
 
-- La logique avance par pas fixes de 1/60 s de temps de jeu (`step`). La boucle `requestAnimationFrame` accumule le temps réel écoulé, multiplié par 0,2 quand `slowed` est vrai au dernier pas, et applique autant de pas que nécessaire, quatre au plus par image.
-- La boucle est celle de `src/games/shell/loop.ts` (pas fixe, rattrapage borné, interpolation, facteur de vitesse, pause), extraite de Delta et Leap à la construction de Slash (voir "Utilitaires communs actuels" dans `technical-specifications.md`).
-- Les entrées (visée en cours, trait demandé) sont lues au début de chaque pas.
-- Le rendu interpole les positions entre le pas précédent et le pas courant.
-- `pause()` arrête la boucle, oublie le temps accumulé et abandonne une visée en cours, sans trait ; `resume()` relance la boucle sans rattrapage.
-- Quand `outcome` passe à `won` ou `lost`, le résultat est enregistré, la boucle joue l'animation de fin, puis appelle `complete()` avec le statut `completed`, `perfect` ou `failed`.
+- The logic advances in fixed ticks of 1/60 s of game time (`step`). The `requestAnimationFrame` loop accumulates the elapsed real time, multiplied by 0.2 when `slowed` is true at the last tick, and applies as many ticks as needed, at most four per frame.
+- The loop is the one from `src/games/shell/loop.ts` (fixed tick, bounded catch-up, interpolation, speed factor, pause), extracted from Delta and Leap when Slash was built (see "Current shared utilities" in `technical-specifications.md`).
+- The inputs (aim in progress, requested dash) are read at the start of each tick.
+- Rendering interpolates positions between the previous tick and the current tick.
+- `pause()` stops the loop, forgets the accumulated time and abandons an aim in progress, without a dash; `resume()` restarts the loop without catching up.
+- When `outcome` becomes `won` or `lost`, the result is saved, the loop plays the end animation, then calls `complete()` with the `completed`, `perfect` or `failed` status.
 
-## Organisation du code
+## Code organization
 
-| Module | Rôle |
+| Module | Role |
 |---|---|
-| `logic/types.ts` | Types et constantes de `game-model.md`. |
+| `logic/types.ts` | Types and constants from `game-model.md`. |
 | `logic/level-parser.ts` | `parseLevel`. |
-| `logic/geometry.ts` | Vecteurs entiers, balayage d'un cercle le long d'un segment, secteurs. |
-| `logic/pathing.ts` | Champ de distances vers le héros. |
-| `logic/enemies.ts` | Comportement des pantins et des projectiles. |
+| `logic/geometry.ts` | Integer vectors, sweeping a circle along a segment, sectors. |
+| `logic/pathing.ts` | Distance field toward the hero. |
+| `logic/enemies.ts` | Behavior of the puppets and the projectiles. |
 | `logic/slash.ts` | `createState`, `step`, `previewDash`. |
-| `logic/reference.ts` | Stratégie de référence, pour les tests uniquement. |
-| `logic/progress.ts` | Sauvegarde `SlashSave` et règle du statut `perfect`, autour de `getUnlockEntries`. |
-| `levels/levels.ts` | Les 20 niveaux. |
-| `render/canvas.ts` | Canvas, densité, dimensionnement. |
-| `render/draw.ts` | Dessin du décor et de la scène. |
-| `render/input.ts` | Visée et traits au pointeur et au clavier, indicateur de départ. |
-| `render/effects.ts` | Traînée, étincelles, effondrement, descente des pantins, fin de niveau. |
-| `render/sounds.ts` | Synthèse des sons. |
+| `logic/reference.ts` | Reference strategy, for tests only. |
+| `logic/progress.ts` | `SlashSave` save and `perfect` status rule, around `getUnlockEntries`. |
+| `levels/levels.ts` | The 20 levels. |
+| `render/canvas.ts` | Canvas, density, sizing. |
+| `render/draw.ts` | Drawing of the decor and the scene. |
+| `render/input.ts` | Aiming and dashes with the pointer and the keyboard, start indicator. |
+| `render/effects.ts` | Trail, sparks, collapse, puppets coming down, end of level. |
+| `render/sounds.ts` | Sound synthesis. |
 | `index.ts` | `GameDefinition`. |
 
-Utilitaires communs : `fitCellSize`, `getUnlockEntries` et la boucle commune (`src/games/shell/`).
+Shared utilities: `fitCellSize`, `getUnlockEntries` and the shared loop (`src/games/shell/`).
 
-## Contrôles
+## Controls
 
-- Pointeur : un `pointerdown` n'importe où dans l'aire de jeu commence une visée. Au-delà de 24px de déplacement, la direction visée est celle du vecteur entre le point de départ et le pointeur. Au `pointerup`, un trait part dans cette direction ; sans déplacement au-delà de 24px, il part vers le point relâché (rien si ce point est dans le cercle du héros). `pointercancel` abandonne la visée sans trait.
-- Clavier : maintenir une flèche, ou deux flèches perpendiculaires, vise dans l'une des huit directions. La direction suit les flèches maintenues ; quand toutes sont relâchées, un trait part dans la dernière direction visée. Si les deux flèches d'une diagonale sont relâchées à moins de 100ms d'écart, la diagonale est gardée. Les répétitions de touche (`event.repeat`) sont ignorées.
-- La visée et la ligne de visée sont affichées même pendant la récupération ou l'étourdissement ; le trait part dès qu'il le peut (demande retenue 6 pas, voir `game-model.md`).
-- L'indicateur de départ suit la dernière entrée utilisée, avec la même règle que Leap avant toute entrée (`pointer: coarse`).
+- Pointer: a `pointerdown` anywhere in the play area starts an aim. Beyond 24px of movement, the aimed direction is that of the vector between the starting point and the pointer. On `pointerup`, a dash starts in that direction; without movement beyond 24px, it goes toward the release point (nothing if that point is inside the hero's circle). `pointercancel` abandons the aim without a dash.
+- Keyboard: holding an arrow, or two perpendicular arrows, aims in one of the eight directions. The direction follows the held arrows; when all of them are released, a dash starts in the last aimed direction. If the two arrows of a diagonal are released less than 100ms apart, the diagonal is kept. Key repeats (`event.repeat`) are ignored.
+- The aim and the aiming line are shown even during the cooldown or the stun; the dash starts as soon as it can (request held for 6 ticks, see `game-model.md`).
+- The start indicator follows the last input used, with the same rule as Leap before any input (`pointer: coarse`).
 
 ## Animations
 
-La simulation (déplacements du héros, des pantins et des projectiles, préparation des attaques) et le ralenti ne sont pas des animations : ils ne changent ni en mouvement réduit ni sur une entrée (voir "Animations" dans `technical-specifications.md`).
+The simulation (movements of the hero, the puppets and the projectiles, attack windups) and slow motion are not animations: they do not change in reduced motion nor on an input (see "Animations" in `technical-specifications.md`).
 
-| Animation | Normale | Mouvement réduit |
+| Animation | Normal | Reduced motion |
 |---|---|---|
-| Traînée du trait | Ruban qui s'efface en 200ms derrière le héros | Aucune |
-| Fil coupé | Étincelle au point de coupe, fils qui retombent, 250ms | Aucune |
-| Pantin vaincu | Le pantin s'effondre et disparaît en fondu, 300ms | Disparition immédiate |
-| Bouclier qui arrête un trait | Gerbe d'étincelles sur le bouclier, 200ms | Contour du bouclier épaissi 200ms, sans mouvement |
-| Coup reçu | Tremblement de l'arène de 3px, 150ms, et clignotement du héros pendant son invulnérabilité | Pas de tremblement ; héros à 50 % d'opacité pendant son invulnérabilité |
-| Arrivée d'une vague | Les pantins descendent au bout de leurs fils sur leurs marques, 300ms | Apparition immédiate |
-| Ralenti | Les couleurs se refroidissent en 120ms | Changement immédiat |
-| Victoire | Les rideaux s'écartent et la scène s'éclaire, 500ms, puis `complete()` | `complete()` immédiat |
-| Défaite | La lumière du héros s'éteint en fondu, 400ms, puis `complete()` | `complete()` immédiat |
+| Dash trail | Ribbon that fades out in 200ms behind the hero | None |
+| String cut | Spark at the cut point, strings falling down, 250ms | None |
+| Puppet defeated | The puppet collapses and fades out, 300ms | Immediate disappearance |
+| Shield stopping a dash | Burst of sparks on the shield, 200ms | Shield outline thickened for 200ms, without movement |
+| Hit taken | 3px shake of the arena, 150ms, and blinking of the hero during their invulnerability | No shake; hero at 50% opacity during their invulnerability |
+| Wave arrival | The puppets come down at the end of their strings onto their marks, 300ms | Immediate appearance |
+| Slow motion | The colors cool down in 120ms | Immediate change |
+| Victory | The curtains part and the stage lights up, 500ms, then `complete()` | Immediate `complete()` |
+| Defeat | The hero's light fades out, 400ms, then `complete()` | Immediate `complete()` |
 
-## Son
+## Sound
 
-Synthèse Web Audio, sans fichier, connectée à `context.audio.output()` :
+Web Audio synthesis, without files, connected to `context.audio.output()`:
 
-| Son | Synthèse | Déclencheur |
+| Sound | Synthesis | Trigger |
 |---|---|---|
-| Visée | Souffle grave et continu (bruit filtré passe-bas), tant que le ralenti dure | Ralenti actif |
-| Trait | Sifflement bref (bruit filtré passe-haut, balayage descendant), 120ms | Début d'un trait |
-| Fil coupé | Pincement de corde (synthèse de Karplus-Strong), hauteur qui monte avec chaque fil coupé dans un même trait | Pantin ou fil de colosse coupé |
-| Bouclier | Choc métallique (sinusoïdes inharmoniques, décroissance de 300ms) | Trait arrêté par un bouclier |
-| Préparation | Grincement de bois discret, 150ms | Début d'une préparation |
-| Coup reçu | Note grave et sourde, 250ms | Cœur perdu |
-| Nouvelle vague | Trois coups de bâton de théâtre (bruit filtré, 60ms, à 250ms d'écart) | Annonce d'une vague |
-| Victoire | Accord qui s'ouvre (trois notes décalées de 60ms), 900ms | Victoire |
-| Défaite | Accord mineur grave qui s'éteint, 900ms | Défaite |
+| Aim | Low, continuous breath (low-pass filtered noise), as long as slow motion lasts | Slow motion active |
+| Dash | Brief whoosh (high-pass filtered noise, descending sweep), 120ms | Start of a dash |
+| String cut | String pluck (Karplus-Strong synthesis), pitch rising with each string cut in the same dash | Puppet or colossus string cut |
+| Shield | Metallic clang (inharmonic sine waves, 300ms decay) | Dash stopped by a shield |
+| Windup | Discreet wooden creak, 150ms | Start of a windup |
+| Hit taken | Low, dull note, 250ms | Heart lost |
+| New wave | Three knocks of a theater staff (filtered noise, 60ms, 250ms apart) | Announcement of a wave |
+| Victory | Opening chord (three notes staggered by 60ms), 900ms | Victory |
+| Defeat | Low minor chord that fades out, 900ms | Defeat |
 
 ## Tests
 
-- Tests des critères AC-01 à AC-12 dans `logic/*.test.ts`, sur de petites arènes construites dans les tests pour AC-01 à AC-10.
-- AC-12 simule, pour chaque niveau, au plus 10 800 pas avec la stratégie de référence et 3 600 sans trait : le test complet reste sous 10 secondes en CI. La stratégie de référence est le poste le plus coûteux (une quarantaine de traits simulés à chaque pas où elle peut foncer) ; si le budget n'est pas tenu, la mesure est consignée dans "Points tranchés à l'implémentation" avant tout changement.
-- Les critères de difficulté et d'intérêt des niveaux ("Points tranchés à l'implémentation") sont vérifiés par `logic/levels.difficulty.ts`, hors AC-12 et hors de `vitest run`, lancé par `npm run test:difficulty` comme pour les autres jeux : il simule environ 25 parties par niveau, en une quinzaine de secondes.
+- Tests of criteria AC-01 to AC-12 in `logic/*.test.ts`, on small arenas built in the tests for AC-01 to AC-10.
+- AC-12 simulates, for each level, at most 10,800 ticks with the reference strategy and 3,600 without dashes: the full test stays under 10 seconds in CI. The reference strategy is the most expensive item (about forty dashes simulated at each tick where it can dash); if the budget is not held, the measurement is recorded in "Implementation decisions" before any change.
+- The difficulty and interest criteria of the levels ("Implementation decisions") are checked by `logic/levels.difficulty.ts`, outside AC-12 and outside `vitest run`, run by `npm run test:difficulty` as for the other games: it simulates about 25 play sessions per level, in about fifteen seconds.
 
 ## Performance
 
-- Un pas de simulation reste sous 0,5ms avec 8 pantins et 20 projectiles.
-- Le dessin d'une image reste sous 3ms sur un mobile milieu de gamme récent.
-- Le module publié reste sous 40 Ko compressé.
+- A simulation tick stays under 0.5ms with 8 puppets and 20 projectiles.
+- Drawing a frame stays under 3ms on a recent mid-range phone.
+- The published module stays under 40 KB compressed.
 
-## Nouvelles dépendances
+## New dependencies
 
-Aucune.
+None.
 
-## Points tranchés à l'implémentation
+## Implementation decisions
 
-- **2026-11-04 / Difficulté des niveaux** : mesurée avec la stratégie de référence. Elle gagne en moins de 60 s aux niveaux 1, 6, 11 et 16, entre 20 s et 2 min 30 aux autres, et finit avec au moins 2 cœurs. La marge de réaction est la plus grande valeur R parmi 5, 10, 15, 20, 30 et 40 telle que la stratégie, qui ne décide qu'un pas sur R, gagne pour R et pour toute valeur plus petite, dans chacune des quatre phases (décisions décalées de 0, R/4, R/2 et 3R/4 pas) : au moins 30 en série 1, 15 en série 2, 10 en série 3 et 5 en série 4, sans croître d'un niveau au suivant dans une série. À partir de la série 2, elle ne gagne dans aucune des quatre phases avec R = 40. Le nombre de traits est relevé, sans seuil. Raison : "Progression" (`functional-specifications.md`) demande une difficulté qui monte sans la mesurer ; la marge de réaction approche le temps de réaction qu'un niveau laisse au joueur. Une seule phase dépend trop du hasard du découpage : une même valeur de R gagnait ou perdait selon le pas de départ.
-- **2026-11-04 / Intérêt des niveaux** : en série 1, à partir du niveau 2, au moins un trait de la stratégie de référence coupe 2 pantins ou plus, et à partir du niveau 3 l'arène a des piliers ; aux niveaux 1, 6, 11 et 16, la première vague ne contient que le type introduit, au plus 3 (2 pour le colosse) ; en série 2, remplacer les porteurs de bouclier par des pantins simples fait baisser le temps de victoire de la stratégie d'au moins 20 % ; en série 3, au moins 3 projectiles sont tirés pendant sa partie ; à partir du niveau 17, les quatre types sont présents, et la dernière vague du niveau 20 les contient tous ; le nombre total de pantins ne décroît pas d'un niveau au suivant dans une série. Raison : ces critères écartent les mécaniques décoratives, comme un bouclier qu'on ne heurte jamais ou un lanceur qui n'a pas le temps de tirer.
-- **2026-11-04 / Lecture de la stratégie de référence** : les directions vers le dos et les flancs d'un pantin visent le point à son rayon dans ces directions ; "hors pantins coupés" désigne le score sans le terme des pantins coupés ; un point d'arrivée est dangereux aussi sur la ligne d'un lanceur en préparation ; une frappe ou un projectile "atteindrait le héros dans les 20 prochains pas" si le héros, immobile, est dans le secteur d'une préparation qui finit dans ce délai, ou sur le trajet qu'un projectile parcourt dans ce délai ; `previewDash` simule un seul trait, contre les pantins à leur position actuelle. Raison : `game-model.md` ne précise pas ces points, et ce sont les lectures les plus simples qui gardent la stratégie déterministe.
-- **2026-11-04 / Bonus de flanc et approche des lanceurs** : la stratégie compte +5 par porteur de bouclier qu'elle pourrait prendre de dos au trait suivant, et l'approche des lanceurs regarde deux traits en avant. Raison : sans le bonus, elle attendait indéfiniment devant des porteurs de bouclier tournés vers elle, aucun trait n'ayant de score positif ; avec un seul trait en avant, elle restait coincée dans l'angle intérieur d'un pilier en L, chaque trait l'éloignant d'abord du lanceur. Le bonus exige qu'un vrai `previewDash` coupe le porteur : sans cette condition, elle tournait sans fin autour d'un porteur collé à l'angle d'un pilier.
-- **2026-11-04 / Déplacements des pantins** : un pantin ne se recentre sur sa case que s'il en est à plus de 24 unités ; il attend quand toutes les cases voisines utiles sont occupées ; il ne cède le passage qu'au héros et aux pantins plus proches du héros, et se pose sur leur cercle de contact s'il est arrêté net ; si le recentrage est bloqué, il va droit vers la case suivante (voir le pas 5 dans `game-model.md`). Raison : les parties de référence bloquaient des groupes de pantins. Un recentrage de quelques unités les poussait l'un dans l'autre entre deux piliers ; le contournement par la tangente rentrait dans l'obstacle à cause des arrondis, puis oscillait avec le recentrage ; un colosse, sans marge entre deux piliers, ne pouvait plus se recentrer ; trois porteurs de bouclier contre un bord se bloquaient mutuellement. Laisser passer le pantin de tête permet de brefs chevauchements, mais garantit qu'une foule avance toujours.
-- **2026-11-04 / Constantes** : aucune constante de `game-model.md` n'a été ajustée pour les niveaux. Raison : les critères ont été tenus en réglant les vagues et les arènes.
-- **2026-11-04 / Budget d'AC-12** : les 20 parties de référence prennent environ 2 s, et le test complet moins de 3 s ; le test de difficulté, environ 16 s. Raison : mesure faite à la création des niveaux, sur la machine de développement.
-- **2026-11-04 / Place des rideaux** : les rideaux forment une bande de `--space-3` autour de l'arène, prise dans la marge de `--space-4` que `fitCellSize` garde autour d'elle ; les deux canvas couvrent l'arène et cette bande. Raison : en paysage sur un téléphone de 360 × 640 px, l'aire de jeu fait 304px de haut, soit des cases de 22px tout juste (AC-17) ; des rideaux pris sur l'arène les feraient passer sous ce minimum.
-- **2026-11-04 / Filtre du ralenti** : `saturate(0.5) hue-rotate(-20deg)`, en transition de 120ms (aucune en mouvement réduit). Raison : "Rendu" fixe la forme du filtre sans ses valeurs ; vues pendant la visée, elles refroidissent nettement la scène sans gêner la lecture des silhouettes.
-- **2026-11-04 / Ligne de visée avant le seuil** : tant que le pointeur ne s'est pas déplacé de plus de 24px, la ligne de visée vise le point sous le pointeur, là où partirait le trait s'il était relâché ; rien si ce point est dans le cercle du héros. Raison : "Contrôles" fixe la direction du trait au relâcher, pas ce que montre la ligne avant le seuil.
-- **2026-11-04 / Annonce de la première vague** : "Wave 1 of <total>." est annoncé au début du niveau, les suivantes dès que la logique les annonce, une seconde avant leurs marques. Raison : la première vague est annoncée dès le départ (pas 8 de `game-model.md`).
-- **2026-11-04 / Accord des annonces** : "Hit! <k> hearts left." s'accorde avec le nombre de cœurs ("Hit! 1 heart left.", "Touché ! Il te reste 1 cœur."), selon les règles de pluriel de la langue. Raison : "Accessibilité" (`functional-specifications.md`) ne donne que la forme au pluriel ; Fold et Prism accordent leurs annonces de la même façon.
-- **2026-11-04 / Entrée pendant les effets** : un geste (début d'une visée ou trait) termine les effets en cours, tremblement compris, avant d'être traité. Raison : c'est la règle commune ("Une entrée reçue pendant une animation la termine immédiatement", `technical-specifications.md`) ; la simulation, elle, n'est pas touchée.
-- **2026-11-04 / Clignotement du héros** : pendant son invulnérabilité, le héros alterne toutes les 5 pas entre pleine opacité et 25 %. Raison : "Animations" demande un clignotement sans en fixer le rythme ; il suit les pas de simulation, donc se fige en pause et ralentit avec le ralenti, comme l'invulnérabilité qu'il montre.
-- **2026-11-04 / Format du temps** : `m:ss.t` (dixièmes), pour le temps du panneau de fin comme pour le record, à partir de `tick` (pas de 1/60 s, ralenti compris à sa vitesse ralentie). Raison : "Statistiques et résultats" ne fixe pas le format ; les niveaux durent de 13 s à 1 min 20, et les dixièmes départagent des records que les secondes confondraient. C'est le format de Leap, qui a le même pas.
-- **2026-11-04 / Animations de fin** : à la victoire, les rideaux reculent vers l'extérieur sur 70 % de leur largeur, en découvrant le plancher sous eux, et une lumière `--slash-hero` (mode `lighter`, jusqu'à 18 %) éclaire l'arène ; à la défaite, le héros et son halo s'effacent. Le résultat est enregistré dès la fin du niveau, avant l'animation ; un geste pendant l'animation la termine et ouvre le panneau. Raison : "Animations" décrit ces gestes sans leur forme ; les rideaux tiennent dans une bande de 12px, ils ne peuvent que reculer. Quitter pendant l'animation garde la progression, comme dans Delta et Leap.
-- **2026-11-04 / Synthèse des sons** : les fils coupés montent la gamme pentatonique majeure depuis la3 (220 Hz), un degré par fil coupé dans le même trait ; le choc du bouclier mêle quatre sinusoïdes de rapports 1 ; 2,32 ; 4,25 et 6,63 à partir de 520 Hz ; le souffle de la visée est un bruit passe-bas à 300 Hz, qui monte et s'éteint en 80ms ; les trois coups de bâton sonnent aussi au début du niveau, avec l'annonce de la première vague ; au plus un grincement de préparation par pas. Raison : "Son" fixe la nature de chaque synthèse, pas ses hauteurs ; la gamme pentatonique garde consonants les fils coupés en rafale, comme les cloches de Delta.
+- **2026-11-04 / Level difficulty**: measured with the reference strategy. It wins in less than 60 s in levels 1, 6, 11 and 16, between 20 s and 2 min 30 s in the others, and finishes with at least 2 hearts. The reaction margin is the largest value R among 5, 10, 15, 20, 30 and 40 such that the strategy, which only decides one tick out of R, wins for R and for every smaller value, in each of the four phases (decisions offset by 0, R/4, R/2 and 3R/4 ticks): at least 30 in series 1, 15 in series 2, 10 in series 3 and 5 in series 4, without growing from one level to the next within a series. From series 2 on, it wins in none of the four phases with R = 40. The number of dashes is recorded, without a threshold. Reason: "Progression" (`functional-specifications.md`) asks for rising difficulty without measuring it; the reaction margin approximates the reaction time a level leaves the player. A single phase depends too much on the luck of the slicing: the same value of R won or lost depending on the starting tick.
+- **2026-11-04 / Level interest**: in series 1, from level 2 on, at least one dash of the reference strategy cuts 2 or more puppets, and from level 3 on the arena has pillars; in levels 1, 6, 11 and 16, the first wave contains only the introduced type, at most 3 (2 for the colossus); in series 2, replacing the shield bearers with simple puppets lowers the strategy's winning time by at least 20%; in series 3, at least 3 projectiles are fired during its play session; from level 17 on, all four types are present, and the last wave of level 20 contains them all; the total number of puppets does not decrease from one level to the next within a series. Reason: these criteria rule out decorative mechanics, such as a shield that is never hit or a thrower that has no time to fire.
+- **2026-11-04 / Reading of the reference strategy**: the directions toward a puppet's back and sides aim at the point at its radius in those directions; "excluding puppets cut" means the score without the puppets-cut term; an end point is also dangerous on the line of a thrower winding up; a strike or a projectile "would reach the hero within the next 20 ticks" if the hero, standing still, is in the sector of a windup that ends within that delay, or on the path a projectile travels within that delay; `previewDash` simulates a single dash, against the puppets at their current position. Reason: `game-model.md` does not specify these points, and these are the simplest readings that keep the strategy deterministic.
+- **2026-11-04 / Flank bonus and approach of throwers**: the strategy counts +5 per shield bearer it could take from behind on the next dash, and the approach of throwers looks two dashes ahead. Reason: without the bonus, it waited indefinitely in front of shield bearers turned toward it, no dash having a positive score; with only one dash ahead, it stayed stuck in the inner corner of an L-shaped pillar, each dash first taking it away from the thrower. The bonus requires that a real `previewDash` cuts the bearer: without this condition, it circled endlessly around a bearer pressed against the corner of a pillar.
+- **2026-11-04 / Puppet movement**: a puppet only re-centers on its cell if it is more than 24 units away from it; it waits when all the useful neighboring cells are occupied; it only gives way to the hero and to puppets closer to the hero, and places itself on their contact circle if it is stopped dead; if re-centering is blocked, it goes straight toward the next cell (see step 5 in `game-model.md`). Reason: the reference play sessions jammed groups of puppets. A re-centering of a few units pushed them into each other between two pillars; going around by the tangent ran into the obstacle because of rounding, then oscillated with the re-centering; a colossus, without margin between two pillars, could no longer re-center; three shield bearers against an edge blocked each other. Letting the leading puppet through allows brief overlaps, but guarantees that a crowd always moves forward.
+- **2026-11-04 / Constants**: no constant of `game-model.md` was adjusted for the levels. Reason: the criteria were met by tuning the waves and the arenas.
+- **2026-11-04 / AC-12 budget**: the 20 reference play sessions take about 2 s, and the full test less than 3 s; the difficulty test, about 16 s. Reason: measurement made when the levels were created, on the development machine.
+- **2026-11-04 / Room for the curtains**: the curtains form a `--space-3` band around the arena, taken from the `--space-4` margin that `fitCellSize` keeps around it; the two canvases cover the arena and this band. Reason: in landscape on a 360 × 640 px phone, the play area is 304px high, giving cells of just 22px (AC-17); curtains taken from the arena would push them below this minimum.
+- **2026-11-04 / Slow-motion filter**: `saturate(0.5) hue-rotate(-20deg)`, with a 120ms transition (none in reduced motion). Reason: "Rendering" sets the form of the filter without its values; seen while aiming, these clearly cool down the scene without hindering the reading of the silhouettes.
+- **2026-11-04 / Aiming line before the threshold**: as long as the pointer has not moved by more than 24px, the aiming line aims at the point under the pointer, where the dash would go if released; nothing if that point is inside the hero's circle. Reason: "Controls" sets the dash direction on release, not what the line shows before the threshold.
+- **2026-11-04 / Announcement of the first wave**: "Wave 1 of <total>." is announced at the start of the level, the following ones as soon as the logic announces them, one second before their marks. Reason: the first wave is announced from the start (step 8 of `game-model.md`).
+- **2026-11-04 / Agreement of announcements**: "Hit! <k> hearts left." agrees with the number of hearts ("Hit! 1 heart left.", "Touché ! Il te reste 1 cœur."), according to the language's plural rules. Reason: "Accessibility" (`functional-specifications.md`) only gives the plural form; Fold and Prism make their announcements agree in the same way.
+- **2026-11-04 / Input during effects**: a gesture (start of an aim or a dash) ends the current effects, shake included, before being processed. Reason: this is the shared rule ("An input received during an animation finishes it immediately", `technical-specifications.md`); the simulation, for its part, is not affected.
+- **2026-11-04 / Hero blinking**: during their invulnerability, the hero alternates every 5 ticks between full opacity and 25%. Reason: "Animations" asks for a blink without setting its rhythm; it follows the simulation ticks, so it freezes during pause and slows down with slow motion, like the invulnerability it shows.
+- **2026-11-04 / Time format**: `m:ss.t` (tenths), for the time of the end panel as for the best time, from `tick` (ticks of 1/60 s, slow motion included at its slowed speed). Reason: "Statistics and results" does not set the format; levels last from 13 s to 1 min 20 s, and tenths separate best times that seconds would merge. It is Leap's format, which has the same tick.
+- **2026-11-04 / End animations**: on victory, the curtains draw back outward over 70% of their width, uncovering the floor beneath them, and a `--slash-hero` light (`lighter` mode, up to 18%) lights up the arena; on defeat, the hero and their halo fade out. The result is saved as soon as the level ends, before the animation; a gesture during the animation ends it and opens the panel. Reason: "Animations" describes these gestures without their form; the curtains fit in a 12px band, they can only draw back. Leaving during the animation keeps the progress, as in Delta and Leap.
+- **2026-11-04 / Sound synthesis**: the cut strings climb the major pentatonic scale from A3 (220 Hz), one degree per string cut in the same dash; the shield clang mixes four sine waves with ratios 1, 2.32, 4.25 and 6.63 from 520 Hz; the aiming breath is a low-pass noise at 300 Hz, which rises and fades out in 80ms; the three staff knocks also sound at the start of the level, with the announcement of the first wave; at most one windup creak per tick. Reason: "Sound" sets the nature of each synthesis, not its pitches; the pentatonic scale keeps strings cut in quick succession consonant, like Delta's bells.

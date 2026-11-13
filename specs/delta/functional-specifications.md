@@ -1,125 +1,125 @@
-# Spécification fonctionnelle : Delta
+# Functional specification: Delta
 
-Titre : "Delta", en anglais comme en français.
+Title: "Delta", in English as in French.
 
 ## Concept
 
-Un jeu de stratégie en temps réel minimaliste (genre `real-time-strategy`). Un delta, la nuit : des bassins reliés par des canaux fixes, et deux courants lumineux, le tien et celui d'un rival dirigé par l'ordinateur, qui se disputent les bassins. On ne commande pas d'armée : on oriente la sortie de chacun de ses bassins vers un bassin voisin, et sa lumière y coule en continu, unité par unité. Un bassin sans sortie garde sa lumière et se défend. La stratégie tient au réseau : relayer la lumière de l'arrière vers le front, couper un flux adverse par un contre-courant, choisir quand vider un bassin pour attaquer. Peu d'actions par minute, chacune décisive : le jeu se joue aussi bien au doigt qu'au clavier.
+A minimalist real-time strategy game (genre `real-time-strategy`). A delta, at night: basins linked by fixed channels, and two glowing currents, yours and that of a computer-controlled rival, fighting over the basins. You do not command an army: you point the route of each of your basins toward a neighboring basin, and its light flows there continuously, unit by unit. A basin without a route keeps its light and defends itself. The strategy lies in the network: relaying light from the rear to the front, cutting off an opposing flow with a counter-current, choosing when to empty a basin to attack. Few actions per minute, each one decisive: the game plays as well with a finger as with the keyboard.
 
-## Objectif du joueur
+## Player goal
 
-Prendre tous les bassins du rival et éteindre toute sa lumière en route. Le joueur perd si le rival en fait autant de son côté.
+Take all of the rival's basins and put out all of its light in transit. The player loses if the rival does the same on its side.
 
-## Règles
+## Rules
 
-Le temps de jeu avance par pas fixes de 100ms (les "pas"). Les valeurs numériques (cadences, capacités, vitesse) sont fixées dans `game-model.md`.
+Game time advances in fixed steps of 100ms (the "ticks"). The numerical values (rates, capacities, speed) are set in `game-model.md`.
 
-1. La carte est un ensemble de bassins reliés par des canaux. Un canal relie deux bassins voisins et se parcourt dans les deux sens.
-2. Un bassin appartient au joueur, au rival, ou à personne (neutre). Il contient un nombre entier d'unités de lumière. Il est petit, moyen ou grand.
-3. Un bassin du joueur ou du rival produit une unité à cadence fixe, selon sa taille, tant qu'il est sous sa capacité (qui dépend aussi de sa taille). Un bassin neutre ne produit rien.
-4. Un bassin du joueur ou du rival a au plus une sortie : un de ses voisins. Tant qu'il a une sortie et au moins une unité, il émet une unité dans le canal vers ce voisin, à cadence fixe, quelle que soit sa taille. Sans sortie, il garde ses unités.
-5. Une unité parcourt son canal à vitesse constante. Une fois émise, elle ne dépend plus de son bassin d'origine.
-6. Deux unités de camps opposés qui se croisent dans un même canal, en sens inverses, s'annulent toutes les deux. Des unités qui vont dans le même sens ne s'affectent pas.
-7. Une unité qui arrive dans un bassin de son camp s'ajoute à ses unités, même au-delà de la capacité. Une unité qui arrive dans un bassin d'un autre camp, ou neutre, lui retire une unité ; si le bassin n'en avait plus aucune, l'unité le prend : il passe à son camp avec une unité, et sans sortie.
-8. Certains canaux sont soumis à la marée : ils sont alternativement ouverts et fermés, selon un cycle propre à chacun. Aucune unité n'entre dans un canal fermé ; celles qui s'y trouvent déjà poursuivent leur trajet.
-9. Le joueur peut à tout moment donner à l'un de ses bassins une sortie vers un voisin, la changer, ou la retirer. Ces ordres sont gratuits et immédiats.
-10. Le rival suit une stratégie fixe (décrite dans `game-model.md`), réévaluée à intervalle régulier, d'autant plus court que le niveau est avancé.
-11. Victoire : le rival n'a plus aucun bassin ni aucune unité en route. Défaite : le joueur n'a plus aucun bassin ni aucune unité en route. Si les deux arrivent au même pas, c'est une défaite.
-12. Il n'y a pas d'annulation. Recommencer remet le niveau dans son état initial.
+1. The map is a set of basins linked by channels. A channel links two neighboring basins and can be traveled in both directions.
+2. A basin belongs to the player, to the rival, or to no one (neutral). It contains a whole number of units of light. It is small, medium or large.
+3. A player or rival basin produces one unit at a fixed rate, depending on its size, as long as it is below its capacity (which also depends on its size). A neutral basin produces nothing.
+4. A player or rival basin has at most one route: one of its neighbors. As long as it has a route and at least one unit, it emits one unit into the channel toward that neighbor, at a fixed rate, whatever its size. Without a route, it keeps its units.
+5. A unit travels along its channel at constant speed. Once emitted, it no longer depends on its basin of origin.
+6. Two units of opposing sides that cross in the same channel, in opposite directions, both cancel out. Units going in the same direction do not affect each other.
+7. A unit arriving at a basin of its own side is added to its units, even beyond the capacity. A unit arriving at a basin of another side, or neutral, removes one unit from it; if the basin had none left, the unit takes it: it switches to the unit's side with one unit, and without a route.
+8. Some channels are subject to the tide: they are alternately open and closed, according to a cycle specific to each one. No unit enters a closed channel; those already in it continue their journey.
+9. The player can at any time give one of their basins a route toward a neighbor, change it, or remove it. These orders are free and immediate.
+10. The rival follows a fixed strategy (described in `game-model.md`), reevaluated at a regular interval, shorter the further along the level is.
+11. Victory: the rival has no basin and no unit in transit left. Defeat: the player has no basin and no unit in transit left. If both happen on the same tick, it is a defeat.
+12. There is no undo. Restart puts the level back in its initial state.
 
-## Contrôles
+## Controls
 
-| Action | Clavier | Souris | Tactile |
+| Action | Keyboard | Mouse | Touch |
 |---|---|---|---|
-| Orienter la sortie d'un bassin | `Espace` ou `Entrée` sur un de tes bassins, flèches vers un voisin, puis `Espace` ou `Entrée` | Glisser d'un de tes bassins vers un voisin, ou cliquer l'un puis l'autre | Glisser d'un de tes bassins vers un voisin, ou toucher l'un puis l'autre |
-| Retirer la sortie d'un bassin (le mettre en réserve) | `Espace` ou `Entrée` sur un de tes bassins, puis encore `Espace` ou `Entrée` | Cliquer deux fois le bassin | Toucher deux fois le bassin |
-| Déplacer le curseur | Flèches : bassin le plus proche dans cette direction | Sans objet | Sans objet |
-| Renoncer à un ordre en cours | `Retour arrière` | Relâcher hors d'un voisin, ou cliquer ailleurs | Relâcher hors d'un voisin, ou toucher ailleurs |
-| Recommencer le niveau | `R` (commun) | Bouton "Restart" du HUD (commun) | Bouton "Restart" du HUD (commun) |
-| Pause | `Échap` ou `P` (commun) | Bouton pause du HUD (commun) | Bouton pause du HUD (commun) |
+| Set the route of a basin | `Space` or `Enter` on one of your basins, arrows toward a neighbor, then `Space` or `Enter` | Drag from one of your basins to a neighbor, or click one then the other | Drag from one of your basins to a neighbor, or tap one then the other |
+| Remove the route of a basin (put it on hold) | `Space` or `Enter` on one of your basins, then `Space` or `Enter` again | Click the basin twice | Tap the basin twice |
+| Move the cursor | Arrows: nearest basin in that direction | Not applicable | Not applicable |
+| Give up an order in progress | `Backspace` | Release away from a neighbor, or click elsewhere | Release away from a neighbor, or tap elsewhere |
+| Restart the level | `R` (shared) | "Restart" button in the HUD (shared) | "Restart" button in the HUD (shared) |
+| Pause | `Esc` or `P` (shared) | Pause button in the HUD (shared) | Pause button in the HUD (shared) |
 
-Un bassin choisi comme source reste sélectionné, avec ses canaux mis en évidence, jusqu'à ce que l'ordre soit donné ou abandonné. Seuils et zones de toucher dans `technical-specifications.md`.
+A basin chosen as source stays selected, with its channels highlighted, until the order is given or abandoned. Thresholds and touch areas in `technical-specifications.md`.
 
 ## Progression
 
-- 20 niveaux, en quatre séries de cinq :
-  - niveaux 1 à 5 : sorties, prise de bassins neutres, relais de l'arrière vers le front ; rival lent ;
-  - niveaux 6 à 10 : contre-courants, tailles de bassins (production et capacité) ; rival plus vif ;
-  - niveaux 11 à 15 : canaux à marée ;
-  - niveaux 16 à 20 : combinaison, cartes plus grandes (jusqu'à 14 bassins), rival rapide.
-- Le premier niveau d'une série qui introduit une mécanique la rend évidente : elle est indispensable pour gagner, et une partie qui l'emploie se gagne en moins de 90 secondes.
-- Déverrouillage : le niveau 1 est disponible au départ ; chaque niveau gagné déverrouille le suivant. Une défaite ne change rien à la progression.
-- Statut `perfect` : le niveau a été gagné au moins une fois sans perdre aucun bassin (un bassin du joueur pris par le rival). Un bassin neutre que le joueur n'a jamais possédé ne compte pas.
-- Record : le temps de victoire le plus court.
+- 20 levels, in four series of five:
+  - levels 1 to 5: routes, capture of neutral basins, relays from the rear to the front; slow rival;
+  - levels 6 to 10: counter-currents, basin sizes (production and capacity); quicker rival;
+  - levels 11 to 15: tidal channels;
+  - levels 16 to 20: combination, larger maps (up to 14 basins), fast rival.
+- The first level of a series that introduces a mechanic makes it obvious: it is required to win, and a play session that uses it is won in less than 90 seconds.
+- Unlocking: level 1 is available from the start; each level won unlocks the next one. A defeat changes nothing in the progression.
+- `perfect` status: the level has been won at least once without losing any basin (a player basin taken by the rival). A neutral basin the player never owned does not count.
+- Best: the shortest victory time.
 
-## Statistiques et résultats
+## Statistics and results
 
-- HUD : "Time" / "Temps" (temps écoulé, `m:ss`) et "Basins" / "Bassins" (bassins du joueur sur le total, `4/9`). Pas d'action de jeu.
-- Panneau de victoire (fin de niveau commune) : temps, bassins perdus ("Lost" / "Perdus"), meilleur temps ("Best" / "Record").
-- Message du résultat parfait : "Flawless! You didn't lose a single basin." / "Sans faute ! Tu n'as perdu aucun bassin."
-- Message sinon : "Won in <time>. Can you win without losing a basin?" / "Gagné en <time>. Sauras-tu gagner sans perdre un seul bassin ?"
-- Panneau d'échec (commun, voir "Fin de niveau" dans `game-page.md`) : temps, plus grand nombre de bassins tenus ("Most held" / "Au plus fort"), message "The rival took your last basin." / "Le rival a pris ton dernier bassin."
+- HUD: "Time" / "Temps" (elapsed time, `m:ss`) and "Basins" / "Bassins" (player basins out of the total, `4/9`). No game action.
+- Victory panel (shared end of level): time, basins lost ("Lost" / "Perdus"), best time ("Best" / "Record").
+- Perfect result message: "Flawless! You didn't lose a single basin." / "Sans faute ! Tu n'as perdu aucun bassin."
+- Message otherwise: "Won in <time>. Can you win without losing a basin?" / "Gagné en <time>. Sauras-tu gagner sans perdre un seul bassin ?"
+- Failure panel (shared, see "End of level" in `game-page.md`): time, largest number of basins held ("Most held" / "Au plus fort"), message "The rival took your last basin." / "Le rival a pris ton dernier bassin."
 
-## Écrans et états propres au jeu
+## Game-specific screens and states
 
-- **Début de niveau** : la carte apparaît, simulation à l'arrêt, puis le temps démarre dès le premier ordre du joueur ou au bout de 3 secondes, au premier des deux. Le joueur a ainsi le temps de lire la carte.
-- **Bassin sélectionné** : ses canaux et ses voisins sont mis en évidence ; un trait suit le doigt pendant un glisser.
-- **Sortie** : une sortie du joueur est marquée par des chevrons le long du canal, dans le sens du courant ; les sorties du rival aussi, dans sa couleur.
-- **Bassin pris** : il change de camp avec une onde, et un son différent selon qu'on le gagne ou qu'on le perd.
-- **Marée** : un canal fermé est assombri et en pointillés, avec un arc qui montre le temps restant avant son ouverture ; un canal ouvert montre de même le temps avant sa fermeture.
-- **Victoire** : les bassins du joueur pulsent l'un après l'autre, puis le panneau de fin de niveau s'ouvre.
-- **Défaite** : la lumière du joueur s'éteint, puis le panneau d'échec s'ouvre.
+- **Start of level**: the map appears, with the simulation stopped, then time starts at the player's first order or after 3 seconds, whichever comes first. The player thus has time to read the map.
+- **Selected basin**: its channels and its neighbors are highlighted; a line follows the finger during a drag.
+- **Route**: a player route is marked by chevrons along the channel, in the direction of the current; the rival's routes too, in its color.
+- **Captured basin**: it changes side with a ripple, and a different sound depending on whether it is won or lost.
+- **Tide**: a closed channel is darkened and dotted, with an arc showing the time left before it opens; an open channel likewise shows the time before it closes.
+- **Victory**: the player's basins pulse one after the other, then the end-of-level panel opens.
+- **Defeat**: the player's light goes out, then the failure panel opens.
 
 ## Orientation
 
-Les deux orientations sont prises en charge. Les cartes sont conçues en paysage ; en portrait, la carte est tournée d'un quart de tour pour occuper l'écran (les chiffres et symboles restent droits). Les flèches du clavier suivent l'écran, pas la carte.
+Both orientations are supported. The maps are designed in landscape; in portrait, the map is rotated a quarter turn to fill the screen (numbers and symbols stay upright). The keyboard arrows follow the screen, not the map.
 
-## Accessibilité
+## Accessibility
 
-- Les camps se distinguent par la forme en plus de la couleur : bassins du joueur ronds et pleins, bassins du rival en losange plein, bassins neutres ronds et vides, au contour en pointillés. Les unités en route reprennent ces formes (points ronds pour le joueur, petits losanges pour le rival).
-- Le nombre d'unités est écrit dans chaque bassin. La taille d'un bassin se lit à son diamètre et à un nombre d'anneaux (un, deux ou trois).
-- Le sens d'une sortie est marqué par des chevrons, pas seulement par la couleur ; un canal fermé par la marée est en pointillés.
-- Annonces : ordres ("Route set." / "Courant établi.", "Holding." / "En réserve."), prises ("You took a basin. <k> of <total>." / "Tu as pris un bassin. <k> sur <total>.", "The rival took one of your basins. <k> of <total>." / "Le rival t'a pris un bassin. <k> sur <total>.").
-- La pause est disponible à tout moment et fige entièrement la simulation.
-- Limites connues : le jeu demande de voir la carte et de réagir en temps réel ; la carte n'est pas décrite aux lecteurs d'écran ; il n'y a pas de réglage de vitesse (voir "Hors périmètre").
+- The sides are told apart by shape in addition to color: player basins round and filled, rival basins as filled diamonds, neutral basins round and hollow, with a dotted outline. Units in transit use the same shapes (round dots for the player, small diamonds for the rival).
+- The number of units is written in each basin. The size of a basin can be read from its diameter and from a number of rings (one, two or three).
+- The direction of a route is marked by chevrons, not only by color; a channel closed by the tide is dotted.
+- Announcements: orders ("Route set." / "Courant établi.", "Holding." / "En réserve."), captures ("You took a basin. <k> of <total>." / "Tu as pris un bassin. <k> sur <total>.", "The rival took one of your basins. <k> of <total>." / "Le rival t'a pris un bassin. <k> sur <total>.").
+- Pause is available at any time and fully freezes the simulation.
+- Known limitations: the game requires seeing the map and reacting in real time; the map is not described to screen readers; there is no speed setting (see "Out of scope").
 
-## Textes
+## Texts
 
-Accroche :
-- EN : "Steer glowing currents through the delta and flood every basin before your rival."
-- FR : "Guide tes courants de lumière dans le delta et prends chaque bassin avant ton rival."
+Tagline:
+- EN: "Steer glowing currents through the delta and flood every basin before your rival."
+- FR: "Guide tes courants de lumière dans le delta et prends chaque bassin avant ton rival."
 
-How to play / Comment jouer :
-- EN : "Your basins fill with light. Drag from one of your basins to a neighbor: its light flows there, unit by unit, until you change its route. Tap a basin twice to hold its light instead. Light arriving at a rival or empty basin drains it, and takes it once it's empty. Currents meeting head-on in a channel cancel out, and some channels open and close with the tide. Take every rival basin to win."
-- FR : "Tes bassins se remplissent de lumière. Fais glisser ton doigt de l'un d'eux vers un voisin : sa lumière y coule, unité par unité, jusqu'à ce que tu changes de route. Touche deux fois un bassin pour qu'il garde sa lumière. La lumière qui arrive dans un bassin rival ou neutre le vide, puis le prend quand il est vide. Deux courants qui se croisent dans un canal s'annulent, et certains canaux s'ouvrent et se ferment avec la marée. Prends tous les bassins du rival pour gagner."
+How to play / Comment jouer:
+- EN: "Your basins fill with light. Drag from one of your basins to a neighbor: its light flows there, unit by unit, until you change its route. Tap a basin twice to hold its light instead. Light arriving at a rival or empty basin drains it, and takes it once it's empty. Currents meeting head-on in a channel cancel out, and some channels open and close with the tide. Take every rival basin to win."
+- FR: "Tes bassins se remplissent de lumière. Fais glisser ton doigt de l'un d'eux vers un voisin : sa lumière y coule, unité par unité, jusqu'à ce que tu changes de route. Touche deux fois un bassin pour qu'il garde sa lumière. La lumière qui arrive dans un bassin rival ou neutre le vide, puis le prend quand il est vide. Deux courants qui se croisent dans un canal s'annulent, et certains canaux s'ouvrent et se ferment avec la marée. Prends tous les bassins du rival pour gagner."
 
-Controls / Contrôles : le tableau de la section "Contrôles", traduit.
+Controls / Contrôles: the table of the "Controls" section, translated.
 
-## Critères d'acceptation
+## Acceptance criteria
 
-- **AC-01** [test] Un bassin du joueur ou du rival produit une unité à chaque intervalle de sa taille tant qu'il est sous sa capacité, et plus au-delà ; un bassin neutre ne produit rien.
-- **AC-02** [test] Un bassin avec une sortie et au moins une unité émet une unité à chaque intervalle d'émission ; sans sortie ou sans unité, il n'émet rien ; une unité met, pour parcourir un canal, le nombre de pas donné par sa longueur.
-- **AC-03** [test] Deux unités de camps opposés en sens inverses dans un même canal s'annulent au pas où elles se croisent ; deux unités dans le même sens ne s'affectent pas.
-- **AC-04** [test] Une unité qui arrive dans un bassin de son camp l'augmente de 1, même au-delà de la capacité ; dans un bassin d'un autre camp ou neutre, elle le diminue de 1, ou le prend s'il est à 0 (camp changé, une unité, pas de sortie).
-- **AC-05** [test] Un canal à marée fermé n'accepte aucune nouvelle unité et laisse finir celles qui sont en route ; son état suit son cycle.
-- **AC-06** [test] Donner, changer ou retirer la sortie d'un bassin du joueur vers un voisin modifie l'état ; un ordre sur un bassin qui n'est pas au joueur, ou vers un bassin qui n'est pas voisin, ne change rien.
-- **AC-07** [test] La victoire et la défaite sont détectées selon la règle 11, y compris le cas simultané ; le compteur de bassins perdus ne compte que les bassins du joueur pris par le rival.
-- **AC-08** [test] Le rival suit la stratégie de `game-model.md` : mise en réserve d'un bassin menacé et renfort, poursuite et choix des attaques, relais vers le front.
-- **AC-09** [test] Deux simulations d'un même niveau avec la même suite d'ordres donnent exactement le même état à chaque pas.
-- **AC-10** [test] Sans sauvegarde, le niveau 1 est `available` et les suivants `locked` ; gagner le niveau n rend le niveau n+1 `available` ; une défaite ne change rien ; un niveau gagné une fois sans perte est `perfect` ; le record est le temps de victoire le plus court.
-- **AC-11** [test] Chaque niveau du jeu est valide, est gagné par la stratégie de référence en moins de 5 minutes de jeu, et n'est pas gagné en 5 minutes par un joueur qui ne donne aucun ordre.
-- **AC-12** [manuel] Glisser ou toucher deux bassins donne une sortie, toucher deux fois un bassin le met en réserve, relâcher hors d'un voisin renonce ; au clavier, les flèches déplacent le curseur, `Espace` ou `Entrée` sélectionne puis donne l'ordre, `Retour arrière` renonce.
-- **AC-13** [manuel] La pause fige la simulation, le temps et les sons ; la reprise repart exactement du même état.
-- **AC-14** [manuel] En mouvement réduit, les unités se déplacent normalement, et les effets décoratifs (traînées, ondes, défilement des chevrons) sont supprimés.
-- **AC-15** [manuel] En niveaux de gris, le camp et la taille de chaque bassin, le sens des sorties et l'état des canaux à marée restent lisibles.
-- **AC-16** [manuel] Une carte de 14 bassins tient dans l'aire de jeu d'un téléphone de 360 × 640 px, en portrait comme en paysage, avec des zones de toucher d'au moins 44 px par bassin, et reste fluide (60 images par seconde visées).
-- **AC-17** [manuel] Le panneau de victoire affiche temps, bassins perdus et record, et la mise en valeur "perfect" sans perte ; le panneau d'échec affiche ses statistiques et propose de réessayer.
+- **AC-01** [test] A player or rival basin produces one unit at each interval of its size as long as it is below its capacity, and no more beyond it; a neutral basin produces nothing.
+- **AC-02** [test] A basin with a route and at least one unit emits one unit at each emission interval; without a route or without units, it emits nothing; a unit takes, to travel a channel, the number of ticks given by its length.
+- **AC-03** [test] Two units of opposing sides in opposite directions in the same channel cancel out on the tick when they cross; two units in the same direction do not affect each other.
+- **AC-04** [test] A unit arriving at a basin of its own side increases it by 1, even beyond the capacity; at a basin of another side or neutral, it decreases it by 1, or takes it if it is at 0 (side changed, one unit, no route).
+- **AC-05** [test] A closed tidal channel accepts no new unit and lets those in transit finish; its state follows its cycle.
+- **AC-06** [test] Giving, changing or removing the route of a player basin toward a neighbor modifies the state; an order on a basin that does not belong to the player, or toward a basin that is not a neighbor, changes nothing.
+- **AC-07** [test] Victory and defeat are detected according to rule 11, including the simultaneous case; the counter of basins lost only counts player basins taken by the rival.
+- **AC-08** [test] The rival follows the strategy of `game-model.md`: putting a threatened basin on hold and reinforcing it, pursuit and choice of attacks, relaying toward the front.
+- **AC-09** [test] Two simulations of the same level with the same sequence of orders give exactly the same state at each tick.
+- **AC-10** [test] Without a save, level 1 is `available` and the following ones `locked`; winning level n makes level n+1 `available`; a defeat changes nothing; a level won once without loss is `perfect`; the best is the shortest victory time.
+- **AC-11** [test] Each level of the game is valid, is won by the reference strategy in less than 5 minutes of play, and is not won in 5 minutes by a player who gives no order.
+- **AC-12** [manual] Dragging or tapping two basins gives a route, tapping a basin twice puts it on hold, releasing away from a neighbor gives up; with the keyboard, the arrows move the cursor, `Space` or `Enter` selects then gives the order, `Backspace` gives up.
+- **AC-13** [manual] Pause freezes the simulation, time and sounds; resuming restarts from exactly the same state.
+- **AC-14** [manual] In reduced motion, units move normally, and decorative effects (trails, ripples, scrolling chevrons) are removed.
+- **AC-15** [manual] In grayscale, the side and size of each basin, the direction of routes and the state of tidal channels remain readable.
+- **AC-16** [manual] A 14-basin map fits in the play area of a 360 × 640 px phone, in portrait as well as in landscape, with touch areas of at least 44 px per basin, and stays smooth (60 frames per second targeted).
+- **AC-17** [manual] The victory panel shows time, basins lost and best, and the "perfect" highlight without loss; the failure panel shows its statistics and offers to try again.
 
-## Hors périmètre
+## Out of scope
 
-- Plusieurs rivaux, rivaux qui s'affrontent entre eux, multijoueur.
-- Construction de canaux ou de bassins, améliorations, types d'unités.
-- Envoi d'une quantité donnée d'unités : une sortie coule en continu.
-- Réglage de la vitesse du jeu ou de la difficulté du rival.
-- Pause tactique (donner des ordres pendant la pause).
-- Brouillard de guerre.
+- Several rivals, rivals fighting each other, multiplayer.
+- Building channels or basins, upgrades, unit types.
+- Sending a given quantity of units: a route flows continuously.
+- Setting the game speed or the rival's difficulty.
+- Tactical pause (giving orders during pause).
+- Fog of war.

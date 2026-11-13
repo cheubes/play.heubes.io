@@ -1,36 +1,36 @@
-# Plan de construction : <Titre du jeu>
+# Build plan: <Game title>
 
-> Modèle à copier dans `specs/<slug>/`. Chaque étape est démontrable avant de passer à la suivante, a un critère de fin qui cite les critères d'acceptation concernés (`AC-xx`) et un prompt prêt à l'emploi. Le statut de chaque étape est tenu ici, pas dans le `BUILD-PLAN.md` général. Adapter les étapes au jeu, en gardant la première (logique pure) et la dernière (fusion).
+> Template to copy into `specs/<slug>/`. Each step can be demonstrated before moving on to the next one, has a "done when" criterion that cites the relevant acceptance criteria (`AC-xx`) and a ready-to-use prompt. The status of each step is tracked here, not in the general `BUILD-PLAN.md`. Adapt the steps to the game, keeping the first one (pure logic) and the last one (merge).
 
-Prérequis : specs du jeu validées, branche `game/<slug>` créée depuis `dev`.
+Prerequisites: game specs validated, branch `game/<slug>` created from `dev`.
 
-## 1. Logique pure
+## 1. Pure logic
 
-Modèle et règles dans `logic/`, avec les tests des critères d'acceptation [test] concernés.
+Model and rules in `logic/`, with the tests of the relevant [test] acceptance criteria.
 
-**Critère :** `vitest run` passe.
+**Criterion:** `vitest run` passes.
 
-**Statut :** à faire.
+**Status:** to do.
 
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 1 de specs/<slug>/BUILD-PLAN.md : ...
+Implement step 1 of specs/<slug>/BUILD-PLAN.md: ...
 ```
 
-## 2. Contenu
+## 2. Content
 
-## 3. Rendu
+## 3. Rendering
 
-## 4. Contrôles et animations
+## 4. Controls and animations
 
-## 5. Progression et HUD
+## 5. Progression and HUD
 
-## 6. Son
+## 6. Sound
 
-## 7. Fiche du jeu et finitions
+## 7. Game entry and finishing touches
 
-## 8. Fusion sur `dev`
+## 8. Merge into `dev`
 
-Relecture de cohérence des specs, tous les critères d'acceptation vérifiés, fusion de la branche sur `dev`. Le jeu est publié à la prochaine fusion de `dev` sur `main`.
+Specs consistency review, all acceptance criteria checked, merge of the branch into `dev`. The game is published at the next merge of `dev` into `main`.
 
-**Statut :** à faire.
+**Status:** to do.

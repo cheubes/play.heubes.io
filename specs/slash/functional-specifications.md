@@ -1,124 +1,124 @@
-# Spécification fonctionnelle : Slash
+# Functional specification: Slash
 
-Titre : "Slash", en anglais comme en français.
+Title: "Slash", in English as in French.
 
 ## Concept
 
-Un hack 'n' slash d'arène à un seul geste (genre `hack-and-slash`). Sur la scène d'un théâtre de marionnettes, la nuit, un petit ruban de lumière affronte des vagues de pantins animés. Le héros ne marche pas : son seul geste est de foncer en ligne droite, et il tranche les fils de tous les pantins qu'il traverse. Le même geste sert à attaquer et à esquiver. Dès que le joueur vise, le temps ralentit, le temps de choisir son trait. Les pantins à bouclier arrêtent un trait de face : il faut les prendre de flanc ou de dos, et enchaîner les traits pour ne jamais rester là où une attaque va tomber.
+A one-gesture arena hack 'n' slash (genre `hack-and-slash`). On the stage of a puppet theater, at night, a small ribbon of light faces waves of animated puppets. The hero does not walk: their only gesture is to dash in a straight line, and they cut the strings of every puppet they pass through. The same gesture is used to attack and to dodge. As soon as the player aims, time slows down, giving them time to choose their dash. Shield-bearing puppets stop a dash from the front: they must be taken from the side or from behind, and dashes must be chained so as never to stay where an attack is about to land.
 
-## Objectif du joueur
+## Player goal
 
-Couper les fils de tous les pantins de chaque vague, jusqu'à la dernière. Le joueur a trois cœurs ; s'il les perd tous, le niveau est perdu.
+Cut the strings of all the puppets of each wave, up to the last one. The player has three hearts; if they lose them all, the level is lost.
 
-## Règles
+## Rules
 
-Le temps de jeu avance par pas fixes de 1/60 s. Les valeurs numériques (vitesses, distances, durées) sont fixées dans `game-model.md`.
+Game time advances in fixed ticks of 1/60 s. The numeric values (speeds, distances, durations) are set in `game-model.md`.
 
-1. L'arène est une grille de 12 × 12 cases, vue de dessus. Une case est un sol ou un pilier. Les bords de l'arène et les piliers sont solides.
-2. Le héros reste immobile entre deux traits. Un trait le fait foncer en ligne droite, dans une direction choisie par le joueur, sur une distance fixe ; il s'arrête plus tôt contre un pilier ou un bord. Pendant un trait, le héros est invulnérable. Après un trait, un court délai de récupération précède le suivant.
-3. Viser ralentit le temps à 20 % de sa vitesse, tant que la jauge de ralenti n'est pas vide. La jauge se vide pendant le ralenti et se remplit quand le joueur ne vise pas. Jauge vide, la visée continue à vitesse normale.
-4. Un trait coupe les fils de chaque pantin dont il traverse le corps : le pantin est vaincu, sauf un colosse, qui encaisse deux traits. Un trait coupe aussi les projectiles qu'il traverse.
-5. Un pantin à bouclier tient son bouclier face au héros et le tourne vers lui à vitesse limitée. Un trait qui arrive sur l'avant du bouclier est arrêté net : les pantins traversés avant lui sont coupés, le héros rebondit en arrière et reste étourdi un instant, sans pouvoir foncer ni être invulnérable.
-6. Les pantins marchent vers le héros en contournant les piliers. À portée, un pantin prépare une attaque : la zone qu'elle va frapper s'affiche, puis l'attaque frappe. Un lanceur ne bouge pas : il prépare et lance des projectiles en ligne droite, arrêtés par les piliers et les bords.
-7. Une attaque ou un projectile qui atteint le héros hors d'un trait lui retire un cœur. Il est ensuite invulnérable un court instant.
-8. Un niveau est une suite de vagues. Les emplacements des pantins d'une vague sont marqués au sol avant leur arrivée. La vague suivante arrive peu après la fin de la précédente.
-9. Le niveau démarre au premier geste du joueur : avant, les marques de la première vague sont visibles et rien ne bouge.
-10. Victoire : la dernière vague est vaincue. Défaite : le héros n'a plus de cœur.
-11. Il n'y a pas d'annulation. Recommencer remet le niveau dans son état initial.
+1. The arena is a grid of 12 × 12 cells, seen from above. A cell is a floor or a pillar. The edges of the arena and the pillars are solid.
+2. The hero stays still between two dashes. A dash makes them rush in a straight line, in a direction chosen by the player, over a fixed distance; it stops earlier against a pillar or an edge. During a dash, the hero is invulnerable. After a dash, a short cooldown precedes the next one.
+3. Aiming slows time down to 20% of its speed, as long as the slow-motion gauge is not empty. The gauge drains during slow motion and refills when the player is not aiming. With the gauge empty, aiming continues at normal speed.
+4. A dash cuts the strings of each puppet whose body it passes through: the puppet is defeated, except a colossus, which takes two dashes. A dash also cuts the projectiles it passes through.
+5. A shield bearer holds its shield facing the hero and turns it toward them at a limited speed. A dash that arrives on the front of the shield is stopped dead: the puppets passed through before it are cut, the hero bounces back and stays stunned for a moment, unable to dash or be invulnerable.
+6. The puppets walk toward the hero, going around the pillars. Within range, a puppet winds up an attack: the zone it is about to strike is shown, then the attack strikes. A thrower does not move: it winds up and throws projectiles in a straight line, stopped by the pillars and the edges.
+7. An attack or a projectile that reaches the hero outside a dash takes away one heart. The hero is then invulnerable for a short moment.
+8. A level is a sequence of waves. The spots of a wave's puppets are marked on the floor before they arrive. The next wave arrives shortly after the end of the previous one.
+9. The level starts at the player's first gesture: before that, the marks of the first wave are visible and nothing moves.
+10. Victory: the last wave is defeated. Defeat: the hero has no hearts left.
+11. There is no undo. Restarting puts the level back in its initial state.
 
-## Contrôles
+## Controls
 
-| Action | Clavier | Souris | Tactile |
+| Action | Keyboard | Mouse | Touch |
 |---|---|---|---|
-| Viser (ralentit le temps) | Maintenir une flèche, ou deux pour une diagonale | Maintenir le bouton et glisser | Poser le doigt et glisser |
-| Foncer | Relâcher les flèches : trait dans la dernière direction visée | Relâcher : trait dans la direction du glisser ; sans glisser, trait vers le point cliqué | Relâcher : trait dans la direction du glisser ; sans glisser, trait vers le point touché |
-| Recommencer le niveau | `R` (commun) | Bouton "Restart" du HUD (commun) | Bouton "Restart" du HUD (commun) |
-| Pause | `Échap` ou `P` (commun) | Bouton pause du HUD (commun) | Bouton pause du HUD (commun) |
+| Aim (slows time down) | Hold an arrow, or two for a diagonal | Hold the button and drag | Put a finger down and swipe |
+| Dash | Release the arrows: dash in the last aimed direction | Release: dash in the direction of the drag; without dragging, dash toward the clicked point | Release: dash in the direction of the swipe; without swiping, dash toward the tapped point |
+| Restart the level | `R` (shared) | HUD "Restart" button (shared) | HUD "Restart" button (shared) |
+| Pause | `Esc` or `P` (shared) | HUD pause button (shared) | HUD pause button (shared) |
 
-Le glisser peut commencer n'importe où dans l'aire de jeu : c'est son sens qui donne la direction, pas son point de départ. Au clavier, huit directions ; au pointeur, toutes les directions. Seuils dans `technical-specifications.md`.
+The drag can start anywhere in the play area: its direction gives the direction of the dash, not its starting point. With the keyboard, eight directions; with the pointer, any direction. Thresholds in `technical-specifications.md`.
 
 ## Progression
 
-- 20 niveaux, en quatre séries de cinq :
-  - niveaux 1 à 5 : pantins simples, traits qui en coupent plusieurs, piliers ;
-  - niveaux 6 à 10 : pantins à bouclier ;
-  - niveaux 11 à 15 : lanceurs et projectiles ;
-  - niveaux 16 à 20 : colosses, combinaison de tous les pantins.
-- Le premier niveau d'une série qui introduit un pantin le rend évident : sa première vague ne contient que ce pantin, en petit nombre.
-- Un niveau compte de deux à cinq vagues.
-- Déverrouillage : le niveau 1 est disponible au départ ; chaque niveau gagné déverrouille le suivant. Une défaite ne change rien à la progression.
-- Statut `perfect` : le niveau a été gagné au moins une fois sans perdre de cœur.
-- Record : le temps de victoire le plus court (temps de jeu, ralenti compris à sa vitesse ralentie).
+- 20 levels, in four series of five:
+  - levels 1 to 5: simple puppets, dashes that cut several of them, pillars;
+  - levels 6 to 10: shield-bearing puppets;
+  - levels 11 to 15: throwers and projectiles;
+  - levels 16 to 20: colossi, combination of all the puppets.
+- The first level of a series that introduces a puppet makes it obvious: its first wave contains only that puppet, in small numbers.
+- A level has from two to five waves.
+- Unlocking: level 1 is available from the start; each level won unlocks the next one. A defeat does not change the progression.
+- `perfect` status: the level has been won at least once without losing a heart.
+- Best time: the shortest winning time (game time, slow motion included at its slowed speed).
 
-## Statistiques et résultats
+## Statistics and results
 
-- HUD : "Hearts" / "Cœurs" (`3/3`) et "Wave" / "Vague" (`2/4`). Pas d'action de jeu.
-- Panneau de victoire : temps, coups reçus ("Hits taken" / "Coups reçus"), meilleur temps ("Best" / "Record").
-- Message du résultat parfait : "Flawless! You didn't take a single hit." / "Sans faute ! Tu n'as pris aucun coup."
-- Message sinon : "Cleared in <time>. Can you do it without taking a hit?" / "Terminé en <time>. Sauras-tu le faire sans prendre un coup ?"
-- Panneau d'échec (commun) : temps, vague atteinte ("Wave" / "Vague", `3/4`), message "The puppets got the better of you." / "Les marionnettes ont eu raison de toi."
+- HUD: "Hearts" / "Cœurs" (`3/3`) and "Wave" / "Vague" (`2/4`). No game action.
+- Victory panel: time, hits taken ("Hits taken" / "Coups reçus"), best time ("Best" / "Record").
+- Perfect result message: "Flawless! You didn't take a single hit." / "Sans faute ! Tu n'as pris aucun coup."
+- Message otherwise: "Cleared in <time>. Can you do it without taking a hit?" / "Terminé en <time>. Sauras-tu le faire sans prendre un coup ?"
+- Failure panel (shared): time, wave reached ("Wave" / "Vague", `3/4`), message "The puppets got the better of you." / "Les marionnettes ont eu raison de toi."
 
-## Écrans et états propres au jeu
+## Game-specific screens and states
 
-- **Début de niveau** : l'arène et les marques de la première vague sont affichées, avec un discret indicateur ("Swipe to slash" / "Glisse pour trancher" au pointeur, "Hold an arrow" / "Maintiens une flèche" au clavier, selon la dernière entrée utilisée).
-- **Visée** : le temps ralentit, les couleurs de la scène se refroidissent, une ligne montre le trajet du trait jusqu'à son point d'arrivée, et la jauge de ralenti s'affiche autour du héros.
-- **Trait** : le héros file en laissant une traînée ; chaque fil coupé jette une étincelle et le pantin s'effondre.
-- **Bouclier** : un trait arrêté fait jaillir des étincelles sur le bouclier ; le héros rebondit, étourdi.
-- **Coup reçu** : le héros clignote pendant son invulnérabilité.
-- **Nouvelle vague** : les marques apparaissent au sol, puis les pantins descendent au bout de leurs fils.
-- **Victoire** : le rideau s'ouvre plus grand et la scène s'illumine, puis le panneau de fin de niveau s'ouvre.
-- **Défaite** : la lumière du héros s'éteint, puis le panneau d'échec s'ouvre.
+- **Start of level**: the arena and the marks of the first wave are shown, with a discreet indicator ("Swipe to slash" / "Glisse pour trancher" with the pointer, "Hold an arrow" / "Maintiens une flèche" with the keyboard, depending on the last input used).
+- **Aiming**: time slows down, the colors of the scene grow colder, a line shows the dash's path up to its end point, and the slow-motion gauge is shown around the hero.
+- **Dash**: the hero streaks forward leaving a trail; each cut string throws a spark and the puppet collapses.
+- **Shield**: a stopped dash makes sparks fly off the shield; the hero bounces back, stunned.
+- **Hit taken**: the hero blinks during their invulnerability.
+- **New wave**: the marks appear on the floor, then the puppets come down at the end of their strings.
+- **Victory**: the curtain opens wider and the stage lights up, then the end-of-level panel opens.
+- **Defeat**: the hero's light goes out, then the failure panel opens.
 
 ## Orientation
 
-Les deux orientations sont prises en charge : l'arène est carrée et mise à l'échelle pour tenir dans l'aire de jeu.
+Both orientations are supported: the arena is square and scaled to fit in the play area.
 
-## Accessibilité
+## Accessibility
 
-- Le ralenti à la visée, et le démarrage au premier geste, laissent le temps de lire la scène et de viser.
-- Les attaques s'annoncent par leur forme, pas seulement par leur couleur : la zone qui va être frappée est un secteur au contour épais, hachuré, qui se remplit jusqu'à la frappe ; un lanceur qui prépare un tir montre une ligne pointillée.
-- Chaque type de pantin a sa silhouette (pantin rond, porteur de bouclier avec un arc épais du côté du bouclier, lanceur à long bras, colosse une fois et demie plus grand) ; un colosse touché perd un de ses deux fils, visible.
-- La ligne de visée montre le point d'arrivée du trait et s'interrompt, avec une marque, sur le premier bouclier qui l'arrêterait.
-- Annonces : nouvelle vague ("Wave <n> of <total>." / "Vague <n> sur <total>."), coup reçu ("Hit! <k> hearts left." / "Touché ! Il te reste <k> cœurs.").
-- Limites connues : le jeu demande de voir l'arène et de réagir en temps réel ; la scène n'est pas décrite aux lecteurs d'écran ; il n'y a pas de réglage de difficulté (voir "Hors périmètre").
+- Slow motion while aiming, and starting at the first gesture, leave time to read the scene and aim.
+- Attacks announce themselves by their shape, not only by their color: the zone about to be struck is a sector with a thick, hatched outline, which fills up until the strike; a thrower winding up a shot shows a dotted line.
+- Each puppet type has its own silhouette (round puppet, shield bearer with a thick arc on the shield side, long-armed thrower, colossus one and a half times larger); a colossus that has been hit loses one of its two strings, visibly.
+- The aiming line shows the dash's end point and breaks off, with a mark, on the first shield that would stop it.
+- Announcements: new wave ("Wave <n> of <total>." / "Vague <n> sur <total>."), hit taken ("Hit! <k> hearts left." / "Touché ! Il te reste <k> cœurs.").
+- Known limitations: the game requires seeing the arena and reacting in real time; the scene is not described to screen readers; there is no difficulty setting (see "Out of scope").
 
-## Textes
+## Texts
 
-Accroche :
-- EN : "One gesture to dash and slash: cut the puppets' strings before they cut you down."
-- FR : "Un seul geste pour foncer et trancher : coupe les fils des pantins avant qu'ils t'aient."
+Tagline:
+- EN: "One gesture to dash and slash: cut the puppets' strings before they cut you down."
+- FR: "Un seul geste pour foncer et trancher : coupe les fils des pantins avant qu'ils t'aient."
 
-How to play / Comment jouer :
-- EN : "Swipe to dash in a straight line: you cut the strings of every puppet in your path, and nothing can hit you mid-dash. Time slows down while you aim. Shield bearers block a dash from the front, so strike them from the side or from behind. Watch the floor: a filling zone shows where an attack is about to land. Clear every wave to win, and keep at least one of your three hearts."
-- FR : "Glisse pour foncer en ligne droite : tu coupes les fils de chaque pantin sur ton chemin, et rien ne peut te toucher pendant le trait. Le temps ralentit pendant que tu vises. Les porteurs de bouclier arrêtent un trait de face : prends-les de flanc ou de dos. Surveille le sol : une zone qui se remplit montre où une attaque va tomber. Viens à bout de chaque vague pour gagner, en gardant au moins un de tes trois cœurs."
+How to play / Comment jouer:
+- EN: "Swipe to dash in a straight line: you cut the strings of every puppet in your path, and nothing can hit you mid-dash. Time slows down while you aim. Shield bearers block a dash from the front, so strike them from the side or from behind. Watch the floor: a filling zone shows where an attack is about to land. Clear every wave to win, and keep at least one of your three hearts."
+- FR: "Glisse pour foncer en ligne droite : tu coupes les fils de chaque pantin sur ton chemin, et rien ne peut te toucher pendant le trait. Le temps ralentit pendant que tu vises. Les porteurs de bouclier arrêtent un trait de face : prends-les de flanc ou de dos. Surveille le sol : une zone qui se remplit montre où une attaque va tomber. Viens à bout de chaque vague pour gagner, en gardant au moins un de tes trois cœurs."
 
-Controls / Contrôles : le tableau de la section "Contrôles", traduit.
+Controls / Contrôles: the table from the "Controls" section, translated.
 
-## Critères d'acceptation
+## Acceptance criteria
 
-- **AC-01** [test] Un trait déplace le héros en ligne droite sur la distance de `game-model.md`, s'arrête contre un pilier ou un bord, et ne peut commencer qu'après le délai de récupération ; avant le premier geste, rien ne bouge.
-- **AC-02** [test] La jauge de ralenti se vide pendant la visée et se remplit sans visée, aux cadences de `game-model.md` ; jauge vide, le ralenti s'arrête même si la visée continue.
-- **AC-03** [test] Un trait coupe chaque pantin et chaque projectile dont il traverse le corps ; un colosse demande deux traits.
-- **AC-04** [test] Un trait qui arrive sur l'avant d'un bouclier s'arrête au contact, coupe les pantins traversés avant lui, fait rebondir et étourdit le héros ; le même trait de flanc ou de dos coupe le porteur.
-- **AC-05** [test] Le bouclier se tourne vers le héros sans dépasser sa vitesse de rotation.
-- **AC-06** [test] Un pantin marche vers le héros par le plus court chemin entre les piliers, prépare son attaque à portée, et frappe la zone fixée au début de la préparation.
-- **AC-07** [test] Un projectile part en ligne droite, s'arrête sur un pilier ou un bord, et retire un cœur au héros qu'il atteint hors d'un trait.
-- **AC-08** [test] Une attaque qui atteint le héros hors d'un trait et hors de son invulnérabilité lui retire un cœur et le rend invulnérable pour la durée de `game-model.md` ; pendant un trait ou un étourdissement, l'invulnérabilité suit la règle 2 et la règle 5.
-- **AC-09** [test] Les vagues s'enchaînent selon la règle 8 ; la victoire et la défaite sont détectées selon la règle 10.
-- **AC-10** [test] Deux simulations d'un même niveau avec la même suite d'entrées donnent exactement le même état à chaque pas.
-- **AC-11** [test] Sans sauvegarde, le niveau 1 est `available` et les suivants `locked` ; gagner le niveau n rend le niveau n+1 `available` ; une défaite ne change rien ; un niveau gagné une fois sans perdre de cœur est `perfect` ; le record est le temps de victoire le plus court.
-- **AC-12** [test] Chaque niveau du jeu est valide, est gagné par la stratégie de référence en moins de 3 minutes de jeu, et un héros qui ne fait aucun trait perd en moins d'une minute.
-- **AC-13** [manuel] Au doigt et à la souris, un glisser vise et ralentit le temps, relâcher fonce dans sa direction, un toucher ou un clic sans glisser fonce vers le point visé ; au clavier, maintenir une ou deux flèches vise, les relâcher fonce.
-- **AC-14** [manuel] La pause fige la simulation et la jauge ; une visée en cours est abandonnée, sans trait.
-- **AC-15** [manuel] En mouvement réduit, la simulation et le ralenti sont inchangés, et les effets décoratifs (traînée, étincelles, effondrement, descente des pantins, tremblement de l'écran) sont supprimés ou remplacés par un changement immédiat.
-- **AC-16** [manuel] En niveaux de gris, chaque type de pantin, l'orientation des boucliers, les zones d'attaque en préparation, les projectiles et la ligne de visée restent lisibles.
-- **AC-17** [manuel] L'arène tient entière dans l'aire de jeu d'un téléphone de 360 × 640 px, en portrait comme en paysage, avec des cases d'au moins 22 px, et reste fluide (60 images par seconde visées).
-- **AC-18** [manuel] Le panneau de victoire affiche temps, coups reçus et record, et la mise en valeur "perfect" sans coup reçu ; le panneau d'échec affiche ses statistiques et propose de réessayer.
+- **AC-01** [test] A dash moves the hero in a straight line over the distance given in `game-model.md`, stops against a pillar or an edge, and can only start after the cooldown; before the first gesture, nothing moves.
+- **AC-02** [test] The slow-motion gauge drains while aiming and refills when not aiming, at the rates given in `game-model.md`; with the gauge empty, slow motion stops even if aiming continues.
+- **AC-03** [test] A dash cuts each puppet and each projectile whose body it passes through; a colossus takes two dashes.
+- **AC-04** [test] A dash that arrives on the front of a shield stops on contact, cuts the puppets passed through before it, makes the hero bounce back and stuns them; the same dash from the side or from behind cuts the bearer.
+- **AC-05** [test] The shield turns toward the hero without exceeding its rotation speed.
+- **AC-06** [test] A puppet walks toward the hero along the shortest path between the pillars, winds up its attack within range, and strikes the zone set at the start of the windup.
+- **AC-07** [test] A projectile travels in a straight line, stops on a pillar or an edge, and takes away one heart from the hero it reaches outside a dash.
+- **AC-08** [test] An attack that reaches the hero outside a dash and outside their invulnerability takes away one heart and makes them invulnerable for the duration given in `game-model.md`; during a dash or a stun, invulnerability follows rule 2 and rule 5.
+- **AC-09** [test] Waves follow one another according to rule 8; victory and defeat are detected according to rule 10.
+- **AC-10** [test] Two simulations of the same level with the same sequence of inputs give exactly the same state at every tick.
+- **AC-11** [test] Without a save, level 1 is `available` and the following ones `locked`; winning level n makes level n+1 `available`; a defeat changes nothing; a level won once without losing a heart is `perfect`; the best time is the shortest winning time.
+- **AC-12** [test] Every level of the game is valid, is won by the reference strategy in less than 3 minutes of game time, and a hero who makes no dash loses in less than a minute.
+- **AC-13** [manual] With a finger and with the mouse, a drag aims and slows time down, releasing dashes in its direction, a tap or a click without dragging dashes toward the aimed point; with the keyboard, holding one or two arrows aims, releasing them dashes.
+- **AC-14** [manual] Pause freezes the simulation and the gauge; an aim in progress is abandoned, without a dash.
+- **AC-15** [manual] In reduced motion, the simulation and slow motion are unchanged, and the decorative effects (trail, sparks, collapse, puppets coming down, screen shake) are removed or replaced by an immediate change.
+- **AC-16** [manual] In grayscale, each puppet type, the orientation of the shields, the attack zones being wound up, the projectiles and the aiming line stay readable.
+- **AC-17** [manual] The arena fits entirely in the play area of a 360 × 640 px phone, in portrait as in landscape, with cells of at least 22 px, and stays smooth (60 frames per second targeted).
+- **AC-18** [manual] The victory panel shows time, hits taken and best time, and the "perfect" highlight with no hit taken; the failure panel shows its statistics and offers to try again.
 
-## Hors périmètre
+## Out of scope
 
-- Déplacement libre du héros, autres attaques, objets, améliorations.
-- Longueur de trait réglable : un trait va toujours à sa distance fixe, ou jusqu'à un obstacle.
-- Génération aléatoire des vagues, mode survie sans fin, score.
-- Réglage de la difficulté ou de la vitesse du jeu.
-- Plusieurs joueurs, boss scénarisés.
+- Free movement of the hero, other attacks, items, upgrades.
+- Adjustable dash length: a dash always goes its fixed distance, or up to an obstacle.
+- Random generation of waves, endless survival mode, score.
+- Difficulty or game speed setting.
+- Multiple players, scripted bosses.

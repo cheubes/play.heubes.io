@@ -1,119 +1,119 @@
-# Modèle de jeu : Delta
+# Game model: Delta
 
-Contrat de `src/games/delta/logic/`. Les règles sont définies dans `functional-specifications.md` ; ce fichier fixe leur représentation et leurs valeurs.
+Contract of `src/games/delta/logic/`. The rules are defined in `functional-specifications.md`; this file sets their representation and their values.
 
-## Entités
+## Entities
 
-### Constantes
+### Constants
 
-| Constante | Valeur |
+| Constant | Value |
 |---|---|
-| Durée d'un pas | 100ms |
-| Carte | 16 × 10 unités de carte, origine en haut à gauche |
-| Vitesse des unités | 0,2 unité de carte par pas (2 par seconde) |
-| Intervalle d'émission | 5 pas (2 unités par seconde) |
+| Tick duration | 100ms |
+| Map | 16 × 10 map units, origin at the top left |
+| Unit speed | 0.2 map unit per tick (2 per second) |
+| Emission interval | 5 ticks (2 units per second) |
 
-| Taille de bassin | Intervalle de production | Capacité | Rayon (unités de carte) |
+| Basin size | Production interval | Capacity | Radius (map units) |
 |---|---|---|---|
-| `small` | 20 pas | 20 | 0,45 |
-| `medium` | 14 pas | 35 | 0,6 |
-| `large` | 10 pas | 50 | 0,75 |
+| `small` | 20 ticks | 20 | 0.45 |
+| `medium` | 14 ticks | 35 | 0.6 |
+| `large` | 10 ticks | 50 | 0.75 |
 
-Ces valeurs peuvent être ajustées pendant la conception des niveaux ; tout changement est consigné dans "Points tranchés à l'implémentation" (`technical-specifications.md`).
+These values can be adjusted during level design; any change is recorded in "Implementation decisions" (`technical-specifications.md`).
 
-### Camps
+### Sides
 
-`Side` : `player`, `rival`. `Owner` : `Side` ou `neutral`.
+`Side`: `player`, `rival`. `Owner`: `Side` or `neutral`.
 
-### Bassins et canaux
+### Basins and channels
 
-- Bassin : `id` (kebab-case, unique dans le niveau), `at` (x, y en unités de carte), `size`. Son camp, ses unités et sa sortie font partie de l'état.
-- Canal : deux bassins (`a`, `b`), une longueur (distance entre leurs centres), une durée de parcours de `ceil(longueur / 0,2)` pas, et une marée facultative : `{ open, closed, phase }` en pas. Au pas t, le canal est ouvert si `(t + phase) mod (open + closed) < open`.
+- Basin: `id` (kebab-case, unique within the level), `at` (x, y in map units), `size`. Its side, its units and its route are part of the state.
+- Channel: two basins (`a`, `b`), a length (distance between their centers), a travel duration of `ceil(length / 0.2)` ticks, and an optional tide: `{ open, closed, phase }` in ticks. At tick t, the channel is open if `(t + phase) mod (open + closed) < open`.
 
-### Niveau
+### Level
 
-`id`, `seed`, `rival` (paramètres de stratégie : `reaction`, en pas ; `margin`, en unités), `basins` (avec camp et unités initiaux), `channels`.
+`id`, `seed`, `rival` (strategy parameters: `reaction`, in ticks; `margin`, in units), `basins` (with initial side and units), `channels`.
 
-## État de jeu
+## Game state
 
 ```ts
 interface DeltaState {
   tick: number;
-  basins: readonly BasinState[];   // dans l'ordre du niveau
-  transit: readonly Unit[];        // dans l'ordre d'émission
-  rng: number;                     // état du générateur pseudo-aléatoire
-  basinsLost: number;              // bassins du joueur pris par le rival
-  mostHeld: number;                // plus grand nombre de bassins tenus par le joueur
+  basins: readonly BasinState[];   // in level order
+  transit: readonly Unit[];        // in emission order
+  rng: number;                     // state of the pseudo-random generator
+  basinsLost: number;              // player basins taken by the rival
+  mostHeld: number;                // largest number of basins held by the player
   outcome: 'playing' | 'won' | 'lost';
 }
 
 interface BasinState {
   owner: Owner;
   units: number;
-  output: number | null;           // index du canal de sortie
+  output: number | null;           // index of the route channel
 }
 
 interface Unit {
   side: Side;
-  channel: number;                 // index du canal
+  channel: number;                 // index of the channel
   towards: 'a' | 'b';
-  progress: number;                // pas parcourus
+  progress: number;                // ticks traveled
 }
 ```
 
-L'état est immuable : chaque transition retourne un nouvel état. Le générateur est un générateur à graine (mulberry32), dont l'état vit dans `rng` : la logique reste pure et rejouable.
+The state is immutable: each transition returns a new state. The generator is a seeded generator (mulberry32), whose state lives in `rng`: the logic stays pure and replayable.
 
 ## Transitions
 
 ```ts
 createState(level: Level): DeltaState
-setRoute(level: Level, state: DeltaState, from: string, to: string): DeltaState   // inchangé (même référence) si from n'est pas au joueur ou to pas voisin
-hold(level: Level, state: DeltaState, basin: string): DeltaState                 // retire la sortie ; inchangé si le bassin n'est pas au joueur
-step(level: Level, state: DeltaState): DeltaState                                  // un pas ; inchangé si outcome n'est pas 'playing'
-decide(level: Level, state: DeltaState, side: Side, params: StrategyParams): DeltaState  // stratégie, utilisée pour le rival et pour la stratégie de référence
+setRoute(level: Level, state: DeltaState, from: string, to: string): DeltaState   // unchanged (same reference) if from does not belong to the player or to is not a neighbor
+hold(level: Level, state: DeltaState, basin: string): DeltaState                 // removes the route; unchanged if the basin does not belong to the player
+step(level: Level, state: DeltaState): DeltaState                                  // one tick; unchanged if outcome is not 'playing'
+decide(level: Level, state: DeltaState, side: Side, params: StrategyParams): DeltaState  // strategy, used for the rival and for the reference strategy
 ```
 
-### Déroulement d'un pas
+### How a tick runs
 
-Dans cet ordre :
+In this order:
 
-1. `tick` augmente de 1.
-2. Si `tick` est un multiple de `rival.reaction`, appliquer `decide` pour le rival.
-3. Production : chaque bassin du joueur ou du rival dont l'intervalle de production divise `tick`, et sous sa capacité, gagne une unité.
-4. Émission : si `tick` est un multiple de l'intervalle d'émission, chaque bassin avec une sortie dont le canal est ouvert et au moins une unité en perd une, qui entre dans le canal (`progress` à 0).
-5. Mouvement : chaque unité en route avance d'un pas.
-6. Croisements : dans chaque canal et pour chaque camp, tant que l'unité la plus avancée de ce camp vers `b` et l'unité la plus avancée de l'autre camp vers `a` ont une somme de fractions parcourues (`progress / durée`) qui atteint 1, les deux sont retirées. Une unité croise ainsi chaque unité adverse qui vient en sens inverse, même quand une unité de son propre camp la précède.
-7. Arrivées : les unités dont `progress` atteint la durée du canal arrivent, dans l'ordre de `transit`, et appliquent la règle 7. Une prise par le rival d'un bassin du joueur incrémente `basinsLost`.
-8. `mostHeld` est mis à jour, puis `outcome` selon la règle 11.
+1. `tick` increases by 1.
+2. If `tick` is a multiple of `rival.reaction`, apply `decide` for the rival.
+3. Production: each player or rival basin whose production interval divides `tick`, and below its capacity, gains one unit.
+4. Emission: if `tick` is a multiple of the emission interval, each basin with a route whose channel is open and with at least one unit loses one, which enters the channel (`progress` at 0).
+5. Movement: each unit in transit advances by one tick.
+6. Crossings: in each channel and for each side, as long as the most advanced unit of that side toward `b` and the most advanced unit of the other side toward `a` have a sum of traveled fractions (`progress / duration`) that reaches 1, both are removed. A unit thus crosses each opposing unit coming in the opposite direction, even when a unit of its own side is ahead of it.
+7. Arrivals: the units whose `progress` reaches the channel's duration arrive, in `transit` order, and apply rule 7. A capture by the rival of a player basin increments `basinsLost`.
+8. `mostHeld` is updated, then `outcome` according to rule 11.
 
-### Stratégie
+### Strategy
 
-`decide(level, state, side, { reaction, margin })` donne de nouvelles sorties aux bassins de `side`, en trois phases. Un bassin d'un autre camp est un bassin adverse ou neutre. Les égalités sont départagées par le générateur : il ne tire qu'en cas d'égalité, et le choix est le candidat d'indice `floor(valeur × n)` parmi les n ex aequo, dans l'ordre des canaux du niveau.
+`decide(level, state, side, { reaction, margin })` gives new routes to the basins of `side`, in three phases. A basin of another side is an opposing or neutral basin. Ties are broken by the generator: it only draws in case of a tie, and the choice is the candidate at index `floor(value × n)` among the n tied candidates, in the level's channel order.
 
-1. **Menaces** : un bassin est menacé si au moins une unité adverse est en route vers lui et que le nombre d'unités adverses en route vers lui est au moins égal à ses unités. Un bassin menacé est mis en réserve (pas de sortie).
-2. **Renforts** : pour chaque bassin menacé, dans l'ordre du niveau, son voisin du même camp non menacé, et pas encore choisi comme renfort, qui a le plus d'unités oriente sa sortie vers lui.
-3. **Autres bassins**, dans l'ordre du niveau, sauf les renforts :
-   - **Poursuite** : si sa sortie vise un bassin d'un autre camp et que ses unités, plus les unités de son camp en route vers la cible sur ce canal, dépassent la garnison de la cible, il la garde ;
-   - **Attaque** : sinon, parmi ses voisins d'un autre camp dont la garnison plus `margin` est inférieure à ses unités, il vise celui qui a la plus petite garnison ;
-   - **Relais** : sinon, si tous ses voisins sont de son camp, il vise le voisin le plus proche (en nombre de canaux) d'un bassin d'un autre camp, s'il en existe un d'atteignable ;
-   - **Réserve** : sinon, pas de sortie.
+1. **Threats**: a basin is threatened if at least one opposing unit is in transit toward it and the number of opposing units in transit toward it is at least equal to its units. A threatened basin is put on hold (no route).
+2. **Reinforcements**: for each threatened basin, in level order, its neighbor of the same side that is not threatened, not yet chosen as a reinforcement, and has the most units points its route toward it.
+3. **Other basins**, in level order, except the reinforcements:
+   - **Pursuit**: if its route targets a basin of another side and its units, plus the units of its side in transit toward the target on that channel, exceed the target's garrison, it keeps it;
+   - **Attack**: otherwise, among its neighbors of another side whose garrison plus `margin` is less than its units, it targets the one with the smallest garrison;
+   - **Relay**: otherwise, if all its neighbors are of its side, it targets the neighbor closest (in number of channels) to a basin of another side, if a reachable one exists;
+   - **Hold**: otherwise, no route.
 
-La stratégie de référence, utilisée par les tests de validation des niveaux, est cette stratégie jouée pour le joueur avec `reaction` = 5 et `margin` = 0.
+The reference strategy, used by the level validation tests, is this strategy played for the player with `reaction` = 5 and `margin` = 0.
 
-## Contenu
+## Content
 
-### Fichier et encodage
+### File and encoding
 
-Les niveaux sont dans `src/games/delta/levels/levels.ts`, un tableau ordonné :
+The levels are in `src/games/delta/levels/levels.ts`, an ordered array:
 
 ```ts
 interface LevelSource {
-  id: string;                     // kebab-case, stable : clé de sauvegarde
+  id: string;                     // kebab-case, stable: save key
   seed: number;
   rival: { reaction: number; margin: number };
   basins: {
     id: string;
-    at: [number, number];         // x, y en unités de carte
+    at: [number, number];         // x, y in map units
     size: 'small' | 'medium' | 'large';
     owner: 'player' | 'rival' | 'neutral';
     units: number;
@@ -125,7 +125,7 @@ interface LevelSource {
 }
 ```
 
-Exemple (niveau d'introduction) :
+Example (introduction level):
 
 ```ts
 {
@@ -144,35 +144,35 @@ Exemple (niveau d'introduction) :
 }
 ```
 
-Le libellé affiché d'un niveau est sa position ("Level 7" / "Niveau 7"), pas son `id`. Le contenu ne dépend pas de la langue.
+The displayed label of a level is its position ("Level 7" / "Niveau 7"), not its `id`. The content does not depend on the language.
 
-## Données persistées
+## Persisted data
 
-Clé `play:delta`, version 1 :
+Key `play:delta`, version 1:
 
 ```ts
 interface DeltaSave {
   levels: Record<string, {
-    bestTicks: number;     // durée de la victoire la plus rapide, en pas
-    flawless: boolean;     // au moins une victoire sans bassin perdu
+    bestTicks: number;     // duration of the fastest victory, in ticks
+    flawless: boolean;     // at least one victory without a basin lost
   }>;
 }
 ```
 
-- Un niveau est gagné s'il a une entrée dans `levels`. Une défaite n'écrit rien.
-- Statuts : `available` pour le premier niveau non gagné qui suit un niveau gagné (ou le niveau 1), `completed` pour un niveau gagné, `perfect` si `flawless`, `locked` sinon. Ils ne sont pas stockés.
-- Une entrée dont l'`id` n'existe plus dans `levels.ts` est ignorée.
+- A level is won if it has an entry in `levels`. A defeat writes nothing.
+- Statuses: `available` for the first level not won that follows a level won (or level 1), `completed` for a level won, `perfect` if `flawless`, `locked` otherwise. They are not stored.
+- An entry whose `id` no longer exists in `levels.ts` is ignored.
 
-La progression commune de `src/games/shell/progress.ts` ne s'applique pas : elle repose sur des coups et un par. Les statuts viennent de `src/games/shell/unlock.ts`, partagé avec Leap.
+The shared progression of `src/games/shell/progress.ts` does not apply: it relies on moves and a par. The statuses come from `src/games/shell/unlock.ts`, shared with Leap.
 
-## Contraintes de validation
+## Validation constraints
 
-Vérifiées par les tests (AC-11) sur chaque niveau de `levels.ts` :
+Checked by the tests (AC-11) on each level of `levels.ts`:
 
-- `id` unique, en kebab-case ; `seed` entier ; `rival.reaction` entre 5 et 50, `rival.margin` entre 0 et 10 ;
-- de 3 à 14 bassins, d'`id` uniques ; centres dans le rectangle [1, 15] × [1, 9], à au moins 2 unités de carte les uns des autres ;
-- au moins un bassin au joueur et un au rival ; unités initiales entre 0 et la capacité ;
-- canaux entre deux bassins distincts existants, sans doublon ; le réseau est connexe ; deux canaux ne se croisent pas, et un canal passe à au moins 0,8 unité de carte de tout bassin qu'il ne relie pas ;
-- marées : `open` et `closed` d'au moins 20 pas, `phase` positive ;
-- la stratégie de référence gagne en moins de 3 000 pas (5 minutes) ;
-- un joueur qui ne donne aucun ordre ne gagne pas en 3 000 pas.
+- `id` unique, in kebab-case; `seed` an integer; `rival.reaction` between 5 and 50, `rival.margin` between 0 and 10;
+- 3 to 14 basins, with unique `id`s; centers in the rectangle [1, 15] × [1, 9], at least 2 map units from each other;
+- at least one player basin and one rival basin; initial units between 0 and the capacity;
+- channels between two distinct existing basins, without duplicates; the network is connected; no two channels cross, and a channel passes at least 0.8 map unit away from any basin it does not link;
+- tides: `open` and `closed` of at least 20 ticks, `phase` positive;
+- the reference strategy wins in less than 3,000 ticks (5 minutes);
+- a player who gives no order does not win in 3,000 ticks.

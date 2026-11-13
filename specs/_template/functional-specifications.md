@@ -1,55 +1,55 @@
-# Spécification fonctionnelle : <Titre du jeu>
+# Functional specification: <Game title>
 
-> Modèle à copier dans `specs/<slug>/`. Toutes les sections sont obligatoires ; une section sans objet le dit explicitement ("Sans objet : ..."). Les règles communes (`functional-specifications.md`, `game-page.md`) ne sont pas répétées : seul ce qui est propre au jeu figure ici.
+> Template to copy into `specs/<slug>/`. All sections are mandatory; a section that does not apply says so explicitly ("Not applicable: ..."). The shared rules (`functional-specifications.md`, `game-page.md`) are not repeated: only what is specific to the game appears here.
 
 ## Concept
 
-> Le jeu en deux ou trois phrases, son genre (voir "Genre" dans `data-model.md`), et ce qui le rend original. Le jeu est original ou relève d'un genre : ce n'est pas la recréation d'un jeu existant précis.
+> The game in two or three sentences, its genre (see "Genre" in `data-model.md`), and what makes it original. The game is original or belongs to a genre: it is not the recreation of a specific existing game.
 
-## Objectif du joueur
+## Player goal
 
-> Ce que le joueur doit accomplir pour terminer un niveau ou une partie, et comment il peut perdre, le cas échéant.
+> What the player must accomplish to complete a level or a play session, and how they can lose, if applicable.
 
-## Règles
+## Rules
 
-> Règles complètes et non ambiguës, numérotées. Chaque règle doit pouvoir être vérifiée par un test sur la logique pure.
+> Complete and unambiguous rules, numbered. Each rule must be verifiable by a test on the pure logic.
 
-## Contrôles
+## Controls
 
-| Action | Clavier | Souris | Tactile |
+| Action | Keyboard | Mouse | Touch |
 |---|---|---|---|
 | | | | |
 
-> Les raccourcis communs (`Échap`, `P`, `R`) ne sont pas réaffectés.
+> The shared shortcuts (`Esc`, `P`, `R`) are not reassigned.
 
 ## Progression
 
-> Niveaux (nombre, courbe de difficulté, introduction des mécaniques), règle de déverrouillage, définition du résultat `perfect`. Pour un jeu sans niveaux : déroulement d'une partie.
+> Levels (number, difficulty curve, introduction of the mechanics), unlock rule, definition of the `perfect` result. For a game without levels: how a play session unfolds.
 
-## Statistiques et résultats
+## Statistics and results
 
-> Statistiques affichées dans le HUD, statistiques et message du panneau de fin de niveau.
+> Statistics displayed in the HUD, statistics and message of the end-of-level panel.
 
-## Écrans et états propres au jeu
+## Game-specific screens and states
 
-> Ce qui se passe dans l'aire de jeu au-delà des modes communs (`game-page.md`) : début de niveau, victoire, défaite...
+> What happens in the play area beyond the shared modes (`game-page.md`): start of level, victory, defeat...
 
 ## Orientation
 
-> Les deux orientations sont prises en charge, ou exception justifiée.
+> Both orientations are supported, or a justified exception.
 
-## Accessibilité
+## Accessibility
 
-> Comment l'information est doublée au-delà de la couleur, ce qui est annoncé aux lecteurs d'écran, limites connues.
+> How the information is doubled beyond color, what is announced to screen readers, known limitations.
 
-## Textes
+## Texts
 
-> Contenu des sections "How to play" / "Comment jouer" et "Controls" / "Contrôles" du fichier de contenu, en anglais et en français. Accroche dans les deux langues.
+> Content of the "How to play" / "Comment jouer" and "Controls" / "Contrôles" sections of the content file, in English and in French. Tagline in both languages.
 
-## Critères d'acceptation
+## Acceptance criteria
 
-> Liste numérotée `AC-01`, `AC-02`... Chaque critère est marqué [test] (couvert par un test sur la logique, dont le nom commence par son identifiant) ou [manuel] (vérifié dans le navigateur, desktop et mobile). Formulation : "Étant donné..., quand..., alors...".
+> Numbered list `AC-01`, `AC-02`... Each criterion is marked [test] (covered by a test on the logic, whose name starts with its identifier) or [manual] (checked in the browser, desktop and mobile). Wording: "Given..., when..., then...".
 
-## Hors périmètre
+## Out of scope
 
-> Ce qui a été envisagé pour ce jeu et volontairement écarté.
+> What was considered for this game and deliberately ruled out.

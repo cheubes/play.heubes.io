@@ -1,78 +1,78 @@
-# Modèle de jeu : Coffer
+# Game model: Coffer
 
-Contrat de `src/games/coffer/logic/`. Les règles sont définies dans `functional-specifications.md` ; ce fichier fixe leur représentation.
+Contract of `src/games/coffer/logic/`. The rules are defined in `functional-specifications.md`; this file sets their representation.
 
-## Entités
+## Entities
 
-### Faces et vue
+### Faces and view
 
-`Face` : `front`, `right`, `back`, `left`, `top`, `bottom`. Anneau des faces latérales, dans le sens d'une rotation vers la droite (le coffret tourne de façon à montrer la face de droite) : `front` → `right` → `back` → `left` → `front`.
+`Face`: `front`, `right`, `back`, `left`, `top`, `bottom`. Ring of lateral faces, in the direction of a rotation to the right (the box turns so as to show the right face): `front` → `right` → `back` → `left` → `front`.
 
-Vue : `{ face: Face; side: LateralFace }`, où `side` est la dernière face latérale vue (égale à `face` quand celle-ci est latérale).
+View: `{ face: Face; side: LateralFace }`, where `side` is the last lateral face seen (equal to `face` when it is lateral).
 
-| Depuis | Rotation | Vers |
+| From | Rotation | To |
 |---|---|---|
-| Face latérale | `left` / `right` | Face précédente / suivante de l'anneau |
-| Face latérale | `up` | `top` |
-| Face latérale | `down` | `bottom` |
+| Lateral face | `left` / `right` | Previous / next face of the ring |
+| Lateral face | `up` | `top` |
+| Lateral face | `down` | `bottom` |
 | `top` | `down` | `side` |
 | `bottom` | `up` | `side` |
 
-Les autres rotations ne sont pas disponibles (pas de flèche de bord). Le sens `up` correspond à un glisser vers le bas : le joueur tire le dessus vers lui.
+Other rotations are not available (no edge arrow). The `up` direction corresponds to a downward swipe: the player pulls the top toward them.
 
-### Coordonnées
+### Coordinates
 
-Une face est un carré de 100 × 100 unités, origine en haut à gauche. Chaque élément a une position (`at`, centre) et, pour les compartiments, une taille (`size`).
+A face is a square of 100 × 100 units, origin at the top left. Each element has a position (`at`, center) and, for compartments, a size (`size`).
 
-### Symboles
+### Symbols
 
-Suites de valeurs des cadrans et des inscriptions :
+Value sequences of dials and inscriptions:
 
-| Suite | Valeurs |
+| Sequence | Values |
 |---|---|
-| `digits` | `0` à `9` |
+| `digits` | `0` to `9` |
 | `shapes` | `circle`, `triangle`, `square`, `star`, `diamond`, `cross` |
 
-Un cadran utilise les `n` premières valeurs d'une suite (2 ≤ n ≤ 10, ou 6 pour `shapes`).
+A dial uses the first `n` values of a sequence (2 ≤ n ≤ 10, or 6 for `shapes`).
 
-### Éléments
+### Elements
 
-Chaque élément a un `id` unique dans le coffret (kebab-case).
+Each element has an `id` unique within the box (kebab-case).
 
-| Type | Attributs |
+| Type | Attributes |
 |---|---|
-| `compartment` | `style` (`drawer`, `panel` ou `hatch`), `size`, `requires` (facultatif), `auto` (défaut `false`), `secret` (défaut `false`), `contents` : objets (`items`) et éléments (`elements`) visibles une fois ouvert |
-| `dial` | `symbols` (`digits` ou `shapes`), `count`, `initial` (index) |
-| `button` | `initial` (`out` ou `in`) |
-| `lever` | `initial` (`left` ou `right`) |
-| `socket` | `style` (`lock` ou `slot`), `accepts` (sorte d'objet) |
-| `engraving` | `symbols`, `values` (suite de valeurs à graver, ou `pips` : nombre de points de 1 à 9) |
-| `lid` | `requires` ; seulement sur `top`, un seul par coffret |
+| `compartment` | `style` (`drawer`, `panel` or `hatch`), `size`, `requires` (optional), `auto` (default `false`), `secret` (default `false`), `contents`: objects (`items`) and elements (`elements`) visible once open |
+| `dial` | `symbols` (`digits` or `shapes`), `count`, `initial` (index) |
+| `button` | `initial` (`out` or `in`) |
+| `lever` | `initial` (`left` or `right`) |
+| `socket` | `style` (`lock` or `slot`), `accepts` (object kind) |
+| `engraving` | `symbols`, `values` (sequence of values to engrave, or `pips`: number of dots from 1 to 9) |
+| `lid` | `requires`; only on `top`, a single one per box |
 
-Un compartiment secret ne contient que la breloque, et rien n'en dépend.
+A secret compartment contains only the charm, and nothing depends on it.
 
-### Objets
+### Objects
 
-Sorte (`ObjectKind`) : `key-round`, `key-square`, `key-triangle` (clés, par la forme de leur anneau), `gem-round`, `gem-square`, `coin`, `crank`. Un objet a un `id` et une sorte ; plusieurs objets peuvent être de la même sorte.
+Kind (`ObjectKind`): `key-round`, `key-square`, `key-triangle` (keys, by the shape of their bow), `gem-round`, `gem-square`, `coin`, `crank`. An object has an `id` and a kind; several objects can be of the same kind.
 
 ### Conditions
 
-`requires` est une liste d'exigences, toutes nécessaires :
+`requires` is a list of requirements, all necessary:
 
 ```ts
 type Requirement =
-  | { dial: string; is: number }              // index de valeur
+  | { dial: string; is: number }              // value index
   | { button: string; is: 'in' | 'out' }
   | { lever: string; is: 'left' | 'right' }
-  | { filled: string }                        // logement
-  | { open: string };                         // compartiment
+  | { filled: string }                        // socket
+  | { open: string };                         // compartment
 ```
 
-### Coffret
+### Box
 
-`id`, `wood` (`maple`, `walnut`, `ebony` ou `lacquer`), `faces` (éléments de chaque face), objets posés à même les faces (`items` par face).
+`id`, `wood` (`maple`, `walnut`, `ebony` or `lacquer`), `faces` (elements of each face), objects placed directly on the faces (`items` per face).
 
-## État de jeu
+## Game state
 
 ```ts
 interface CofferState {
@@ -80,11 +80,11 @@ interface CofferState {
   dials: Readonly<Record<string, number>>;
   buttons: Readonly<Record<string, 'in' | 'out'>>;
   levers: Readonly<Record<string, 'left' | 'right'>>;
-  open: ReadonlySet<string>;          // compartiments et couvercle ouverts
-  filled: ReadonlySet<string>;        // logements remplis
-  taken: ReadonlySet<string>;         // objets ramassés (dans l'inventaire ou placés)
-  inventory: readonly string[];       // objets en main, dans l'ordre où ils ont été ramassés
-  selected: string | null;            // objet sélectionné
+  open: ReadonlySet<string>;          // open compartments and lid
+  filled: ReadonlySet<string>;        // filled sockets
+  taken: ReadonlySet<string>;         // picked-up objects (in the inventory or placed)
+  inventory: readonly string[];       // objects in hand, in the order they were picked up
+  selected: string | null;            // selected object
   charm: boolean;
   hint: { step: string; tier: 1 | 2 | 3 } | null;
   hintsUsed: number;
@@ -92,88 +92,88 @@ interface CofferState {
 }
 ```
 
-L'état est immuable : chaque transition retourne un nouvel état. L'état du mécanisme (tout sauf `view`, `inventory` en tant qu'ordre, `selected` et `hint`) est l'"état abstrait" utilisé par le solveur et les indices.
+The state is immutable: each transition returns a new state. The mechanism state (everything except `view`, `inventory` as an order, `selected` and `hint`) is the "abstract state" used by the solver and the hints.
 
 ## Transitions
 
 ```ts
 createState(level: Level): CofferState
-rotate(level: Level, state: CofferState, direction: 'left' | 'right' | 'up' | 'down'): CofferState   // inchangé si la rotation n'est pas disponible
-activate(level: Level, state: CofferState, target: string): CofferState                           // mécanisme, objet visible ou objet de l'inventaire
+rotate(level: Level, state: CofferState, direction: 'left' | 'right' | 'up' | 'down'): CofferState   // unchanged if the rotation is not available
+activate(level: Level, state: CofferState, target: string): CofferState                           // mechanism, visible object or inventory object
 hint(level: Level, state: CofferState): CofferState
 isVisible(level: Level, state: CofferState, element: string): boolean
 ```
 
-`activate` applique les règles 3, 5, 7 et 8 de `functional-specifications.md` à l'élément visé, qui doit être visible sur la face affichée (ou dans l'inventaire). Après chaque changement de l'état abstrait :
+`activate` applies rules 3, 5, 7 and 8 of `functional-specifications.md` to the targeted element, which must be visible on the displayed face (or in the inventory). After each change of the abstract state:
 
-1. les compartiments automatiques dont la condition est remplie s'ouvrent, jusqu'à ce qu'aucun ne change (un compartiment qui s'ouvre peut remplir la condition d'un autre) ;
-2. `charm` devient vrai si le compartiment secret est ouvert ; `solved` si le couvercle est ouvert ;
-3. si l'étape de l'indice en cours est faite, `hint` revient à `null`.
+1. automatic compartments whose condition is met open, until none changes (a compartment that opens can meet the condition of another);
+2. `charm` becomes true if the secret compartment is open; `solved` if the lid is open;
+3. if the step of the current hint is done, `hint` goes back to `null`.
 
-Un élément est visible s'il est posé sur une face, ou dans le contenu d'un compartiment ouvert lui-même visible.
+An element is visible if it is placed on a face, or in the contents of an open compartment that is itself visible.
 
-### Actions abstraites
+### Abstract actions
 
-Le solveur et les indices raisonnent sur des actions sans rotation ni sélection : actionner un compartiment ou le couvercle, tourner un cadran d'un cran, inverser un bouton ou un levier, ramasser un objet visible, remplir un logement visible avec un objet attendu de l'inventaire.
+The solver and the hints reason on actions without rotation or selection: operating a compartment or the lid, turning a dial by one notch, toggling a button or a lever, picking up a visible object, filling a visible socket with an awaited object from the inventory.
 
-### Indices
+### Hints
 
-`hint` calcule, par une recherche en largeur sur les états abstraits, un plus court chemin vers `solved`, en ignorant le compartiment secret. L'étape est le premier mécanisme qu'il touche ; pour un cadran, la valeur visée est celle qu'il a quand le chemin passe à un autre mécanisme. Puis :
+`hint` computes, by a breadth-first search over abstract states, a shortest path to `solved`, ignoring the secret compartment. The step is the first mechanism it touches; for a dial, the target value is the one it has when the path moves on to another mechanism. Then:
 
-- si `hint` est `null` ou désigne une autre étape : palier 1 ;
-- sinon : palier suivant, au plus 3.
+- if `hint` is `null` or points to another step: tier 1;
+- otherwise: next tier, at most 3.
 
-Textes des paliers (clés de traduction) : 1, la face de l'étape ("Look at the <face>." / "Regarde <face>.", ou "It's on this side." / "C'est sur cette face." si elle est affichée) ; 2, la même phrase et le mécanisme cerclé ; 3, l'action ("Turn this dial to <value>." / "Mets ce cadran sur <valeur>.", "Use the <object> here." / "Utilise <objet> ici.", "Press this button." / "Appuie sur ce bouton.", etc.). Un mécanisme dans un compartiment est désigné par la face de ce compartiment. `hintsUsed` augmente de 1 à chaque appui.
+Tier texts (translation keys): 1, the face of the step ("Look at the <face>." / "Regarde <face>.", or "It's on this side." / "C'est sur cette face." if it is displayed); 2, the same sentence and the mechanism circled; 3, the action ("Turn this dial to <value>." / "Mets ce cadran sur <valeur>.", "Use the <object> here." / "Utilise <objet> ici.", "Press this button." / "Appuie sur ce bouton.", etc.). A mechanism in a compartment is designated by the face of that compartment. `hintsUsed` increases by 1 on each press.
 
-## Contenu
+## Content
 
-### Fichier et encodage
+### File and encoding
 
-Les coffrets sont dans `src/games/coffer/levels/levels.ts`, un tableau ordonné :
+The boxes are in `src/games/coffer/levels/levels.ts`, an ordered array:
 
 ```ts
 interface LevelSource {
-  id: string;                                   // kebab-case, stable : clé de sauvegarde
+  id: string;                                   // kebab-case, stable: save key
   wood: 'maple' | 'walnut' | 'ebony' | 'lacquer';
   objects: { id: string; kind: ObjectKind }[];
   faces: Partial<Record<Face, {
-    elements: ElementSource[];                  // { type, id, at: [x, y], ...attributs du type }
+    elements: ElementSource[];                  // { type, id, at: [x, y], ...type attributes }
     items?: { object: string; at: [number, number] }[];
   }>>;
 }
 ```
 
-Les objets d'un compartiment sont dans son `contents.items` (`{ object, at }`, en coordonnées de la face). Le libellé affiché d'un coffret est sa position ("Level 7" / "Niveau 7"), pas son `id`. Le contenu ne dépend pas de la langue : les noms des objets, des faces et des valeurs viennent du dictionnaire du jeu.
+The objects of a compartment are in its `contents.items` (`{ object, at }`, in face coordinates). The displayed label of a box is its position ("Level 7" / "Niveau 7"), not its `id`. The content does not depend on the language: the names of objects, faces and values come from the game's dictionary.
 
-## Données persistées
+## Persisted data
 
-Clé `play:coffer`, version 1 :
+Key `play:coffer`, version 1:
 
 ```ts
 interface CofferSave {
-  levels: Record<string, { charm: boolean }>;   // coffret ouvert au moins une fois ; charm : avec sa breloque
+  levels: Record<string, { charm: boolean }>;   // box opened at least once; charm: with its charm
   inProgress: Record<string, {
-    state: Omit<CofferState, 'selected' | 'hint'>;   // ensembles enregistrés en tableaux
-    elapsedMs: number;                              // temps de jeu, hors pause
+    state: Omit<CofferState, 'selected' | 'hint'>;   // sets saved as arrays
+    elapsedMs: number;                              // play time, excluding pause
   }>;
 }
 ```
 
-- La partie en cours est écrite après chaque rotation ou changement de l'état abstrait, et à chaque pause ; elle est effacée quand le couvercle s'ouvre (avant l'animation de victoire) ou quand le coffret est recommencé.
-- Reprendre restaure l'état enregistré, sans objet sélectionné ni indice affiché.
+- The play session in progress is written after each rotation or change of the abstract state, and on each pause; it is erased when the lid opens (before the victory animation) or when the box is restarted.
+- Resuming restores the saved state, with no selected object and no displayed hint.
 
-Les entrées du sélecteur viennent de `getUnlockEntries` (`src/games/shell/unlock.ts`), avec `charm` comme règle du statut `perfect`, et la marque "en cours" pour les coffrets présents dans `inProgress`. Une entrée dont l'`id` n'existe plus dans `levels.ts` est ignorée, et une partie en cours illisible ou incohérente avec le coffret est effacée.
+The selector entries come from `getUnlockEntries` (`src/games/shell/unlock.ts`), with `charm` as the rule for the `perfect` status, and the "in progress" mark for the boxes present in `inProgress`. An entry whose `id` no longer exists in `levels.ts` is ignored, and a play session in progress that is unreadable or inconsistent with the box is erased.
 
-## Contraintes de validation
+## Validation constraints
 
-Vérifiées par les tests (AC-09) sur chaque coffret de `levels.ts` :
+Checked by the tests (AC-09) on each box of `levels.ts`:
 
-- `id` uniques, en kebab-case ; références (`requires`, `accepts`, objets) toutes définies ;
-- un couvercle, sur `top` ; un compartiment secret, qui ne contient que la breloque ;
-- au plus 6 éléments visibles en même temps sur une face ; éléments dans la face, sans chevauchement (compartiments ouverts compris) ; taille minimale de 14 unités pour un élément actionnable ;
-- cadrans : `count` et `initial` valides pour leur suite ; inscriptions : valeurs de leur suite ;
-- au plus 6 objets en main dans tout état atteignable ;
-- au plus 200 000 états abstraits atteignables ;
-- le couvercle et le compartiment secret sont atteignables ; depuis chaque état atteignable, le couvercle reste atteignable (aucune impasse) ;
-- chaque mécanisme apparaît dans un plus court chemin vers le couvercle ou vers la breloque ;
-- l'état initial n'est pas résolu, et un plus court chemin vers le couvercle compte de 8 à 40 actions abstraites.
+- unique `id`s, in kebab-case; references (`requires`, `accepts`, objects) all defined;
+- one lid, on `top`; one secret compartment, which contains only the charm;
+- at most 6 elements visible at the same time on a face; elements within the face, without overlap (open compartments included); minimum size of 14 units for an operable element;
+- dials: `count` and `initial` valid for their sequence; inscriptions: values from their sequence;
+- at most 6 objects in hand in any reachable state;
+- at most 200,000 reachable abstract states;
+- the lid and the secret compartment are reachable; from each reachable state, the lid remains reachable (no dead end);
+- each mechanism appears in a shortest path to the lid or to the charm;
+- the initial state is not solved, and a shortest path to the lid has from 8 to 40 abstract actions.

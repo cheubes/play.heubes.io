@@ -5,7 +5,7 @@ import { createState, step } from './simulation';
 import { decide, REFERENCE_STRATEGY } from './strategy';
 import type { DeltaState, Level, LevelSource, StrategyParams, Unit } from './types';
 
-// Difficulty criteria of "Points tranchés à l'implémentation" (technical-specifications.md).
+// Difficulty criteria of "Implementation decisions" (technical-specifications.md).
 const SERIES = [
   { reaction: [40, 50], margin: 6, tolerance: 40, basins: [3, 6] },
   { reaction: [25, 35], margin: 4, tolerance: 20, basins: [5, 9] },

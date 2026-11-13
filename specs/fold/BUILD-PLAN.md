@@ -1,151 +1,151 @@
-# Plan de construction : Fold
+# Build plan: Fold
 
-Huit étapes, chacune démontrable avant de passer à la suivante. Specs du jeu : `functional-specifications.md`, `game-model.md`, `technical-specifications.md`, `style-guide.md` de ce dossier.
+Eight steps, each one demonstrable before moving on to the next. Game specs: `functional-specifications.md`, `game-model.md`, `technical-specifications.md`, `style-guide.md` in this folder.
 
-Prérequis : specs du jeu validées, branche `game/fold` créée depuis `dev`.
+Prerequisites: game specs validated, branch `game/fold` created from `dev`.
 
-## 1. Logique pure
+## 1. Pure logic
 
-**Critère :** AC-01 à AC-08 couverts par des tests ; `vitest run` passe.
+**Criterion:** AC-01 to AC-08 covered by tests; `vitest run` passes.
 
-**Statut :** fait.
+**Status:** done.
 
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 1 de specs/fold/BUILD-PLAN.md : logique pure de Fold.
+Implement step 1 of specs/fold/BUILD-PLAN.md: pure logic of Fold.
 
-Crée src/games/fold/logic/ (types.ts, level-parser.ts, sheet.ts, fold.ts) en suivant
-specs/fold/game-model.md et les règles de specs/fold/functional-specifications.md.
+Create src/games/fold/logic/ (types.ts, level-parser.ts, sheet.ts, fold.ts) following
+specs/fold/game-model.md and the rules of specs/fold/functional-specifications.md.
 
-Écris les tests de AC-01 à AC-08 (noms préfixés par l'identifiant du critère). AC-08 s'appuie
-sur la progression commune (src/games/shell/progress.ts). Pas de rendu à cette étape.
+Write the tests of AC-01 to AC-08 (names prefixed with the criterion identifier). AC-08 relies
+on the shared progression (src/games/shell/progress.ts). No rendering at this step.
 
-Critère de fin : vitest run passe.
-```
-
-## 2. Niveaux et solveur
-
-**Critère :** AC-09 passe pour les 20 niveaux, en moins de 10 secondes.
-
-**Statut :** fait.
-
-**Prompt :**
-```
-Implémente l'étape 2 de specs/fold/BUILD-PLAN.md : solveur et niveaux de Fold.
-
-Crée src/games/fold/logic/solver.ts (voir "Solveur" dans specs/fold/game-model.md) et
-src/games/fold/levels/levels.ts. Conçois 20 niveaux selon "Progression" dans
-specs/fold/functional-specifications.md. Utilise le solveur pour calculer le par et vérifier
-que chaque niveau n'a pas de solution triviale au regard de sa place dans la série. Propose-moi
-des critères de non-trivialité avant de concevoir les niveaux, et consigne ceux retenus dans
-"Points tranchés à l'implémentation" (specs/fold/technical-specifications.md).
-
-Écris le test AC-09 (toutes les "Contraintes de validation" de game-model.md).
-
-Présente-moi la liste des niveaux (id, mécaniques, par) avant de conclure.
-
-Critère de fin : vitest run passe, le test AC-09 prend moins de 10 secondes.
+Done when: vitest run passes.
 ```
 
-## 3. Rendu de la feuille et de la carte modèle
+## 2. Levels and solver
 
-**Critère :** "Play" affiche le niveau 1, feuille et carte modèle, conforme à la charte ; AC-13 (hors ligne de pli, qui n'apparaît qu'à l'étape 4) et AC-14 vérifiés à la main.
+**Criterion:** AC-09 passes for the 20 levels, in less than 10 seconds.
 
-**Statut :** fait.
+**Status:** done.
 
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 3 de specs/fold/BUILD-PLAN.md : rendu de Fold.
+Implement step 2 of specs/fold/BUILD-PLAN.md: solver and levels of Fold.
 
-Crée src/games/fold/index.ts (GameDefinition), render/board.ts et fold.css, en suivant
-"Rendu" dans specs/fold/technical-specifications.md et specs/fold/style-guide.md (palette,
-motifs des encres, découpes, épingles, carte modèle). Crée le fichier de contenu minimal
-(src/content/games/fold.en.md et .fr.md) et une couverture provisoire.
+Create src/games/fold/logic/solver.ts (see "Solver" in specs/fold/game-model.md) and
+src/games/fold/levels/levels.ts. Design 20 levels according to "Progression" in
+specs/fold/functional-specifications.md. Use the solver to compute the par and check
+that no level has a trivial solution given its place in the series. Propose
+non-triviality criteria to me before designing the levels, and record the ones chosen in
+"Implementation decisions" (specs/fold/technical-specifications.md).
 
-Pas encore de contrôles ni d'animations.
+Write the AC-09 test (all the "Validation constraints" of game-model.md).
 
-Critère de fin : la page /fold/ affiche le niveau 1 avec sa carte modèle ; AC-13 et AC-14
-vérifiés dans le navigateur, avec une feuille de 6 × 6 qui utilise les quatre encres, des
-découpes et une épingle, en portrait et en paysage.
-```
+Show me the list of levels (id, mechanics, par) before wrapping up.
 
-## 4. Contrôles et animations
-
-**Critère :** AC-10, AC-11 et AC-12 vérifiés à la main, sur desktop et sur mobile ; la ligne de pli d'AC-13 vérifiée en niveaux de gris.
-
-**Statut :** fait.
-
-**Prompt :**
-```
-Implémente l'étape 4 de specs/fold/BUILD-PLAN.md : contrôles et animations de Fold.
-
-Crée src/games/fold/render/input.ts et render/animations.ts selon "Contrôles" et
-"Animations" dans specs/fold/technical-specifications.md (geste, aperçu, ligne de pli au
-clavier, rotation 3D du rabat). Déclare l'action "undo" dans la GameDefinition et gère son
-état. Ajoute les annonces de "Accessibilité" dans specs/fold/functional-specifications.md.
-
-Critère de fin : AC-10, AC-11 et AC-12 vérifiés dans le navigateur, desktop et mobile, y compris
-un pli qui déborde et un pli bloqué par une épingle.
+Done when: vitest run passes, the AC-09 test takes less than 10 seconds.
 ```
 
-## 5. Progression et résultats
+## 3. Rendering of the sheet and the goal card
 
-**Critère :** AC-15 vérifié à la main ; la progression survit à un rechargement ; la réinitialisation fonctionne.
+**Criterion:** "Play" shows level 1, sheet and goal card, consistent with the style guide; AC-13 (except the fold line, which only appears at step 4) and AC-14 checked by hand.
 
-**Statut :** fait.
+**Status:** done.
 
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 5 de specs/fold/BUILD-PLAN.md : progression et résultats de Fold.
+Implement step 3 of specs/fold/BUILD-PLAN.md: rendering of Fold.
 
-Branche la progression commune (src/games/shell/progress.ts) : getLevels, statistiques du HUD,
-complete() avec le résultat et les messages de "Statistiques et résultats"
-(specs/fold/functional-specifications.md), sauvegarde FoldSave. Ajoute l'animation de
-victoire.
+Create src/games/fold/index.ts (GameDefinition), render/board.ts and fold.css, following
+"Rendering" in specs/fold/technical-specifications.md and specs/fold/style-guide.md (palette,
+ink patterns, cut-outs, pins, goal card). Create the minimal content file
+(src/content/games/fold.en.md and .fr.md) and a temporary cover.
 
-Critère de fin : AC-15 vérifié ; terminer un niveau déverrouille le suivant, y compris après
-rechargement ; la réinitialisation remet le sélecteur à zéro.
-```
+No controls or animations yet.
 
-## 6. Son
-
-**Critère :** chaque son se déclenche au bon moment, respecte le réglage "Son" et se coupe en pause.
-
-**Statut :** fait.
-
-**Prompt :**
-```
-Implémente l'étape 6 de specs/fold/BUILD-PLAN.md : sons de Fold.
-
-Crée src/games/fold/render/sounds.ts selon "Son" (specs/fold/technical-specifications.md)
-et "Sons" (style-guide.md), connecté à context.audio.output().
-
-Critère de fin : chaque son se déclenche au bon moment ; couper le son les coupe tous ; aucun
-son pendant la pause.
+Done when: the /fold/ page shows level 1 with its goal card; AC-13 and AC-14
+checked in the browser, with a 6 × 6 sheet that uses all four inks, cut-outs
+and a pin, in portrait and in landscape.
 ```
 
-## 7. Fiche du jeu et finitions
+## 4. Controls and animations
 
-**Critère :** tous les critères [manuel] revérifiés sur un téléphone réel.
+**Criterion:** AC-10, AC-11 and AC-12 checked by hand, on desktop and on mobile; the fold line of AC-13 checked in grayscale.
 
-**Statut :** fait.
+**Status:** done.
 
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 7 de specs/fold/BUILD-PLAN.md : fiche et finitions de Fold.
+Implement step 4 of specs/fold/BUILD-PLAN.md: controls and animations of Fold.
 
-Finalise src/content/games/fold.en.md et .fr.md ("Textes" dans
-specs/fold/functional-specifications.md), les textes de src/games/fold/i18n/, et la
-couverture public/covers/fold.webp ("Couverture" dans specs/fold/style-guide.md).
+Create src/games/fold/render/input.ts and render/animations.ts according to "Controls" and
+"Animations" in specs/fold/technical-specifications.md (gesture, preview, keyboard fold
+line, 3D rotation of the flap). Declare the "undo" action in the GameDefinition and manage its
+state. Add the announcements of "Accessibility" in specs/fold/functional-specifications.md.
 
-Repasse sur tous les critères [manuel] (AC-10 à AC-15) sur desktop et sur un téléphone, et
-liste-moi ce qui reste à corriger.
-
-Critère de fin : tous les critères d'acceptation sont vérifiés.
+Done when: AC-10, AC-11 and AC-12 checked in the browser, desktop and mobile, including
+a fold that overflows and a fold blocked by a pin.
 ```
 
-## 8. Fusion sur `dev`
+## 5. Progression and results
 
-Relecture de cohérence de l'ensemble des specs (voir "Avant chaque commit" dans `CLAUDE.md`), mise à jour de "Points tranchés à l'implémentation", ajout de Fold aux crédits de "About" s'il utilise des assets tiers (aucun prévu), fusion de `game/fold` sur `dev`. Le jeu est publié à la prochaine fusion de `dev` sur `main`.
+**Criterion:** AC-15 checked by hand; progression survives a reload; the reset works.
 
-**Statut :** fait.
+**Status:** done.
+
+**Prompt:**
+```
+Implement step 5 of specs/fold/BUILD-PLAN.md: progression and results of Fold.
+
+Wire up the shared progression (src/games/shell/progress.ts): getLevels, HUD statistics,
+complete() with the result and the messages of "Statistics and results"
+(specs/fold/functional-specifications.md), FoldSave save. Add the victory
+animation.
+
+Done when: AC-15 checked; completing a level unlocks the next one, including after
+a reload; the reset clears the selector.
+```
+
+## 6. Sound
+
+**Criterion:** each sound plays at the right moment, respects the "Sound" setting and stops during pause.
+
+**Status:** done.
+
+**Prompt:**
+```
+Implement step 6 of specs/fold/BUILD-PLAN.md: sounds of Fold.
+
+Create src/games/fold/render/sounds.ts according to "Sound" (specs/fold/technical-specifications.md)
+and "Sounds" (style-guide.md), connected to context.audio.output().
+
+Done when: each sound plays at the right moment; muting the sound mutes them all; no
+sound during pause.
+```
+
+## 7. Game entry and finishing touches
+
+**Criterion:** all [manual] criteria rechecked on a real phone.
+
+**Status:** done.
+
+**Prompt:**
+```
+Implement step 7 of specs/fold/BUILD-PLAN.md: game entry and finishing touches of Fold.
+
+Finalize src/content/games/fold.en.md and .fr.md ("Texts" in
+specs/fold/functional-specifications.md), the texts of src/games/fold/i18n/, and the
+cover public/covers/fold.webp ("Cover" in specs/fold/style-guide.md).
+
+Go over all the [manual] criteria (AC-10 to AC-15) on desktop and on a phone, and
+list for me what remains to be fixed.
+
+Done when: all acceptance criteria are checked.
+```
+
+## 8. Merge into `dev`
+
+Consistency review of all the specs (see "Before each commit" in `CLAUDE.md`), update of "Implementation decisions", addition of Fold to the credits of "About" if it uses third-party assets (none planned), merge of `game/fold` into `dev`. The game is published at the next merge of `dev` into `main`.
+
+**Status:** done.

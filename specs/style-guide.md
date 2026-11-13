@@ -1,246 +1,246 @@
-# Charte graphique
+# Style guide
 
 ## Direction
 
-Un lanceur de jeux moderne, en thème sombre unique. Fond profond, cartes de jeu mises en valeur, une couleur d'accent vive pour le focus et les actions, retours visuels marqués au survol et au focus (légère élévation, liseré lumineux). Le chrome du site reste sobre pour laisser la vedette à la direction artistique de chaque jeu, qui peut aller du puzzle épuré au pixel art.
+A modern game launcher, with a single dark theme. Deep background, highlighted game cards, a vivid accent color for focus and actions, strong visual feedback on hover and focus (slight elevation, glowing outline). The site chrome stays understated to leave the spotlight to the art direction of each game, which can range from a clean puzzle to pixel art.
 
-Cette charte s'applique au chrome du site et à l'interface commune des jeux. L'aire de jeu a sa propre direction artistique, définie dans le `style-guide.md` du jeu (voir "Ce qu'un jeu peut redéfinir").
+This style guide applies to the site chrome and to the shared game interface. The play area has its own art direction, defined in the game's `style-guide.md` (see "What a game can override").
 
-## Couleurs
+## Colors
 
-Tokens déclarés dans `src/styles/tokens.css`. Contrastes calculés selon WCAG 2.2, sur `--color-bg` sauf mention contraire.
+Tokens declared in `src/styles/tokens.css`. Contrasts computed according to WCAG 2.2, on `--color-bg` unless stated otherwise.
 
 ### Surfaces
 
-| Token | Valeur | Usage |
+| Token | Value | Usage |
 |---|---|---|
-| `--color-bg` | `#0B0F17` | Fond de page et de l'aire de jeu. |
-| `--color-surface` | `#131A26` | Tuiles, pied de page, HUD. |
-| `--color-surface-raised` | `#1B2433` | Panneaux, boutons de niveau, éléments survolés. |
-| `--color-border` | `#2B3648` | Bordures et séparateurs, décoratifs uniquement. |
-| `--color-scrim` | `rgb(6 9 14 / 0.72)` | Voile derrière les panneaux de pause et de fin. |
+| `--color-bg` | `#0B0F17` | Background of the page and of the play area. |
+| `--color-surface` | `#131A26` | Tiles, footer, HUD. |
+| `--color-surface-raised` | `#1B2433` | Panels, level buttons, hovered elements. |
+| `--color-border` | `#2B3648` | Borders and separators, decorative only. |
+| `--color-scrim` | `rgb(6 9 14 / 0.72)` | Scrim behind the pause and end panels. |
 
-### Texte
+### Text
 
-| Token | Valeur | Contraste | Usage |
+| Token | Value | Contrast | Usage |
 |---|---|---|---|
-| `--color-text` | `#E9EEF6` | 16,5:1 | Texte principal, titres. |
-| `--color-text-muted` | `#9BA7BA` | 7,9:1 (6,4:1 sur `surface-raised`) | Texte secondaire, libellés, pied de page. |
+| `--color-text` | `#E9EEF6` | 16.5:1 | Main text, headings. |
+| `--color-text-muted` | `#9BA7BA` | 7.9:1 (6.4:1 on `surface-raised`) | Secondary text, labels, footer. |
 
-### Accents et états
+### Accents and states
 
-| Token | Valeur | Contraste | Usage |
+| Token | Value | Contrast | Usage |
 |---|---|---|---|
-| `--color-accent` | `#3BD9F5` | 11,4:1 | Action principale, liens, focus, prochain niveau à jouer, marque d'un niveau en cours. |
-| `--color-accent-hover` | `#7BE7FA` | | Survol de l'action principale. |
-| `--color-on-accent` | `#06121A` | 11,2:1 sur `accent` | Texte sur fond d'accent. |
-| `--color-highlight` | `#FF5FA2` | 6,8:1 | Mise en valeur ponctuelle : résultat parfait, étoile. Jamais pour une action. |
-| `--color-success` | `#5EE08F` | 11,5:1 | Niveau terminé, confirmation. |
-| `--color-warning` | `#FFC857` | 12,5:1 | Avertissement. |
-| `--color-danger` | `#FF6B6B` | 6,9:1 | Action destructrice (réinitialiser la progression). |
+| `--color-accent` | `#3BD9F5` | 11.4:1 | Primary action, links, focus, next level to play, mark of a level in progress. |
+| `--color-accent-hover` | `#7BE7FA` | | Hover of the primary action. |
+| `--color-on-accent` | `#06121A` | 11.2:1 on `accent` | Text on an accent background. |
+| `--color-highlight` | `#FF5FA2` | 6.8:1 | Occasional emphasis: perfect result, star. Never for an action. |
+| `--color-success` | `#5EE08F` | 11.5:1 | Level completed, confirmation. |
+| `--color-warning` | `#FFC857` | 12.5:1 | Warning. |
+| `--color-danger` | `#FF6B6B` | 6.9:1 | Destructive action (reset the progression). |
 
-### Lueurs
+### Glows
 
-| Token | Valeur | Usage |
+| Token | Value | Usage |
 |---|---|---|
-| `--glow-accent` | `0 0 0 1px var(--color-accent), 0 0 20px rgb(59 217 245 / 0.35)` | Survol et focus des tuiles, prochain niveau à jouer. |
-| `--glow-highlight` | `0 0 0 1px var(--color-highlight), 0 0 20px rgb(255 95 162 / 0.35)` | Niveau `perfect`, panneau de résultat parfait. |
+| `--glow-accent` | `0 0 0 1px var(--color-accent), 0 0 20px rgb(59 217 245 / 0.35)` | Hover and focus of tiles, next level to play. |
+| `--glow-highlight` | `0 0 0 1px var(--color-highlight), 0 0 20px rgb(255 95 162 / 0.35)` | `perfect` level, perfect result panel. |
 
-## Typographie
+## Typography
 
-| Rôle | Police | Graisse | Particularités |
+| Role | Font | Weight | Specifics |
 |---|---|---|---|
-| Titres, logo, boutons, HUD, badges | Chakra Petch | 600, 700 | Lettrage légèrement espacé (`0.02em`) ; libellés courts en capitales espacées (`0.08em`). |
-| Texte courant, descriptions, règles | Inter | 400 à 600 | |
-| Chiffres du HUD et des résultats | Chakra Petch | 700 | `font-variant-numeric: tabular-nums`, pour que les compteurs ne bougent pas. |
+| Headings, logo, buttons, HUD, badges | Chakra Petch | 600, 700 | Slightly spaced lettering (`0.02em`); short labels in spaced capitals (`0.08em`). |
+| Body text, descriptions, rules | Inter | 400 to 600 | |
+| Numbers of the HUD and of the results | Chakra Petch | 700 | `font-variant-numeric: tabular-nums`, so that counters do not shift. |
 
-Échelle (`--font-size-*`) : `xs` 0.75rem, `sm` 0.875rem, `base` 1rem, `lg` 1.25rem, `xl` 1.5rem, `2xl` 2rem, `3xl` 2.75rem.
+Scale (`--font-size-*`): `xs` 0.75rem, `sm` 0.875rem, `base` 1rem, `lg` 1.25rem, `xl` 1.5rem, `2xl` 2rem, `3xl` 2.75rem.
 
-- Interlignage : 1.6 pour le texte, 1.15 pour les titres.
-- Longueur de ligne du texte courant : 68 caractères au plus.
-- Titre de page (`h1`) : `2xl` sur mobile, `3xl` à partir de 640 px.
+- Line height: 1.6 for text, 1.15 for headings.
+- Line length of body text: 68 characters at most.
+- Page title (`h1`): `2xl` on mobile, `3xl` from 640 px.
 
-## Espacements, grille et responsive
+## Spacing, grid and responsive
 
-- Espacements (`--space-*`), base 4 px : `1` 4px, `2` 8px, `3` 12px, `4` 16px, `5` 24px, `6` 32px, `7` 48px, `8` 64px.
-- Rayons : `--radius-sm` 6px (badges), `--radius-md` 10px (boutons), `--radius-lg` 16px (tuiles, panneaux).
-- Points de rupture : 640px et 1024px. Conception mobile first.
-- Conteneur : largeur maximale 1200px, marges latérales de `--space-4` sur mobile, `--space-5` à partir de 640px, `--space-6` à partir de 1024px.
-- Zones de sécurité (encoches, barre d'accueil) respectées avec `env(safe-area-inset-*)`, en particulier pour le pied de page, le HUD et l'aire de jeu.
+- Spacing (`--space-*`), base 4 px: `1` 4px, `2` 8px, `3` 12px, `4` 16px, `5` 24px, `6` 32px, `7` 48px, `8` 64px.
+- Radii: `--radius-sm` 6px (badges), `--radius-md` 10px (buttons), `--radius-lg` 16px (tiles, panels).
+- Breakpoints: 640px and 1024px. Mobile-first design.
+- Container: maximum width 1200px, side margins of `--space-4` on mobile, `--space-5` from 640px, `--space-6` from 1024px.
+- Safe areas (notches, home bar) respected with `env(safe-area-inset-*)`, in particular for the footer, the HUD and the play area.
 
-### Couches (`z-index`)
+### Layers (`z-index`)
 
-| Couche | Valeur | Contenu |
+| Layer | Value | Content |
 |---|---|---|
-| Contenu | 0 | Pages. |
-| Chrome | 10 | En-tête et pied de page, hors partie. |
-| Partie | 100 | Aire de jeu et HUD en mode "en partie". |
-| Panneaux | 200 | Voile et panneaux (pause, fin de niveau, confirmation). |
-| Chrome en pause | 300 | En-tête et pied de page réaffichés pendant la pause et la fin de niveau. |
+| Content | 0 | Pages. |
+| Chrome | 10 | Header and footer, outside a play session. |
+| Play session | 100 | Play area and HUD in "in-game" mode. |
+| Panels | 200 | Scrim and panels (pause, end of level, confirmation). |
+| Chrome on pause | 300 | Header and footer shown again during pause and end of level. |
 
 ## Animations
 
-| Token | Valeur | Usage |
+| Token | Value | Usage |
 |---|---|---|
-| `--duration-fast` | 120ms | Survols, changements d'état des boutons. |
-| `--duration-base` | 200ms | Apparition des panneaux, transitions de mode. |
-| `--duration-slow` | 320ms | Mise en valeur d'un résultat. |
-| `--ease-out` | `cubic-bezier(0.2, 0.8, 0.2, 1)` | Apparitions, élévations. |
-| `--ease-in-out` | `cubic-bezier(0.6, 0, 0.4, 1)` | Déplacements. |
+| `--duration-fast` | 120ms | Hovers, button state changes. |
+| `--duration-base` | 200ms | Appearance of panels, mode transitions. |
+| `--duration-slow` | 320ms | Emphasis of a result. |
+| `--ease-out` | `cubic-bezier(0.2, 0.8, 0.2, 1)` | Appearances, elevations. |
+| `--ease-in-out` | `cubic-bezier(0.6, 0, 0.4, 1)` | Movements. |
 
-En mouvement réduit : plus de translation ni de mise à l'échelle, seules les transitions d'opacité sont conservées, en `--duration-fast`.
+In reduced motion: no more translation or scaling, only opacity transitions are kept, in `--duration-fast`.
 
-## Composants du site
+## Site components
 
-### En-tête
+### Header
 
-- Hauteur 56px (64px à partir de 1024px), fond `--color-bg`, bordure basse `--color-border`, collant en haut de page.
-- À gauche, le logo-texte : "play" en `--color-accent` suivi de ".heubes.io" en `--color-text-muted`, Chakra Petch 700, `lg`. Lien vers l'accueil de la langue courante.
-- En pause et en fin de niveau (voir "Modes de la page" dans `game-page.md`), le logo est suivi du nom du jeu : séparateur "/" en `--color-text-muted`, puis le titre en `--color-text`, même police que le logo, en texte simple (pas un lien). Le sélecteur de langue est alors masqué, ce qui laisse la place au titre dès 320px ; un titre trop long reste tronqué avec une ellipse.
-- À droite, le sélecteur de langue : deux boutons texte "EN" et "FR" en Chakra Petch 600 `sm`. La langue courante est en `--color-accent`, soulignée, avec `aria-current="true"` ; l'autre en `--color-text-muted`, `--color-text` au survol. Pas de drapeaux.
-- Lien d'évitement : premier élément focalisable de la page, "Skip to content" / "Aller au contenu", vers `#main`. Hors de l'écran tant qu'il n'a pas le focus ; au focus, il apparaît par-dessus l'en-tête, aligné sur la marge du conteneur, avec l'apparence d'un bouton principal. Il est dans l'en-tête, donc masqué avec lui pendant une partie.
+- Height 56px (64px from 1024px), background `--color-bg`, bottom border `--color-border`, sticky at the top of the page.
+- On the left, the text logo: "play" in `--color-accent` followed by ".heubes.io" in `--color-text-muted`, Chakra Petch 700, `lg`. Link to the home page of the current language.
+- On pause and at the end of a level (see "Page modes" in `game-page.md`), the logo is followed by the name of the game: separator "/" in `--color-text-muted`, then the title in `--color-text`, same font as the logo, as plain text (not a link). The language selector is then hidden, which leaves room for the title from 320px; a title that is too long stays truncated with an ellipsis.
+- On the right, the language selector: two text buttons "EN" and "FR" in Chakra Petch 600 `sm`. The current language is in `--color-accent`, underlined, with `aria-current="true"`; the other one in `--color-text-muted`, `--color-text` on hover. No flags.
+- Skip link: first focusable element of the page, "Skip to content" / "Aller au contenu" (French), to `#main`. Off screen as long as it does not have focus; on focus, it appears over the header, aligned with the container margin, with the look of a primary button. It is in the header, so hidden with it during a play session.
 
-### Pied de page
+### Footer
 
-- Fixe en bas de l'écran, sur toutes les pages, sauf pendant une partie (voir `game-page.md`).
-- Hauteur 40px plus la zone de sécurité basse, fond `--color-surface`, bordure haute `--color-border`, texte `sm` en `--color-text-muted`, centré. Sous 640px, texte `xs` et séparateurs resserrés (`--space-1`), pour que le contenu tienne sur une ligne dès 320px de large.
-- Contenu, séparé par des points médians : "License" (lien vers la section licences de "About"), "About" (lien vers "About"), "Created by Christophe Heubès" (lien vers https://christophe.heubes.org/, ouvert dans un nouvel onglet comme tout lien externe, voir "Navigation" dans `functional-specifications.md`). En français : "Licence", "À propos", "Créé par Christophe Heubès".
-- Les liens passent en `--color-text` au survol et au focus.
-- Le corps de la page a une marge basse égale à la hauteur du pied de page, pour que rien ne soit masqué dessous.
+- Fixed at the bottom of the screen, on all pages, except during a play session (see `game-page.md`).
+- Height 40px plus the bottom safe area, background `--color-surface`, top border `--color-border`, `sm` text in `--color-text-muted`, centered. Below 640px, `xs` text and tighter separators (`--space-1`), so that the content fits on one line from 320px wide.
+- Content, separated by middle dots: "License" (link to the licenses section of "About"), "About" (link to "About"), "Created by Christophe Heubès" (link to https://christophe.heubes.org/, opened in a new tab like any external link, see "Navigation" in `functional-specifications.md`). In French: "Licence", "À propos", "Créé par Christophe Heubès".
+- Links turn `--color-text` on hover and focus.
+- The page body has a bottom margin equal to the footer height, so that nothing is hidden beneath it.
 
-### Boutons
+### Buttons
 
-| Variante | Apparence | Usage |
+| Variant | Appearance | Usage |
 |---|---|---|
-| Principal | Fond `--color-accent`, texte `--color-on-accent`, Chakra Petch 600 en capitales, hauteur 48px, `--radius-md`. Survol : `--color-accent-hover` et `--glow-accent`. | Une seule action principale par écran ("Play", "Next level"). |
-| Secondaire | Fond transparent, bordure `--color-border`, texte `--color-text`. Survol : bordure `--color-accent`. | Actions alternatives ("Replay", "Levels"). |
-| Icône | Carré de 44px, icône de 24px en `--color-text-muted`. Survol : fond `--color-surface-raised`, icône `--color-text`. Nom accessible et infobulle obligatoires. | HUD. |
-| Danger | Comme le secondaire, texte et bordure en `--color-danger`. Survol : fond `--color-danger`, texte `--color-bg` (6,9:1). | Réinitialiser la progression. |
+| Primary | Background `--color-accent`, text `--color-on-accent`, Chakra Petch 600 in capitals, height 48px, `--radius-md`. Hover: `--color-accent-hover` and `--glow-accent`. | A single primary action per screen ("Play", "Next level"). |
+| Secondary | Transparent background, border `--color-border`, text `--color-text`. Hover: border `--color-accent`. | Alternative actions ("Replay", "Levels"). |
+| Icon | 44px square, 24px icon in `--color-text-muted`. Hover: background `--color-surface-raised`, icon `--color-text`. Accessible name and tooltip mandatory. | HUD. |
+| Danger | Like the secondary one, text and border in `--color-danger`. Hover: background `--color-danger`, text `--color-bg` (6.9:1). | Reset the progression. |
 
-Désactivé : opacité 0.4, pas de survol.
+Disabled: opacity 0.4, no hover.
 
-Chargement : l'icône du bouton est remplacée par un anneau de 20px qui tourne (un tour en 800ms), le libellé reste affiché, avec `aria-busy="true"`. En mouvement réduit, l'anneau ne tourne plus et pulse en opacité.
+Loading: the button's icon is replaced by a 20px spinning ring (one turn in 800ms), the label stays displayed, with `aria-busy="true"`. In reduced motion, the ring no longer spins and pulses in opacity.
 
 ### Focus
 
-Contour de 2px en `--color-accent`, décalé de 2px, sur tous les éléments interactifs (`:focus-visible`). Exception : l'aire de jeu elle-même n'affiche pas de contour ; le jeu matérialise le focus par son propre curseur ou sa propre sélection.
+2px outline in `--color-accent`, offset by 2px, on all interactive elements (`:focus-visible`). Exception: the play area itself shows no outline; the game materializes focus through its own cursor or its own selection.
 
-### Badge de genre
+### Genre badge
 
-Chakra Petch 600 `xs` en capitales espacées, texte `--color-text-muted`, bordure 1px `--color-border`, `--radius-sm`, marges internes 2px × 8px. Même apparence pour tous les genres.
+Chakra Petch 600 `xs` in spaced capitals, text `--color-text-muted`, 1px border `--color-border`, `--radius-sm`, padding 2px × 8px. Same appearance for all genres.
 
-### Tuiles (catalogue)
+### Tiles (catalog)
 
-- Fond `--color-surface`, bordure 1px `--color-border`, `--radius-lg`, coins de l'image arrondis avec la tuile.
-- Couverture en 16:9 en haut, puis, avec des marges de `--space-4` : titre (Chakra Petch 700 `xl`), accroche (Inter `sm`, `--color-text-muted`), badge de genre.
-- Toute la tuile est un lien. Survol et focus : élévation de 4px, bordure `--color-accent`, `--glow-accent`, transition en `--duration-fast`.
-- Grille : une colonne, deux à partir de 640px, trois à partir de 1024px, espacement `--space-5`.
+- Background `--color-surface`, 1px border `--color-border`, `--radius-lg`, image corners rounded with the tile.
+- 16:9 cover at the top, then, with `--space-4` margins: title (Chakra Petch 700 `xl`), tagline (Inter `sm`, `--color-text-muted`), genre badge.
+- The whole tile is a link. Hover and focus: 4px elevation, border `--color-accent`, `--glow-accent`, transition in `--duration-fast`.
+- Grid: one column, two from 640px, three from 1024px, gap `--space-5`.
 
-### Règles et contrôles (page de jeu)
+### Rules and controls (game page)
 
-- Sections des règles (`h2`) : Chakra Petch 700 `xl`, espacement `--space-5` entre sections. Texte Inter `base`, 68 caractères au plus par ligne.
-- Tableau des contrôles : largeur 100 %, 68 caractères au plus, texte `sm`, sans défilement horizontal. Libellés de colonnes en Chakra Petch 600 `xs`, capitales espacées, `--color-text-muted`.
-  - Sous 640px, une fiche par action, les fiches séparées par une bordure 1px `--color-border` et des marges internes verticales de `--space-3`. L'action en Inter 600, puis une ligne par colonne, espacées de `--space-2` : le libellé de la colonne à gauche, sur une largeur fixe de `--space-8` + `--space-4`, puis le contrôle, en retrait de `--space-3`, dont les lignes suivantes restent alignées sous la première. La ligne d'en-têtes n'est pas affichée.
-  - À partir de 640px, un tableau : ligne d'en-têtes, lignes séparées par une bordure 1px `--color-border`, cellules avec des marges internes de `--space-3` × `--space-4`.
-- Touches (code en ligne du Markdown, `` `Espace` ``) : Chakra Petch 600 `sm`, fond `--color-surface-raised`, bordure 1px `--color-border`, `--radius-sm`, marges internes 2px × 6px, sans retour à la ligne à l'intérieur d'une touche.
+- Rules sections (`h2`): Chakra Petch 700 `xl`, `--space-5` spacing between sections. Inter `base` text, 68 characters at most per line.
+- Controls table: width 100%, 68 characters at most, `sm` text, without horizontal scrolling. Column labels in Chakra Petch 600 `xs`, spaced capitals, `--color-text-muted`.
+  - Below 640px, one card per action, the cards separated by a 1px `--color-border` border and vertical padding of `--space-3`. The action in Inter 600, then one line per column, spaced by `--space-2`: the column label on the left, over a fixed width of `--space-8` + `--space-4`, then the control, indented by `--space-3`, whose following lines stay aligned under the first one. The header row is not displayed.
+  - From 640px, a table: header row, rows separated by a 1px `--color-border` border, cells with padding of `--space-3` × `--space-4`.
+- Keys (Markdown inline code, `` `Space` ``): Chakra Petch 600 `sm`, background `--color-surface-raised`, 1px border `--color-border`, `--radius-sm`, padding 2px × 6px, with no line break inside a key.
 
-## Interface commune des jeux
+## Shared game interface
 
-Composants de `src/components/game-ui/`, utilisés par tous les jeux. Leur comportement est décrit dans `game-page.md`.
+Components of `src/components/game-ui/`, used by all games. Their behavior is described in `game-page.md`.
 
 ### HUD
 
-- Barre en haut de l'écran pendant la partie, hauteur 56px plus la zone de sécurité haute, fond `--color-surface` à 85 % d'opacité avec flou d'arrière-plan, bordure basse `--color-border`.
-- À gauche : bouton pause, puis libellé du niveau (Chakra Petch 600 `base`).
-- Au centre : statistiques du jeu, chacune avec un libellé (`xs`, capitales, `--color-text-muted`) au-dessus de sa valeur (Chakra Petch 700 `lg`, chiffres tabulaires).
-- À droite : actions du jeu (ex. annuler), recommencer, son, plein écran (si disponible).
-- Sous 640px, le libellé du niveau est masqué s'il manque de place ; les statistiques et les boutons restent visibles.
+- Bar at the top of the screen during the play session, height 56px plus the top safe area, background `--color-surface` at 85% opacity with background blur, bottom border `--color-border`.
+- On the left: pause button, then level label (Chakra Petch 600 `base`).
+- In the center: game statistics, each with a label (`xs`, capitals, `--color-text-muted`) above its value (Chakra Petch 700 `lg`, tabular numbers).
+- On the right: game actions (e.g. undo), restart, sound, fullscreen (if available).
+- Below 640px, the level label is hidden if space runs short; the statistics and the buttons stay visible.
 
-### Aire de jeu
+### Play area
 
-Occupe toute la hauteur sous le HUD, fond `--color-bg` par défaut. Le jeu y centre son contenu et peut redéfinir le fond.
+Takes up the whole height below the HUD, background `--color-bg` by default. The game centers its content in it and can override the background.
 
-### Panneaux (pause, fin de niveau, confirmation)
+### Panels (pause, end of level, confirmation)
 
-- Voile `--color-scrim` sur l'aire de jeu, panneau centré : fond `--color-surface-raised`, `--radius-lg`, largeur maximale 400px, marges internes `--space-6`.
-- Titre en Chakra Petch 700 `2xl`, suivi en pause et en fin de niveau du libellé du niveau (Chakra Petch 600 `base`, `--color-text-muted`), puis statistiques sous forme de liste libellé / valeur, puis les boutons empilés sur toute la largeur (le principal en premier).
-- Apparition : fondu et mise à l'échelle de 0.96 à 1 en `--duration-base`.
-- Niveau en échec : même panneau, sans icône ni lueur.
-- Résultat parfait : icône étoile en `--color-highlight` au-dessus du titre, `--glow-highlight` sur le panneau, mise en valeur en `--duration-slow`.
+- `--color-scrim` scrim over the play area, centered panel: background `--color-surface-raised`, `--radius-lg`, maximum width 400px, padding `--space-6`.
+- Title in Chakra Petch 700 `2xl`, followed on pause and at the end of a level by the level label (Chakra Petch 600 `base`, `--color-text-muted`), then statistics as a label / value list, then the buttons stacked at full width (the primary one first).
+- Appearance: fade and scale from 0.96 to 1 in `--duration-base`.
+- Failed level: same panel, without icon or glow.
+- Perfect result: star icon in `--color-highlight` above the title, `--glow-highlight` on the panel, emphasis in `--duration-slow`.
 
-### Sélecteur de niveaux
+### Level selector
 
-- Grille de boutons carrés de 64px (56px sous 640px), espacement `--space-3`, numéro du niveau en Chakra Petch 700 `lg`.
+- Grid of 64px square buttons (56px below 640px), gap `--space-3`, level number in Chakra Petch 700 `lg`.
 
-| Statut | Apparence |
+| Status | Appearance |
 |---|---|
-| `locked` | Fond `--color-surface`, numéro en `--color-text-muted` remplacé par une icône cadenas, désactivé. |
-| `available` | Fond `--color-surface-raised`, bordure `--color-border`. |
-| `completed` | Comme `available`, avec une petite coche en `--color-success` dans le coin supérieur droit. |
-| `perfect` | Comme `available`, avec une petite étoile en `--color-highlight` dans le coin supérieur droit et une bordure `--color-highlight`. |
+| `locked` | Background `--color-surface`, number in `--color-text-muted` replaced by a padlock icon, disabled. |
+| `available` | Background `--color-surface-raised`, border `--color-border`. |
+| `completed` | Like `available`, with a small check mark in `--color-success` in the top right corner. |
+| `perfect` | Like `available`, with a small star in `--color-highlight` in the top right corner and a `--color-highlight` border. |
 
-- Un niveau en cours (voir "Reprise d'un niveau" dans `game-page.md`) porte en plus une petite icône `play` en `--color-accent` dans le coin inférieur droit.
-- Le premier niveau `available` (le prochain à jouer) porte `--glow-accent`.
-- Le statut est aussi donné dans le nom accessible du bouton ("Level 4, completed").
-- Variante de la page 404 (voir `not-found-page.md`) : mêmes cases, décoratives et non interactives. Le niveau 404 garde son numéro, en `--color-text-muted` sur fond `--color-surface`, avec une petite icône cadenas en `--color-text-muted` dans le coin supérieur droit, et porte `--glow-accent`. Les autres niveaux suivent le tableau des statuts.
+- A level in progress (see "Level resume" in `game-page.md`) also carries a small `play` icon in `--color-accent` in the bottom right corner.
+- The first `available` level (the next one to play) carries `--glow-accent`.
+- The status is also given in the button's accessible name ("Level 4, completed").
+- 404 page variant (see `not-found-page.md`): same cells, decorative and non-interactive. Level 404 keeps its number, in `--color-text-muted` on a `--color-surface` background, with a small padlock icon in `--color-text-muted` in the top right corner, and carries `--glow-accent`. The other levels follow the status table.
 
-### Invite d'orientation
+### Orientation prompt
 
-Panneau plein écran, icône d'appareil qui pivote et message court, pour les jeux qui imposent une orientation (voir `functional-specifications.md`).
+Fullscreen panel, a device icon that rotates and a short message, for games that impose an orientation (see `functional-specifications.md`).
 
-## Ce qu'un jeu peut redéfinir
+## What a game can override
 
-Le `style-guide.md` d'un jeu définit librement, dans l'aire de jeu uniquement :
+A game's `style-guide.md` freely defines, in the play area only:
 
-- sa palette, déclarée en custom properties sur `.game-<slug>` ;
-- ses formes, sprites, décors, effets et animations ;
-- ses polices d'affichage, si elles sont hébergées par le site et sous licence compatible ;
-- ses sons.
+- its palette, declared as custom properties on `.game-<slug>`;
+- its shapes, sprites, scenery, effects and animations;
+- its display fonts, if they are hosted by the site and under a compatible license;
+- its sounds.
 
-Il ne redéfinit pas le chrome du site, le HUD, les panneaux, le sélecteur de niveaux ni les boutons. S'il a besoin d'une variante de ces composants, elle est d'abord ajoutée à ce fichier.
+It does not override the site chrome, the HUD, the panels, the level selector or the buttons. If it needs a variant of these components, the variant is first added to this file.
 
-Les éléments de jeu respectent les contrastes non textuels de WCAG (3:1 contre leur fond) et ne portent jamais une information par la couleur seule.
+Game elements respect the WCAG non-text contrasts (3:1 against their background) and never convey a piece of information by color alone.
 
 ## Images
 
-### Images de couverture
+### Cover images
 
-- `public/covers/<slug>.webp`, format 16:9, 1280 × 720 px, 120 Ko au plus.
-- Une illustration ou une capture mise en scène du jeu, sans texte incrusté (le titre est affiché par la tuile).
-- Lisible en petit : la tuile du catalogue l'affiche à environ 360px de large sur mobile.
+- `public/covers/<slug>.webp`, 16:9 format, 1280 × 720 px, 120 KB at most.
+- An illustration or a staged screenshot of the game, without embedded text (the title is displayed by the tile).
+- Readable at small size: the catalog tile displays it about 360px wide on mobile.
 
-### Image de partage par défaut
+### Default share image
 
-`public/og-image.png`, 1200 × 630 px, logo-texte du site sur `--color-bg`. Utilisée par l'accueil et "About".
+`public/og-image.png`, 1200 × 630 px, text logo of the site on `--color-bg`. Used by the home page and "About".
 
 ### Favicon
 
-- Motif : un "p" en `--color-accent`, dans l'esprit du "p" de Chakra Petch 700 du logo-texte (fût droit, panse rectangulaire aux angles droits chanfreinés), centré sur un carré `--color-bg` aux coins arrondis. Le tracé est vectorisé dans le fichier, sans dépendre de la police.
-- Fichiers dans `public/` :
-  - `favicon.svg` : la source, sur une grille de 32 unités ;
-  - `favicon.ico` : 16 et 32 px, pour les navigateurs qui demandent `/favicon.ico` d'eux-mêmes ;
-  - `apple-touch-icon.png` : 180 px, carré plein, sans coins arrondis ni transparence (iOS applique son propre masque).
-- `favicon.ico` et `apple-touch-icon.png` sont générés depuis `favicon.svg` par `scripts/generate-favicons.ts` (nécessite `rsvg-convert`, de librsvg), à relancer après toute modification du SVG.
-- Déclaré par `BaseLayout` sur toutes les pages. Pas de manifest : l'installation sur l'écran d'accueil est hors périmètre (voir `functional-specifications.md`).
+- Design: a "p" in `--color-accent`, in the spirit of the Chakra Petch 700 "p" of the text logo (straight stem, rectangular bowl with chamfered right angles), centered on a `--color-bg` square with rounded corners. The outline is vectorized in the file, without depending on the font.
+- Files in `public/`:
+  - `favicon.svg`: the source, on a 32-unit grid;
+  - `favicon.ico`: 16 and 32 px, for browsers that request `/favicon.ico` on their own;
+  - `apple-touch-icon.png`: 180 px, full square, without rounded corners or transparency (iOS applies its own mask).
+- `favicon.ico` and `apple-touch-icon.png` are generated from `favicon.svg` by `scripts/generate-favicons.ts` (requires `rsvg-convert`, from librsvg), to be run again after any change to the SVG.
+- Declared by `BaseLayout` on all pages. No manifest: installing to the home screen is out of scope (see `functional-specifications.md`).
 
-## Iconographie
+## Iconography
 
-Icônes Lucide (voir "Icônes" dans `technical-specifications.md`), trait de 2px, taille 24px dans les boutons, 16px dans les badges de statut. Liste initiale :
+Lucide icons (see "Icons" in `technical-specifications.md`), 2px stroke, size 24px in buttons, 16px in status badges. Initial list:
 
-| Icône Lucide | Usage |
+| Lucide icon | Usage |
 |---|---|
-| `play` | Bouton "Play", marque d'un niveau en cours. |
+| `play` | "Play" button, mark of a level in progress. |
 | `pause` | Pause (HUD). |
-| `rotate-ccw` | Recommencer le niveau. |
-| `undo-2` | Annuler un coup (action de jeu). |
-| `volume-2`, `volume-x` | Son activé, coupé. |
-| `maximize`, `minimize` | Entrer et sortir du plein écran. |
-| `layout-grid` | Retour au sélecteur de niveaux. |
-| `chevron-right` | Niveau suivant. |
-| `lock`, `check`, `star` | Statuts de niveau. |
-| `smartphone` | Invite d'orientation. |
-| `lightbulb` | Demander un indice (action de jeu, Coffer). |
-| `flame` | Voiler ou rallumer la lanterne (action de jeu, Lantern). |
-| `door-open` | Revenir à l'entrée de la salle (action de jeu, Lantern). |
+| `rotate-ccw` | Restart the level. |
+| `undo-2` | Undo a move (game action). |
+| `volume-2`, `volume-x` | Sound on, muted. |
+| `maximize`, `minimize` | Enter and exit fullscreen. |
+| `layout-grid` | Back to the level selector. |
+| `chevron-right` | Next level. |
+| `lock`, `check`, `star` | Level statuses. |
+| `smartphone` | Orientation prompt. |
+| `lightbulb` | Ask for a hint (game action, Coffer). |
+| `flame` | Veil or relight the lantern (game action, Lantern). |
+| `door-open` | Go back to the room's entrance (game action, Lantern). |
 
-Ajouter une icône impose de la déclarer d'abord dans ce tableau.
+Adding an icon requires declaring it first in this table.

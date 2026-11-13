@@ -6,7 +6,7 @@ import type { PathMeasures } from './solver';
 import { DIRECTIONS } from './types';
 import type { Cell, Level } from './types';
 
-// Difficulty criteria of "Points tranchés à l'implémentation" (technical-specifications.md).
+// Difficulty criteria of "Implementation decisions" (technical-specifications.md).
 interface Target {
   steps: [number, number];
   trip: [number, number];

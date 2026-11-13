@@ -1,99 +1,99 @@
-# Modèle de jeu : Fold
+# Game model: Fold
 
-Contrat de `src/games/fold/logic/`. Les règles sont définies dans `functional-specifications.md` ; ce fichier fixe leur représentation.
+Contract of `src/games/fold/logic/`. The rules are defined in `functional-specifications.md`; this file sets their representation.
 
-## Entités
+## Entities
 
-### Contenu d'une case
+### Square content
 
-`Ink` : `vermilion`, `indigo`, `ochre`, `green`. Une case de la feuille de départ est du papier nu, une encre ou une découpe. Une position de la face visible est du papier nu, une encre ou vide.
+`Ink`: `vermilion`, `indigo`, `ochre`, `green`. A square of the starting sheet is plain paper, an ink or a cut-out. A position of the visible face is plain paper, an ink or empty.
 
-Caractères d'encodage, communs à la feuille et au modèle :
+Encoding characters, shared by the sheet and the goal:
 
-| Caractère | Feuille de départ | Modèle |
+| Character | Starting sheet | Goal |
 |---|---|---|
-| `.` | Papier nu | Papier nu visible |
-| `v`, `i`, `o`, `g` | Encre vermillon, indigo, ocre, verte | Encre visible |
-| `_` | Découpe | Position vide |
+| `.` | Plain paper | Visible plain paper |
+| `v`, `i`, `o`, `g` | Vermilion, indigo, ochre, green ink | Visible ink |
+| `_` | Cut-out | Empty position |
 
-### Couches
+### Layers
 
-Chaque case de papier de la feuille de départ est une couche, identifiée par son index dans la feuille de départ (`row * cols + col`). Une couche garde son contenu (papier nu ou encre) et son éventuelle épingle tout au long du niveau. Les découpes ne sont pas des couches.
+Each paper square of the starting sheet is a layer, identified by its index in the starting sheet (`row * cols + col`). A layer keeps its content (plain paper or ink) and its possible pin throughout the level. Cut-outs are not layers.
 
-### Plis
+### Folds
 
 ```ts
 interface Fold {
   axis: 'vertical' | 'horizontal';
-  line: number;                // ligne intérieure : 1 à cols - 1 (vertical) ou 1 à rows - 1 (horizontal) ; la ligne k sépare les colonnes (ou lignes) k - 1 et k
-  moving: 'before' | 'after';  // partie mobile : avant la ligne (gauche ou haut) ou après (droite ou bas)
+  line: number;                // inner line: 1 to cols - 1 (vertical) or 1 to rows - 1 (horizontal); line k separates columns (or rows) k - 1 and k
+  moving: 'before' | 'after';  // moving part: before the line (left or top) or after (right or bottom)
 }
 ```
 
-### Niveau
+### Level
 
-`id`, `sheet` (feuille de départ), `pins` (couches épinglées), `goal` (modèle), `par`.
+`id`, `sheet` (starting sheet), `pins` (pinned layers), `goal` (goal pattern), `par`.
 
-## État de jeu
+## Game state
 
 ```ts
 interface Sheet {
   rows: number;
   cols: number;
-  stacks: readonly (readonly number[])[];  // index row * cols + col -> couches, de bas en haut
+  stacks: readonly (readonly number[])[];  // index row * cols + col -> layers, from bottom to top
 }
 
 interface FoldState {
   sheet: Sheet;
   moves: number;
-  history: Sheet[];   // valeurs précédentes de sheet, la plus récente en dernier
+  history: Sheet[];   // previous values of sheet, most recent last
 }
 ```
 
-L'état est immuable : chaque transition retourne un nouvel état.
+The state is immutable: each transition returns a new state.
 
 ## Transitions
 
 ```ts
 createState(level: Level): FoldState
 canFold(level: Level, sheet: Sheet, fold: Fold): 'ok' | 'pinned' | 'invalid'
-fold(level: Level, state: FoldState, fold: Fold): FoldState   // inchangé (même référence) si canFold ne vaut pas 'ok'
+fold(level: Level, state: FoldState, fold: Fold): FoldState   // unchanged (same reference) if canFold is not 'ok'
 undo(state: FoldState): FoldState
 restart(level: Level): FoldState
-visibleFace(level: Level, sheet: Sheet): Cell[][]             // Cell : 'paper' | Ink | 'empty'
+visibleFace(level: Level, sheet: Sheet): Cell[][]             // Cell: 'paper' | Ink | 'empty'
 isSolved(level: Level, state: FoldState): boolean
 ```
 
-### Application d'un pli
+### Applying a fold
 
-Pour un pli vertical sur la ligne k (le cas horizontal est le même sur les lignes) :
+For a vertical fold on line k (the horizontal case is the same on rows):
 
-1. `invalid` si k n'est pas entre 1 et `cols - 1` ; `pinned` si une pile de la partie mobile contient une couche épinglée.
-2. Chaque position (r, c) de la partie mobile a pour symétrique (r, 2k - 1 - c). Sa pile, inversée, est ajoutée au-dessus de la pile de cette position, qui peut se trouver hors du rectangle actuel (débordement). Deux positions mobiles n'ont jamais le même symétrique.
-3. Les piles de la partie fixe restent en place.
-4. Normalisation : la feuille est ramenée au plus petit rectangle qui contient les piles non vides, origine en haut à gauche.
+1. `invalid` if k is not between 1 and `cols - 1`; `pinned` if a stack of the moving part contains a pinned layer.
+2. Each position (r, c) of the moving part has the mirror position (r, 2k - 1 - c). Its stack, reversed, is added on top of the stack at that position, which can lie outside the current rectangle (overflow). Two moving positions never have the same mirror position.
+3. The stacks of the fixed part stay in place.
+4. Normalization: the sheet is reduced to the smallest rectangle that contains the non-empty stacks, origin at the top left.
 
-Une dimension de la feuille ne fait que diminuer : après un pli sur la ligne k, la largeur vaut au plus max(k, `cols` - k).
+A dimension of the sheet can only decrease: after a fold on line k, the width is at most max(k, `cols` - k).
 
-La face visible d'une position est le contenu de la dernière couche de sa pile, ou `empty` si la pile est vide.
+The visible face of a position is the content of the last layer of its stack, or `empty` if the stack is empty.
 
-## Contenu
+## Content
 
-### Fichier et encodage
+### File and encoding
 
-Les niveaux sont dans `src/games/fold/levels/levels.ts`, un tableau ordonné :
+The levels are in `src/games/fold/levels/levels.ts`, an ordered array:
 
 ```ts
 interface LevelSource {
-  id: string;                 // kebab-case, stable : clé de sauvegarde
+  id: string;                 // kebab-case, stable: save key
   par: number;
-  sheet: string[];            // une chaîne par ligne de la feuille de départ
-  goal: string[];             // une chaîne par ligne du modèle
-  pins?: [number, number][];  // [row, col] dans la feuille de départ
+  sheet: string[];            // one string per row of the starting sheet
+  goal: string[];             // one string per row of the goal
+  pins?: [number, number][];  // [row, col] in the starting sheet
 }
 ```
 
-Exemple (niveau d'introduction, par 1) :
+Example (introduction level, par 1):
 
 ```ts
 {
@@ -112,31 +112,31 @@ Exemple (niveau d'introduction, par 1) :
 }
 ```
 
-Le libellé affiché d'un niveau est sa position ("Level 7" / "Niveau 7"), pas son `id`. Le contenu ne dépend pas de la langue.
+The displayed label of a level is its position ("Level 7" / "Niveau 7"), not its `id`. The content does not depend on the language.
 
-### Solveur
+### Solver
 
-`logic/solver.ts` fait une recherche en largeur depuis l'état initial, sur tous les plis possibles (au plus 20 par état pour une feuille de 6 × 6), avec élimination des feuilles déjà vues (sérialisation des piles). Une feuille plus étroite ou moins haute que le modèle est écartée, puisque ses dimensions ne peuvent plus que diminuer. Le par est la profondeur de la première feuille dont la face visible est le modèle. La recherche s'arrête à 6 plis, le par maximal (voir "Points tranchés à l'implémentation" dans `technical-specifications.md`). Le solveur n'est utilisé que par les tests.
+`logic/solver.ts` runs a breadth-first search from the initial state, over all possible folds (at most 20 per state for a 6 × 6 sheet), discarding sheets already seen (serialization of the stacks). A sheet narrower or shorter than the goal is discarded, since its dimensions can only decrease. The par is the depth of the first sheet whose visible face is the goal. The search stops at 6 folds, the maximum par (see "Implementation decisions" in `technical-specifications.md`). The solver is used only by the tests.
 
-## Données persistées
+## Persisted data
 
-Clé `play:fold`, version 1, même forme que les autres jeux à coups et par :
+Key `play:fold`, version 1, same shape as the other games with moves and par:
 
 ```ts
 interface FoldSave {
-  best: Record<string, number>;   // id de niveau -> plus petit nombre de coups
+  best: Record<string, number>;   // level id -> smallest number of moves
 }
 ```
 
-Le statut des niveaux se déduit de `best` et du `par`, avec la progression commune de `src/games/shell/progress.ts` (voir "Organisation du code" dans `technical-specifications.md`).
+The status of the levels is derived from `best` and the `par`, with the shared progression of `src/games/shell/progress.ts` (see "Code organization" in `technical-specifications.md`).
 
-## Contraintes de validation
+## Validation constraints
 
-Vérifiées par les tests (AC-09) sur chaque niveau de `levels.ts` :
+Checked by the tests (AC-09) on each level of `levels.ts`:
 
-- `id` unique, en kebab-case ;
-- `sheet` : de 3 à 6 lignes de même longueur, de 3 à 6 caractères, tous dans l'alphabet d'encodage ; ses cases de papier sont connexes (par les côtés) ; sa première et sa dernière ligne, sa première et sa dernière colonne contiennent chacune au moins une case de papier ;
-- `pins` : au plus trois, chacune sur une case de papier ;
-- `goal` : lignes de même longueur, caractères de l'alphabet, dimensions au plus égales à celles de `sheet` ; sa première et sa dernière ligne, sa première et sa dernière colonne contiennent chacune au moins une position non vide ;
-- l'état initial n'est pas résolu ;
-- le solveur trouve une solution, `par` est égal à sa profondeur et vaut au plus 6.
+- `id` unique, in kebab-case;
+- `sheet`: 3 to 6 rows of the same length, 3 to 6 characters, all in the encoding alphabet; its paper squares are connected (by their sides); its first and last rows, its first and last columns each contain at least one paper square;
+- `pins`: at most three, each on a paper square;
+- `goal`: rows of the same length, characters from the alphabet, dimensions at most equal to those of `sheet`; its first and last rows, its first and last columns each contain at least one non-empty position;
+- the initial state is not solved;
+- the solver finds a solution, `par` equals its depth and is at most 6.

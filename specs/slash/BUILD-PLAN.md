@@ -1,187 +1,187 @@
-# Plan de construction : Slash
+# Build plan: Slash
 
-Neuf étapes, chacune démontrable avant de passer à la suivante. Specs du jeu : `functional-specifications.md`, `game-model.md`, `technical-specifications.md`, `style-guide.md` de ce dossier.
+Nine steps, each one demonstrable before moving on to the next. Game specs: `functional-specifications.md`, `game-model.md`, `technical-specifications.md`, `style-guide.md` in this folder.
 
-Prérequis : specs du jeu validées, branche `game/slash` créée depuis `dev`.
+Prerequisites: game specs validated, `game/slash` branch created from `dev`.
 
-## 1. Simulation du héros et des traits
+## 1. Hero and dash simulation
 
-**Critère :** AC-01 à AC-04 et AC-08 couverts par des tests ; `vitest run` passe.
+**Criterion:** AC-01 to AC-04 and AC-08 covered by tests; `vitest run` passes.
 
-**Statut :** fait.
+**Status:** done.
 
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 1 de specs/slash/BUILD-PLAN.md : simulation du héros et des traits.
+Implement step 1 of specs/slash/BUILD-PLAN.md: hero and dash simulation.
 
-Crée src/games/slash/logic/ (types.ts, level-parser.ts, geometry.ts, slash.ts) en suivant
-specs/slash/game-model.md ("Déroulement d'un pas", pas 1 à 4 et 7) et les règles de
-specs/slash/functional-specifications.md. Les pantins sont immobiles à cette étape (pas 5
-sauté), sauf dans les tests de coups, où une frappe est posée directement dans l'état.
+Create src/games/slash/logic/ (types.ts, level-parser.ts, geometry.ts, slash.ts) following
+specs/slash/game-model.md ("How a tick runs", steps 1 to 4 and 7) and the rules of
+specs/slash/functional-specifications.md. The puppets are stationary at this step (step 5
+skipped), except in the hit tests, where a strike is placed directly in the state.
 
-Écris les tests de AC-01 à AC-04 et AC-08 (noms préfixés par l'identifiant du critère), sur de
-petites arènes construites dans les tests. Pas de rendu à cette étape.
+Write the tests for AC-01 to AC-04 and AC-08 (names prefixed with the criterion's identifier), on
+small arenas built in the tests. No rendering at this step.
 
-Critère de fin : vitest run passe.
-```
-
-## 2. Pantins et vagues
-
-**Critère :** AC-05 à AC-07, AC-09 et AC-10 couverts par des tests ; `vitest run` passe.
-
-**Statut :** fait.
-
-**Prompt :**
-```
-Implémente l'étape 2 de specs/slash/BUILD-PLAN.md : pantins et vagues.
-
-Crée src/games/slash/logic/pathing.ts et logic/enemies.ts, et complète step (pas 5, 6, 8 et 9)
-selon specs/slash/game-model.md.
-
-Écris les tests de AC-05 à AC-07, AC-09 et AC-10.
-
-Critère de fin : vitest run passe.
+Done when: vitest run passes.
 ```
 
-## 3. Stratégie de référence et niveaux
+## 2. Puppets and waves
 
-**Critère :** AC-12 passe pour les 20 niveaux, en moins de 10 secondes.
+**Criterion:** AC-05 to AC-07, AC-09 and AC-10 covered by tests; `vitest run` passes.
 
-**Statut :** fait.
+**Status:** done.
 
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 3 de specs/slash/BUILD-PLAN.md : stratégie de référence et niveaux.
+Implement step 2 of specs/slash/BUILD-PLAN.md: puppets and waves.
 
-Crée src/games/slash/logic/reference.ts (voir "Stratégie de référence" dans
-specs/slash/game-model.md) et src/games/slash/levels/levels.ts. Conçois 20 niveaux selon
-"Progression" dans specs/slash/functional-specifications.md. Propose-moi des critères de
-difficulté et d'intérêt avant de concevoir les niveaux (par exemple les cœurs restants et le
-nombre de traits de la stratégie de référence, ou la plus petite jauge avec laquelle elle
-gagne), et consigne ceux retenus, ainsi que tout ajustement des constantes, dans "Points
-tranchés à l'implémentation" (specs/slash/technical-specifications.md).
+Create src/games/slash/logic/pathing.ts and logic/enemies.ts, and complete step (steps 5, 6, 8 and 9)
+according to specs/slash/game-model.md.
 
-Écris le test AC-12 (toutes les "Contraintes de validation" de game-model.md).
+Write the tests for AC-05 to AC-07, AC-09 and AC-10.
 
-Présente-moi la liste des niveaux (id, pantins par vague, mesures de difficulté) avant de
-conclure.
-
-Critère de fin : vitest run passe, le test AC-12 prend moins de 10 secondes.
+Done when: vitest run passes.
 ```
 
-## 4. Boucle commune
+## 3. Reference strategy and levels
 
-Extraction d'une boucle à pas fixe commune depuis Delta et Leap (voir "Boucle de jeu" dans `technical-specifications.md` de ce dossier).
+**Criterion:** AC-12 passes for the 20 levels, in less than 10 seconds.
 
-**Critère :** Delta et Leap se jouent comme avant ; `vitest run` passe.
+**Status:** done.
 
-**Statut :** fait.
-
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 4 de specs/slash/BUILD-PLAN.md : boucle commune.
+Implement step 3 of specs/slash/BUILD-PLAN.md: reference strategy and levels.
 
-Compare src/games/delta/render/loop.ts et src/games/leap/render/loop.ts, et extrais leur
-partie commune dans src/games/shell/loop.ts : pas fixe, rattrapage borné, interpolation, pause
-sans rattrapage, et un facteur de vitesse lu à chaque image (pour le ralenti de Slash). Adapte
-Delta et Leap. Mets à jour specs/technical-specifications.md ("Utilitaires communs actuels"),
-et les "Organisation du code" de specs/delta/technical-specifications.md et
-specs/leap/technical-specifications.md. Propose-moi ces modifications de specs avant de les
-appliquer.
+Create src/games/slash/logic/reference.ts (see "Reference strategy" in
+specs/slash/game-model.md) and src/games/slash/levels/levels.ts. Design 20 levels according to
+"Progression" in specs/slash/functional-specifications.md. Propose difficulty and interest
+criteria to me before designing the levels (for example the remaining hearts and the
+number of dashes of the reference strategy, or the smallest gauge with which it
+wins), and record the ones chosen, along with any adjustment of the constants, in "Implementation
+decisions" (specs/slash/technical-specifications.md).
 
-Critère de fin : vitest run passe ; Delta et Leap vérifiés dans le navigateur (partie
-complète, pause, reprise).
-```
+Write the AC-12 test (all the "Validation constraints" of game-model.md).
 
-## 5. Rendu
+Present the list of levels to me (id, puppets per wave, difficulty measurements) before
+wrapping up.
 
-**Critère :** "Play" lance le niveau 1, la simulation tourne et s'affiche conformément à la charte ; AC-16 et AC-17 vérifiés à la main.
-
-**Statut :** fait.
-
-**Prompt :**
-```
-Implémente l'étape 5 de specs/slash/BUILD-PLAN.md : rendu de Slash.
-
-Crée src/games/slash/index.ts (GameDefinition), render/canvas.ts, render/draw.ts et slash.css,
-en suivant "Rendu" et "Boucle de jeu" dans specs/slash/technical-specifications.md et
-specs/slash/style-guide.md, avec la boucle commune. Crée le fichier de contenu minimal
-(src/content/games/slash.en.md et .fr.md) et une couverture provisoire. Statistiques du HUD
-(cœurs, vague).
-
-Pas encore de contrôles : pour vérifier, fais jouer la stratégie de référence derrière un
-paramètre de développement, retiré à l'étape suivante.
-
-Critère de fin : la page /slash/ affiche une partie qui se déroule ; AC-16 et AC-17 vérifiés
-dans le navigateur, avec une vague qui contient les quatre types de pantins, en portrait et en
-paysage.
+Done when: vitest run passes, the AC-12 test takes less than 10 seconds.
 ```
 
-## 6. Contrôles et effets
+## 4. Shared loop
 
-**Critère :** AC-13, AC-14 et AC-15 vérifiés à la main, sur desktop et sur mobile.
+Extraction of a shared fixed-tick loop from Delta and Leap (see "Game loop" in `technical-specifications.md` in this folder).
 
-**Statut :** fait.
+**Criterion:** Delta and Leap play as before; `vitest run` passes.
 
-**Prompt :**
+**Status:** done.
+
+**Prompt:**
 ```
-Implémente l'étape 6 de specs/slash/BUILD-PLAN.md : contrôles et effets de Slash.
+Implement step 4 of specs/slash/BUILD-PLAN.md: shared loop.
 
-Crée src/games/slash/render/input.ts et render/effects.ts selon "Contrôles" et "Animations"
-dans specs/slash/technical-specifications.md, avec la ligne de visée, la jauge et l'indicateur
-de départ. Retire le paramètre de développement de l'étape 5. Ajoute les annonces de
-"Accessibilité" dans specs/slash/functional-specifications.md.
+Compare src/games/delta/render/loop.ts and src/games/leap/render/loop.ts, and extract their
+common part into src/games/shell/loop.ts: fixed tick, bounded catch-up, interpolation, pause
+without catch-up, and a speed factor read on each frame (for Slash's slow motion). Adapt
+Delta and Leap. Update specs/technical-specifications.md ("Current shared utilities"),
+and the "Code organization" sections of specs/delta/technical-specifications.md and
+specs/leap/technical-specifications.md. Propose these spec changes to me before
+applying them.
 
-Critère de fin : AC-13, AC-14 et AC-15 vérifiés dans le navigateur, desktop et mobile.
-```
-
-## 7. Progression et résultats
-
-**Critère :** AC-11 couvert par des tests ; AC-18 vérifié à la main ; la progression survit à un rechargement ; la réinitialisation fonctionne.
-
-**Statut :** fait.
-
-**Prompt :**
-```
-Implémente l'étape 7 de specs/slash/BUILD-PLAN.md : progression et résultats de Slash.
-
-Crée src/games/slash/logic/progress.ts autour de getUnlockEntries (src/games/shell/unlock.ts),
-voir "Données persistées" dans specs/slash/game-model.md. Branche getLevels, complete() avec
-les résultats et messages de "Statistiques et résultats"
-(specs/slash/functional-specifications.md), et les animations de victoire et de défaite.
-Écris les tests de AC-11.
-
-Critère de fin : vitest run passe ; AC-18 vérifié ; gagner un niveau déverrouille le suivant,
-y compris après rechargement ; une défaite ne change rien ; la réinitialisation remet le
-sélecteur à zéro.
+Done when: vitest run passes; Delta and Leap checked in the browser (full play
+session, pause, resume).
 ```
 
-## 8. Son et finitions
+## 5. Rendering
 
-**Critère :** chaque son se déclenche au bon moment, respecte le réglage "Son" et se coupe en pause ; tous les critères [manuel] revérifiés sur un téléphone réel.
+**Criterion:** "Play" starts level 1, the simulation runs and is displayed consistently with the style guide; AC-16 and AC-17 checked by hand.
 
-**Statut :** fait.
+**Status:** done.
 
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 8 de specs/slash/BUILD-PLAN.md : sons et finitions de Slash.
+Implement step 5 of specs/slash/BUILD-PLAN.md: Slash rendering.
 
-Crée src/games/slash/render/sounds.ts selon "Son" (specs/slash/technical-specifications.md)
-et "Sons" (style-guide.md), connecté à context.audio.output(). Finalise
-src/content/games/slash.en.md et .fr.md ("Textes" dans
-specs/slash/functional-specifications.md), les textes de src/games/slash/i18n/, et la
-couverture public/covers/slash.webp ("Couverture" dans specs/slash/style-guide.md).
+Create src/games/slash/index.ts (GameDefinition), render/canvas.ts, render/draw.ts and slash.css,
+following "Rendering" and "Game loop" in specs/slash/technical-specifications.md and
+specs/slash/style-guide.md, with the shared loop. Create the minimal content file
+(src/content/games/slash.en.md and .fr.md) and a temporary cover. HUD statistics
+(hearts, wave).
 
-Repasse sur tous les critères [manuel] (AC-13 à AC-18) sur desktop et sur un téléphone, joue
-les 20 niveaux, et liste-moi ce qui reste à corriger, y compris les niveaux trop faciles ou
-trop difficiles.
+No controls yet: to check, make the reference strategy play behind a
+development parameter, removed at the next step.
 
-Critère de fin : chaque son se déclenche au bon moment, aucun pendant la pause ; tous les
-critères d'acceptation sont vérifiés.
+Done when: the /slash/ page shows a play session unfolding; AC-16 and AC-17 checked
+in the browser, with a wave that contains the four puppet types, in portrait and in
+landscape.
 ```
 
-## 9. Fusion sur `dev`
+## 6. Controls and effects
 
-Relecture de cohérence de l'ensemble des specs (voir "Avant chaque commit" dans `CLAUDE.md`), mise à jour de "Points tranchés à l'implémentation", ajout de Slash aux crédits de "About" s'il utilise des assets tiers (aucun prévu), fusion de `game/slash` sur `dev`. Le jeu est publié à la prochaine fusion de `dev` sur `main`.
+**Criterion:** AC-13, AC-14 and AC-15 checked by hand, on desktop and on mobile.
 
-**Statut :** fait.
+**Status:** done.
+
+**Prompt:**
+```
+Implement step 6 of specs/slash/BUILD-PLAN.md: Slash controls and effects.
+
+Create src/games/slash/render/input.ts and render/effects.ts according to "Controls" and "Animations"
+in specs/slash/technical-specifications.md, with the aiming line, the gauge and the start
+indicator. Remove the development parameter from step 5. Add the announcements from
+"Accessibility" in specs/slash/functional-specifications.md.
+
+Done when: AC-13, AC-14 and AC-15 checked in the browser, desktop and mobile.
+```
+
+## 7. Progression and results
+
+**Criterion:** AC-11 covered by tests; AC-18 checked by hand; progress survives a reload; the reset works.
+
+**Status:** done.
+
+**Prompt:**
+```
+Implement step 7 of specs/slash/BUILD-PLAN.md: Slash progression and results.
+
+Create src/games/slash/logic/progress.ts around getUnlockEntries (src/games/shell/unlock.ts),
+see "Persisted data" in specs/slash/game-model.md. Wire up getLevels, complete() with
+the results and messages from "Statistics and results"
+(specs/slash/functional-specifications.md), and the victory and defeat animations.
+Write the tests for AC-11.
+
+Done when: vitest run passes; AC-18 checked; winning a level unlocks the next one,
+including after a reload; a defeat changes nothing; the reset clears the
+selector.
+```
+
+## 8. Sound and finishing touches
+
+**Criterion:** each sound triggers at the right moment, respects the "Sound" setting and is cut during pause; all the [manual] criteria rechecked on a real phone.
+
+**Status:** done.
+
+**Prompt:**
+```
+Implement step 8 of specs/slash/BUILD-PLAN.md: Slash sounds and finishing touches.
+
+Create src/games/slash/render/sounds.ts according to "Sound" (specs/slash/technical-specifications.md)
+and "Sounds" (style-guide.md), connected to context.audio.output(). Finalize
+src/content/games/slash.en.md and .fr.md ("Texts" in
+specs/slash/functional-specifications.md), the texts of src/games/slash/i18n/, and the
+cover public/covers/slash.webp ("Cover" in specs/slash/style-guide.md).
+
+Go back over all the [manual] criteria (AC-13 to AC-18) on desktop and on a phone, play
+the 20 levels, and list for me what remains to be fixed, including levels that are too easy or
+too hard.
+
+Done when: each sound triggers at the right moment, none during pause; all the
+acceptance criteria are checked.
+```
+
+## 9. Merge into `dev`
+
+Consistency review of all the specs (see "Before each commit" in `CLAUDE.md`), update of "Implementation decisions", addition of Slash to the credits of "About" if it uses third-party assets (none planned), merge of `game/slash` into `dev`. The game is published at the next merge of `dev` into `main`.
+
+**Status:** done.
