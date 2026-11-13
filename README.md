@@ -33,4 +33,4 @@ After editing `public/favicon.svg`, regenerate `favicon.ico` and `apple-touch-ic
 
 ## Licenses
 
-Code under MIT, original assets and texts under CC BY-NC-SA 4.0. Third-party resources keep their own licenses and are credited on the site's About page.
+The code and the original content (graphics, sounds, texts of the games and of the site) are dedicated to the public domain under [CC0 1.0 Universal](LICENSE). Third-party resources keep their own licenses and are credited on the site's About page.

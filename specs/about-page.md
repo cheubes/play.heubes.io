@@ -17,8 +17,7 @@ Content written in Markdown in `src/content/pages/about.en.md` and `about.fr.md`
 2. **The site**: original mini games, designed for the web, single-player, playable with the keyboard, the mouse and by touch, with no account and no tracking. Progress stays in the player's browser.
 3. **Author**: Christophe Heubès, with a link to the author's site, https://christophe.heubes.org/.
 4. **Licenses** (`#license` anchor):
-   - code: MIT, with a link to the repository's `LICENSE` file;
-   - original assets and texts (graphics, sounds, texts of the games and of the site): CC BY-NC-SA 4.0, with a link to the text of the license;
+   - code and original content (graphics, sounds, texts of the games and of the site): CC0 1.0 Universal (public domain dedication), with a link to the text of the license and to the repository's `LICENSE` file;
    - third-party resources remain under their own license (see "Credits").
 5. **Credits** (`#credits` anchor): one line per third-party resource, with its name, its author, a link to its source and its license. Initially: the Chakra Petch and Inter fonts (SIL Open Font License) and the Lucide icons (ISC). A game's third-party assets are added there when the game is merged, grouped under the title of the game.
 6. **Source code**: link to the GitHub repository.

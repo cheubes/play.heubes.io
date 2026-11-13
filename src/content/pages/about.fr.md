@@ -14,8 +14,7 @@ Le site et ses jeux sont réalisés par [Christophe Heubès](https://christophe.
 
 <h2 id="license">Licences</h2>
 
-- **Code** : [licence MIT](https://github.com/cheubes/play.heubes.io/blob/main/LICENSE).
-- **Assets et textes originaux** (graphismes, sons, textes des jeux et du site) : [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr).
+- **Code et contenus originaux** (graphismes, sons, textes des jeux et du site) : versés dans le domaine public sous [CC0 1.0 Universel](https://creativecommons.org/publicdomain/zero/1.0/deed.fr), voir le fichier [LICENSE](https://github.com/cheubes/play.heubes.io/blob/main/LICENSE).
 - **Ressources tierces** : elles restent sous leur propre licence, voir [Crédits](#credits).
 
 <h2 id="credits">Crédits</h2>
