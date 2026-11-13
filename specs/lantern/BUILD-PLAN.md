@@ -49,7 +49,7 @@ Critère de fin : vitest run passe, le test AC-11 prend moins de 10 secondes.
 
 ## 3. Reprise d'un niveau dans le socle
 
-Le socle gagne la reprise d'un niveau en cours (voir "Reprise d'un niveau" dans `game-page.md` et "Contrat d'un jeu" dans `technical-specifications.md`), si Coffer ne l'a pas déjà ajoutée ; sinon, cette étape est sans objet.
+Le socle gagne la reprise d'un niveau en cours (voir "Reprise d'un niveau" dans `game-page.md` et "Contrat d'un jeu" dans `technical-specifications.md`).
 
 **Critère :** les autres jeux fonctionnent comme avant ; un jeu de test qui signale un niveau en cours affiche la marque, "Resume" et la confirmation de recommencement.
 
@@ -172,4 +172,4 @@ Critère de fin : tous les critères d'acceptation sont vérifiés.
 
 Relecture de cohérence de l'ensemble des specs (voir "Avant chaque commit" dans `CLAUDE.md`), mise à jour de "Points tranchés à l'implémentation", ajout de Lantern aux crédits de "About" s'il utilise des assets tiers (aucun prévu), fusion de `game/lantern` sur `dev`. Le jeu est publié à la prochaine fusion de `dev` sur `main`.
 
-**Statut :** à faire.
+**Statut :** fait.

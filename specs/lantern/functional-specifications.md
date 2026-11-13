@@ -70,7 +70,7 @@ Pousser une caisse, ouvrir une porte, allumer un brasero ou ramasser un objet se
 - **Lanterne voilée** : la lumière se resserre et disparaît ; les murs fantômes proches laissent voir leurs runes.
 - **Ombre qui chasse** : ses yeux s'allongent vers l'explorateur.
 - **Capture** : l'écran se voile de noir, puis l'explorateur réapparaît à l'entrée de la salle.
-- **Brasero allumé** : la flamme jaillit et la lumière s'étend ; la jauge d'huile se remplit.
+- **Brasero allumé** : la flamme jaillit et la lumière s'étend ; l'huile du HUD remonte à 100.
 - **Changement de salle** : la salle suivante glisse à la place de la précédente ; la carte se met à jour.
 - **Victoire** : le grand brasero s'embrase et la lumière envahit la salle, puis le panneau de fin de niveau s'ouvre.
 
@@ -82,7 +82,7 @@ Les deux orientations sont prises en charge : la salle est carrée et mise à l
 
 - Les éléments se distinguent par la forme en plus de la couleur et de la lumière : brasero éteint ou allumé (flamme), portes par leur serrure (petite, grande, sceau), caisse, plaque enfoncée ou non, objets par leur silhouette, ombres par leurs yeux, ombres denses plus grandes et hérissées.
 - Le dessin des cases sombres reste visible (à faible luminosité) : le joueur peut toujours lire la salle pour choisir où aller.
-- L'huile est affichée en chiffres dans le HUD, et la jauge de la lanterne clignote sous 20.
+- L'huile est affichée en chiffres dans le HUD, et la flamme de la lanterne tenue par l'explorateur clignote sous 20.
 - Annonces : entrée dans une salle ("Room <n> of <total>." / "Salle <n> sur <total>."), objet ramassé ("Found: <object>." / "Trouvé : <objet>."), huile basse ("Oil running low." / "L'huile s'épuise."), capture ("Caught! Back to the room entrance." / "Attrapé ! Retour à l'entrée de la salle.").
 - Limites connues : le jeu demande de voir la salle et de réagir en temps réel ; la salle n'est pas décrite aux lecteurs d'écran ; il n'y a pas de réglage de difficulté.
 

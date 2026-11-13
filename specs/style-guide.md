@@ -31,7 +31,7 @@ Tokens déclarés dans `src/styles/tokens.css`. Contrastes calculés selon WCAG 
 
 | Token | Valeur | Contraste | Usage |
 |---|---|---|---|
-| `--color-accent` | `#3BD9F5` | 11,4:1 | Action principale, liens, focus, niveau en cours. |
+| `--color-accent` | `#3BD9F5` | 11,4:1 | Action principale, liens, focus, prochain niveau à jouer, marque d'un niveau en cours. |
 | `--color-accent-hover` | `#7BE7FA` | | Survol de l'action principale. |
 | `--color-on-accent` | `#06121A` | 11,2:1 sur `accent` | Texte sur fond d'accent. |
 | `--color-highlight` | `#FF5FA2` | 6,8:1 | Mise en valeur ponctuelle : résultat parfait, étoile. Jamais pour une action. |
@@ -43,7 +43,7 @@ Tokens déclarés dans `src/styles/tokens.css`. Contrastes calculés selon WCAG 
 
 | Token | Valeur | Usage |
 |---|---|---|
-| `--glow-accent` | `0 0 0 1px var(--color-accent), 0 0 20px rgb(59 217 245 / 0.35)` | Survol et focus des tuiles, niveau en cours. |
+| `--glow-accent` | `0 0 0 1px var(--color-accent), 0 0 20px rgb(59 217 245 / 0.35)` | Survol et focus des tuiles, prochain niveau à jouer. |
 | `--glow-highlight` | `0 0 0 1px var(--color-highlight), 0 0 20px rgb(255 95 162 / 0.35)` | Niveau `perfect`, panneau de résultat parfait. |
 
 ## Typographie

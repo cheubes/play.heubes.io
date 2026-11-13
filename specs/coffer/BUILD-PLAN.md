@@ -2,7 +2,7 @@
 
 Huit étapes, chacune démontrable avant de passer à la suivante. Specs du jeu : `functional-specifications.md`, `game-model.md`, `technical-specifications.md`, `style-guide.md` de ce dossier.
 
-Prérequis : specs du jeu validées, branche `game/coffer` créée depuis `dev`. La reprise d'un niveau en cours doit exister dans le socle ; si Lantern ne l'a pas encore ajoutée, l'étape 6 l'ajoute.
+Prérequis : specs du jeu validées, branche `game/coffer` créée depuis `dev` après la fusion de Lantern, qui a ajouté au socle la reprise d'un niveau en cours.
 
 ## 1. Logique pure
 
@@ -120,9 +120,6 @@ Critère de fin : AC-10, AC-11 et AC-12 vérifiés dans le navigateur, desktop 
 ```
 Implémente l'étape 6 de specs/coffer/BUILD-PLAN.md : résultats, reprise et accessibilité de
 Coffer.
-
-Si le socle n'a pas encore la reprise d'un niveau en cours, ajoute-la d'abord comme décrit à
-l'étape 3 de specs/lantern/BUILD-PLAN.md (sans la boucle commune, dont Coffer n'a pas besoin).
 
 Branche getLevels, complete() avec les résultats et messages de "Statistiques et résultats"
 (specs/coffer/functional-specifications.md), la sauvegarde CofferSave avec les parties en

@@ -4,13 +4,15 @@
 
 Canvas 2D. Trois `<canvas>` superposés, à la densité de l'écran (`devicePixelRatio`) :
 
-1. **salle** : sol, murs, braseros, plaques, portes, dessinés en pleine lumière ; redessiné à chaque changement de salle ou d'état fixe (porte ouverte, brasero allumé, caisse poussée) ;
+1. **salle** : sol, murs, braseros, plaques, portes, dessinés en pleine lumière ; redessiné à chaque changement de salle ou d'état fixe (porte ouverte, brasero allumé, plaque pressée, mur fantôme révélé) ;
 2. **scène** : objets, caisses, ombres, explorateur ; redessiné à chaque image ;
 3. **obscurité** : un voile `--lantern-dark` sur toute la salle, percé (`globalCompositeOperation: 'destination-out'`) d'un dégradé radial autour de chaque case éclairée par `litCells`, puis le dessin "en mémoire" des cases sombres (contours `--lantern-memory`) et les yeux des ombres ; redessiné à chaque image.
 
+Un quatrième `<canvas>`, à côté du plateau, dessine la carte et les objets en main.
+
 La lumière affichée suit exactement `litCells` (case par case), adoucie par les dégradés : ce que le joueur voit éclairé est ce que la logique considère comme éclairé.
 
-Taille : la salle intérieure fait 8 × 8 cases, et son bord est dessiné sur un quart de case. Le plateau mesure donc 8,5 × 8,5 cases. La taille de case est calculée comme `fitCellSize` (`src/games/shell/dom.ts`), sur l'aire de jeu diminuée de la bande de la carte et des objets (72px sous la salle en portrait, à sa droite en paysage), cases plafonnées à 64px.
+Taille : la salle intérieure fait 8 × 8 cases, et son bord est dessiné sur un quart de case. Le plateau mesure donc 8,5 × 8,5 cases. La taille de case suit la formule de `fitCellSize` (`src/games/shell/dom.ts`), appliquée dans `render/canvas.ts` à l'aire de jeu diminuée de la bande de la carte et des objets (72px sous la salle en portrait, à sa droite en paysage), cases plafonnées à 64px.
 
 Alternatives écartées :
 - **SVG ou DOM** : l'obscurité percée de dégradés à chaque image, et les ombres en mouvement, sont naturels sur un canvas et coûteux en SVG (masques recalculés).
@@ -45,7 +47,7 @@ La boucle à pas fixe commune (`src/games/shell/loop.ts`, extraite par Slash) :
 - `getLevels` signale les donjons présents dans `inProgress` (voir "Contrat d'un jeu" dans `technical-specifications.md`).
 - `start(levelId)` crée l'état depuis le point de reprise s'il existe, sinon depuis le départ du donjon.
 - `restart()` efface le point de reprise du donjon et recommence depuis le départ. La confirmation est demandée par l'hôte avant l'appel (voir "Reprise d'un niveau" dans `game-page.md`).
-- Le point de reprise est écrit dans la sauvegarde à chaque entrée dans une salle, et effacé quand le donjon est terminé, avant l'animation de victoire.
+- Le point de reprise est écrit dans la sauvegarde au lancement d'un donjon qui n'en a pas, puis à chaque entrée dans une salle, et effacé quand le donjon est terminé, avant l'animation de victoire.
 
 ## Contrôles
 

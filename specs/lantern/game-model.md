@@ -100,7 +100,7 @@ L'état est immuable : chaque transition retourne un nouvel état. Aucun aléat
 ```ts
 createState(level: Level, resume?: DungeonState): LanternState
 step(level: Level, state: LanternState, input: Input): LanternState
-litCells(level: Level, state: LanternState): ReadonlyMap<string, 'normal' | 'strong'>
+litCells(level: Level, state: DungeonState): ReadonlyMap<string, 'normal' | 'strong'>
 
 type Input = {
   goTo?: [number, number];         // case visée (chemin calculé à la réception)
@@ -118,7 +118,7 @@ type Input = {
 4. Arrivée sur une case : objets ramassés (une fiole rallume une lanterne vide) ; plaques mises à jour ; sur une porte du bord : changement de salle (l'explorateur arrive sur la case d'entrée de la salle voisine, la case intérieure devant la porte opposée, en un pas de 12 pas ; `visited` mis à jour, nouvelles ombres, objet de la case d'entrée ramassé, puis point de reprise enregistré, avec au moins 30 d'huile ; l'état courant, lui, garde son huile).
 5. Huile : lanterne allumée, 1 consommée tous les 30 pas où elle est allumée (`burn`) ; à 0, `lantern` passe à `out`.
 6. Lumière : `litCells` calcule les cases éclairées (voir ci-dessous).
-7. Ombres, dans l'ordre de la salle : une ombre sur une case éclairée (éclairée fort pour une ombre dense) fuit vers la case voisine sombre (non éclairée fort pour une ombre dense) la plus éloignée de l'explorateur, en un pas de 18 pas, s'il y en a une, et se dissipe sinon, jusqu'à la prochaine entrée dans la salle ; sinon, une ombre (non dense) à au plus 6 cases de l'explorateur par les cases sombres avance d'une case vers lui (un pas de 18 pas) ; sinon elle continue sa patrouille (un pas de 30 pas), en attendant si la case suivante est éclairée ; écartée de sa patrouille, elle la rejoint par les cases sombres, vers la case qu'elle visait. Une ombre n'entre jamais dans une case éclairée, une caisse, un mur ou une autre ombre.
+7. Ombres, dans l'ordre de la salle : une ombre sur une case éclairée (éclairée fort pour une ombre dense) fuit vers la case voisine sombre (non éclairée fort pour une ombre dense) la plus éloignée de l'explorateur, en un pas de 18 pas, s'il y en a une, et se dissipe sinon, jusqu'à la prochaine entrée dans la salle ; sinon, une ombre (non dense) à au plus 6 cases de l'explorateur par les cases sombres avance d'une case vers lui (un pas de 18 pas) ; sinon elle continue sa patrouille (un pas de 30 pas), en attendant si la case suivante est éclairée ; écartée de sa patrouille, elle la rejoint par les cases sombres, vers la case qu'elle visait. Une ombre n'entre jamais dans une case éclairée (éclairée fort pour une ombre dense), une caisse, un mur ou une autre ombre.
 8. Capture : si une ombre et l'explorateur occupent la même case, ou échangent leurs cases pendant ce pas, `caught` augmente de 1 et le point de reprise est restauré (en gardant `caught` et `runTicks`).
 9. Murs fantômes : lanterne voilée ou vide, ceux à au plus 2,5 cases de l'explorateur sont révélés.
 10. Grand brasero allumé : `outcome` passe à `complete`.
@@ -140,7 +140,7 @@ interface LevelSource {
   rooms: {
     at: [number, number];                            // position sur la carte
     grid: string[];                                  // 10 chaînes de 10 caractères
-    patrols?: [number, number][][];                  // une patrouille par ombre, dans l'ordre de lecture de leurs départs
+    patrols?: [number, number][][];                  // une patrouille par ombre `s`, dans l'ordre de lecture de leurs départs ; les ombres denses n'en ont pas
   }[];
   doors: { between: [[number, number], [number, number]]; kind: DoorKind }[];   // salles voisines ; la position de la porte vient des grilles
 }
@@ -163,7 +163,7 @@ interface LanternSave {
 }
 ```
 
-- Le point de reprise est écrit à chaque entrée dans une salle, et effacé quand le donjon est terminé ou recommencé ; après un recommencement, il n'est de nouveau écrit qu'à l'entrée dans une autre salle.
+- Le point de reprise est écrit au lancement d'un donjon qui n'en a pas, puis à chaque entrée dans une salle ; il est effacé quand le donjon est terminé ou recommencé ; après un recommencement, il n'est de nouveau écrit qu'à l'entrée dans une autre salle.
 - Les entrées du sélecteur viennent de `getUnlockEntries` (`src/games/shell/unlock.ts`), avec `allShards` comme règle du statut `perfect`, et la marque "en cours" pour les donjons présents dans `inProgress`.
 - Une entrée dont l'`id` n'existe plus dans `levels.ts` est ignorée, et un point de reprise illisible ou incohérent avec le donjon est effacé.
 
