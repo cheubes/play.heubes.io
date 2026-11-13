@@ -14,8 +14,7 @@ The site and its games are made by [Christophe Heubès](https://christophe.heube
 
 <h2 id="license">Licenses</h2>
 
-- **Code**: [MIT License](https://github.com/cheubes/play.heubes.io/blob/main/LICENSE).
-- **Original assets and texts** (graphics, sounds, texts of the games and of the site): [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+- **Code and original content** (graphics, sounds, texts of the games and of the site): dedicated to the public domain under [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/), see the [LICENSE](https://github.com/cheubes/play.heubes.io/blob/main/LICENSE) file.
 - **Third-party resources** keep their own licenses, listed under [Credits](#credits).
 
 <h2 id="credits">Credits</h2>

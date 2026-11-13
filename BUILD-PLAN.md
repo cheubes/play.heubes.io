@@ -197,7 +197,7 @@ working; no crash with localStorage blocked.
 
 See `about-page.md`.
 
-**Criterion:** `/about/` and `/fr/about/` display all the sections; the "License" link in the footer leads to the `#license` anchor; the `LICENSE` file (MIT) exists at the root.
+**Criterion:** `/about/` and `/fr/about/` display all the sections; the "License" link in the footer leads to the `#license` anchor; the `LICENSE` file (CC0 1.0 Universal) exists at the root.
 
 **Status:** done.
 
@@ -207,7 +207,7 @@ Implement step 9 of the build plan (BUILD-PLAN.md): About page and licenses.
 
 Create src/content/pages/about.en.md and about.fr.md, AboutPage.astro and the routes, following
 specs/about-page.md (sections, anchors, font and icon credits). Add the
-LICENSE file (MIT) at the root. Wire the footer links, including the "Created by" link (see "Footer"
+LICENSE file (CC0 1.0 Universal) at the root. Wire the footer links, including the "Created by" link (see "Footer"
 in specs/style-guide.md).
 
 Done when: the page is displayed in both languages, the footer links lead to the
