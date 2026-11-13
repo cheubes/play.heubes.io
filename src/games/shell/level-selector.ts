@@ -20,6 +20,7 @@ export function createLevelSelector(root: HTMLElement): LevelSelector {
           button.dataset.status = level.status;
           button.disabled = level.status === 'locked';
           button.toggleAttribute('data-next', level.id === nextLevelId);
+          button.toggleAttribute('data-in-progress', level.inProgress === true);
         }
       }
       this.reveal();

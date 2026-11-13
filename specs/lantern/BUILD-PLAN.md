@@ -8,7 +8,7 @@ Prérequis : specs du jeu validées, branche `game/lantern` créée depuis `dev
 
 **Critère :** AC-01 à AC-09 couverts par des tests ; `vitest run` passe.
 
-**Statut :** à faire.
+**Statut :** fait.
 
 **Prompt :**
 ```
@@ -28,7 +28,7 @@ Critère de fin : vitest run passe.
 
 **Critère :** AC-11 passe pour les 6 donjons, en moins de 10 secondes.
 
-**Statut :** à faire.
+**Statut :** fait.
 
 **Prompt :**
 ```
@@ -49,11 +49,11 @@ Critère de fin : vitest run passe, le test AC-11 prend moins de 10 secondes.
 
 ## 3. Reprise d'un niveau dans le socle
 
-Le socle gagne la reprise d'un niveau en cours (voir "Reprise d'un niveau" dans `game-page.md` et "Contrat d'un jeu" dans `technical-specifications.md`), si Coffer ne l'a pas déjà ajoutée ; sinon, cette étape est sans objet.
+Le socle gagne la reprise d'un niveau en cours (voir "Reprise d'un niveau" dans `game-page.md` et "Contrat d'un jeu" dans `technical-specifications.md`).
 
 **Critère :** les autres jeux fonctionnent comme avant ; un jeu de test qui signale un niveau en cours affiche la marque, "Resume" et la confirmation de recommencement.
 
-**Statut :** à faire.
+**Statut :** fait.
 
 **Prompt :**
 ```
@@ -73,7 +73,7 @@ Critère de fin : vitest run passe ; les autres jeux vérifiés dans le naviga
 
 **Critère :** "Play" affiche la première salle du donjon 1, éclairée selon `litCells` ; AC-15 et AC-16 vérifiés à la main.
 
-**Statut :** à faire.
+**Statut :** fait.
 
 **Prompt :**
 ```
@@ -95,7 +95,7 @@ portrait et en paysage.
 
 **Critère :** AC-12 et AC-14 vérifiés à la main, sur desktop et sur mobile.
 
-**Statut :** à faire.
+**Statut :** fait.
 
 **Prompt :**
 ```
@@ -112,7 +112,7 @@ Critère de fin : AC-12 et AC-14 vérifiés dans le navigateur, desktop et mobi
 
 **Critère :** AC-10 couvert par des tests ; AC-13 et AC-17 vérifiés à la main ; la réinitialisation efface aussi les parties en cours.
 
-**Statut :** à faire.
+**Statut :** fait.
 
 **Prompt :**
 ```
@@ -133,7 +133,7 @@ efface les parties en cours.
 
 **Critère :** chaque son se déclenche au bon moment, respecte le réglage "Son" et se coupe en pause.
 
-**Statut :** à faire.
+**Statut :** fait.
 
 **Prompt :**
 ```
@@ -150,7 +150,7 @@ son pendant la pause.
 
 **Critère :** tous les critères [manuel] revérifiés sur un téléphone réel.
 
-**Statut :** à faire.
+**Statut :** fait.
 
 **Prompt :**
 ```
@@ -172,4 +172,4 @@ Critère de fin : tous les critères d'acceptation sont vérifiés.
 
 Relecture de cohérence de l'ensemble des specs (voir "Avant chaque commit" dans `CLAUDE.md`), mise à jour de "Points tranchés à l'implémentation", ajout de Lantern aux crédits de "About" s'il utilise des assets tiers (aucun prévu), fusion de `game/lantern` sur `dev`. Le jeu est publié à la prochaine fusion de `dev` sur `main`.
 
-**Statut :** à faire.
+**Statut :** fait.

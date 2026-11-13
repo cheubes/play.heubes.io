@@ -16,8 +16,8 @@ Custom properties déclarées sur `.game-lantern`. Contrastes mesurés sur `--la
 | `--lantern-memory` | `#666173` | 3,3:1 sur `--lantern-dark` | Contours des cases dans le noir. |
 | `--lantern-flame` | `#FFB347` | 8,0 / 11,1:1 | Flammes, lumière de la lanterne, braseros allumés. |
 | `--lantern-brass` | `#E0B060` | 7,1 / 9,9:1 | Clés, serrures, mèche. |
-| `--lantern-crate` | `#B07C45` | 3,9 / 5,5:1 | Caisses. |
-| `--lantern-plate` | `#A4ADB8` | 6,3 / 8,7:1 | Plaques, sceaux des portes. |
+| `--lantern-crate` | `#B07C45` | 3,9 / 5,5:1 | Caisses, grande porte fermée. |
+| `--lantern-plate` | `#A4ADB8` | 6,3 / 8,7:1 | Plaques, sceaux des portes, fiole. |
 | `--lantern-hero` | `#F2E6D0` | 11,5 / 16,0:1 | Explorateur. |
 | `--lantern-eyes` | `#E8F0FF` | 12,4 / 17,2:1 | Yeux des ombres. |
 | `--lantern-shard` | `#9FE7FF` | 10,4 / 14,4:1 | Éclats de lumière. |
@@ -30,15 +30,15 @@ Custom properties déclarées sur `.game-lantern`. Contrastes mesurés sur `--la
 | Sol | Dalles `--lantern-floor` aux joints plus sombres ; dans le noir, seuls leurs contours `--lantern-memory` restent. |
 | Mur | Bloc `--lantern-wall` à l'arête claire ; le bord de la salle sur un quart de case. |
 | Mur fantôme | Comme un mur dans la lumière ; dans le noir, des runes `--lantern-rune` y brillent ; révélé, un passage de pierre effritée. |
-| Brasero | Vasque de pierre ; éteint, cendres grises ; allumé, flamme `--lantern-flame`. Le grand brasero est deux fois plus large, sur un socle à marches. |
+| Brasero | Vasque de pierre ; éteint, cendres grises ; allumé, flamme `--lantern-flame`. Le grand brasero est une fois et demie plus large, sur un socle à marches. |
 | Caisse | Carré `--lantern-crate` à planches, cerclé de fer. |
 | Plaque | Dalle `--lantern-plate` ; pressée, enfoncée avec un contour intérieur. |
 | Porte ouverte | Passage dans le bord. |
 | Porte à serrure | Grille avec une petite serrure `--lantern-brass`. |
 | Grande porte | Battants massifs avec une grande serrure `--lantern-brass` ornée. |
 | Porte scellée | Grille avec un sceau rond `--lantern-plate` : une flamme gravée (braseros) ou un carré gravé (plaques). |
-| Objets | Fiole (silhouette arrondie, reflet `--lantern-flame`), petite clé, grande clé (anneau orné), mèche (spirale `--lantern-brass`), éclat (losange `--lantern-shard` qui scintille). |
-| Explorateur | Silhouette ronde capuchonnée `--lantern-hero`, lanterne tenue du côté où il regarde. |
+| Objets | Fiole (silhouette arrondie, reflet `--lantern-flame`), petite clé, grande clé (anneau orné), mèche (spirale `--lantern-brass`), éclat (losange `--lantern-shard`). |
+| Explorateur | Cape ronde `--lantern-hero` dont la capuche pointe vers l'arrière, lanterne tenue devant lui, dans sa main droite. |
 | Ombre | Tache noire aux bords flous, deux yeux `--lantern-eyes` ; ombre dense : plus grande, bords hérissés, trois yeux. |
 | Carte des salles | Petits carrés `--lantern-memory` pour les salles visitées, la salle courante en `--lantern-flame`, les portes connues en traits. |
 | Case visée | Petit cercle `--lantern-hero` à 50 %. |

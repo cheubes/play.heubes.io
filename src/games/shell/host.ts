@@ -66,6 +66,7 @@ export function initGameHost(shell: HTMLElement): void {
   const content = requireElement(document, '[data-game-content]');
   const playButton = requireElement<HTMLButtonElement>(document, '[data-play-button]');
   const playLabel = requireElement(playButton, '[data-play-label]');
+  const resumeLabel = requireElement(playButton, '[data-resume-label]');
   const retryLabel = requireElement(playButton, '[data-retry-label]');
   const loadError = requireElement(document, '[data-load-error]');
   const announcer = requireElement(document, '[data-game-announcer]');
@@ -78,6 +79,10 @@ export function initGameHost(shell: HTMLElement): void {
   const endStar = requireElement(endPanel, '[data-end-star]');
   const endMessage = requireElement(endPanel, '[data-end-message]');
   const endStats = requireElement(endPanel, '[data-end-stats]');
+  const restartPanel = requireElement(shell, '[data-panel="restart"]');
+  const restartTitle = requireElement(restartPanel, '[data-restart-title]');
+  const restartConfirmButton = requireElement(restartPanel, '[data-restart-confirm]');
+  const restartCancelButton = requireElement(restartPanel, '[data-restart-cancel]');
   const levelSelectorRoot = document.querySelector<HTMLElement>('[data-level-selector]');
   const resetButton = requireElement(document, '[data-reset-button]');
   const resetPanel = requireElement(document, '[data-panel="reset"]');
@@ -95,6 +100,10 @@ export function initGameHost(shell: HTMLElement): void {
   let session: Session | undefined;
   let mode: Mode | undefined;
   let pointerStartedInPanel = false;
+  let hasLevelInProgress = false;
+  let loadFailed = false;
+  // Where cancelling the restart confirmation returns; undefined while it is closed.
+  let restartReturnsTo: 'playing' | 'paused' | undefined;
 
   function load(): Promise<LoadedGame> {
     loading ??= loadGame(slug, locale).catch((error: unknown) => {
@@ -108,6 +117,12 @@ export function initGameHost(shell: HTMLElement): void {
     return createVersionedStorage(backend, storageKey, definition.save ?? DEFAULT_SAVE_FORMAT);
   }
 
+  function updatePlayLabel(): void {
+    playLabel.hidden = loadFailed || hasLevelInProgress;
+    resumeLabel.hidden = loadFailed || !hasLevelInProgress;
+    retryLabel.hidden = !loadFailed;
+  }
+
   function refreshProgress(): void {
     resetButton.hidden = backend.getItem(storageKey) === null;
     load()
@@ -116,6 +131,8 @@ export function initGameHost(shell: HTMLElement): void {
         if (levels) {
           levelSelector?.render(levels);
         }
+        hasLevelInProgress = levels?.some((level) => level.inProgress) ?? false;
+        updatePlayLabel();
       })
       .catch(() => {
         // Reported when the player presses Play, which retries the load.
@@ -151,6 +168,7 @@ export function initGameHost(shell: HTMLElement): void {
   function closePanels(): void {
     pausePanel.hidden = true;
     endPanel.hidden = true;
+    restartPanel.hidden = true;
     hudRoot.inert = false;
     area.inert = false;
   }
@@ -174,21 +192,22 @@ export function initGameHost(shell: HTMLElement): void {
     } catch (error) {
       console.error(error);
       loadError.textContent = loadError.dataset.message ?? '';
-      playLabel.hidden = true;
-      retryLabel.hidden = false;
+      loadFailed = true;
+      updatePlayLabel();
       return;
     } finally {
       playButton.removeAttribute('aria-busy');
     }
-    playLabel.hidden = false;
-    retryLabel.hidden = true;
+    loadFailed = false;
+    updatePlayLabel();
     startSession(game, levelId);
   }
 
   function startSession({ definition, dictionary }: LoadedGame, requestedLevelId: string | undefined): void {
     const storage = createGameStorage(definition);
     const levels = definition.getLevels?.(storage);
-    const levelId = requestedLevelId ?? (levels ? (levels.find((level) => level.status === 'available') ?? levels[0])?.id : undefined);
+    const defaultLevel = levels?.find((level) => level.inProgress) ?? levels?.find((level) => level.status === 'available') ?? levels?.[0];
+    const levelId = requestedLevelId ?? defaultLevel?.id;
     const controller = new AbortController();
     const context: GameContext = {
       container: area,
@@ -231,6 +250,55 @@ export function initGameHost(shell: HTMLElement): void {
     enterPlaying();
     session.instance.restart();
     area.focus();
+  }
+
+  function isLevelInProgress(): boolean {
+    if (!session || session.completed) {
+      return false;
+    }
+    const { levelId } = session;
+    return session.definition.getLevels?.(session.storage).find((level) => level.id === levelId)?.inProgress === true;
+  }
+
+  // A level the game keeps is only restarted from the beginning after a confirmation, with the game paused.
+  function requestRestart(): void {
+    if (!session) {
+      return;
+    }
+    if (!isLevelInProgress()) {
+      restartLevel();
+      return;
+    }
+    restartReturnsTo = mode === 'paused' ? 'paused' : 'playing';
+    if (mode === 'playing') {
+      session.instance.pause();
+      audio.suspend();
+    }
+    closePanels();
+    setMode('paused');
+    hudRoot.inert = true;
+    area.inert = true;
+    restartTitle.textContent = (restartTitle.dataset.template ?? '').replace('{level}', hud.getLevelLabel());
+    restartPanel.hidden = false;
+    restartCancelButton.focus();
+  }
+
+  function confirmRestart(): void {
+    restartReturnsTo = undefined;
+    restartLevel();
+  }
+
+  function cancelRestart(): void {
+    const returnsTo = restartReturnsTo;
+    restartReturnsTo = undefined;
+    if (returnsTo === 'paused') {
+      openPanel(pausePanel, 'paused');
+      requireElement(pausePanel, '[data-command="restart"]').focus();
+    } else if (returnsTo === 'playing' && session) {
+      enterPlaying();
+      session.instance.resume();
+      area.focus();
+    }
   }
 
   function pause(): void {
@@ -341,6 +409,9 @@ export function initGameHost(shell: HTMLElement): void {
     }
   });
 
+  restartConfirmButton.addEventListener('click', confirmRestart);
+  restartCancelButton.addEventListener('click', cancelRestart);
+
   resetButton.addEventListener('click', openResetPanel);
   resetCancelButton.addEventListener('click', () => closeResetPanel(resetButton));
   resetConfirmButton.addEventListener('click', () => {
@@ -383,7 +454,7 @@ export function initGameHost(shell: HTMLElement): void {
     } else if (command === 'resume') {
       resume();
     } else if (command === 'restart') {
-      restartLevel();
+      requestRestart();
     } else if (command === 'next' && session.nextLevelId !== undefined) {
       startLevel(session.nextLevelId);
     } else if (command === 'exit') {
@@ -405,12 +476,17 @@ export function initGameHost(shell: HTMLElement): void {
     }
     const key = event.key.toLowerCase();
     const isPauseKey = key === 'escape' || key === 'p';
-    if (mode === 'playing' && isPauseKey) {
+    if (restartReturnsTo !== undefined) {
+      if (key === 'escape') {
+        event.preventDefault();
+        cancelRestart();
+      }
+    } else if (mode === 'playing' && isPauseKey) {
       event.preventDefault();
       pause();
     } else if (mode === 'playing' && key === 'r') {
       event.preventDefault();
-      restartLevel();
+      requestRestart();
     } else if (mode === 'paused' && isPauseKey) {
       event.preventDefault();
       resume();
@@ -434,6 +510,7 @@ export function initGameHost(shell: HTMLElement): void {
 
   trapFocus(pausePanel);
   trapFocus(endPanel);
+  trapFocus(restartPanel);
   trapFocus(resetPanel);
 
   whenIdle(refreshProgress);

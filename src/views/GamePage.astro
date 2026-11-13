@@ -62,6 +62,7 @@ const levels = definition.getLevels?.(EMPTY_STORAGE);
         <button type="button" class="button button-primary play-button" data-play-button>
           <Icon name="play" />
           <span data-play-label>{t('game.play')}</span>
+          <span data-resume-label hidden>{t('game.resume')}</span>
           <span data-retry-label hidden>{t('game.retry')}</span>
         </button>
         <p class="play-error" role="alert" data-load-error data-message={t('game.load-error')}></p>

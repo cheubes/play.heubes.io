@@ -30,6 +30,7 @@
   },
   "game": {
     "play": "Jouer",
+    "resume": "Reprendre",
     "retry": "Réessayer",
     "load-error": "Le jeu n'a pas pu être chargé.",
     "no-javascript": "Ce jeu a besoin de JavaScript.",
@@ -38,6 +39,7 @@
     "quit": "Quitter",
     "level-selector": {
       "level": "Niveau {number}",
+      "in-progress": "en cours",
       "status": {
         "locked": "verrouillé",
         "available": "disponible",
@@ -46,7 +48,9 @@
       }
     },
     "keys": {
-      "escape": "Échap"
+      "escape": "Échap",
+      "space": "Espace",
+      "backspace": "Retour arrière"
     },
     "hud": {
       "pause": "Pause",
@@ -69,6 +73,12 @@
       "replay": "Rejouer",
       "try-again": "Réessayer",
       "play-again": "Rejouer"
+    },
+    "restart-confirm": {
+      "title": "Recommencer {level} depuis le début ?",
+      "warning": "Ta progression dans ce niveau sera perdue.",
+      "confirm": "Recommencer",
+      "cancel": "Annuler"
     },
     "reset": {
       "button": "Réinitialiser la progression",

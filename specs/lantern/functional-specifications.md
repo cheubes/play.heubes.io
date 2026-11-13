@@ -19,13 +19,13 @@ Le temps de jeu avance par pas fixes de 1/60 s. Les valeurs numériques (vitesse
 3. Pousser une caisse : marcher vers une caisse la déplace d'une case dans le même sens si la case suivante est un sol libre ; sinon l'explorateur ne bouge pas.
 4. Lumière : une case est éclairée si elle est à portée d'une source de lumière (la lanterne allumée, un brasero allumé) et en vue de cette source (les murs, murs fantômes et caisses arrêtent la lumière). La lanterne à mèche longue est une source forte, plus large ; les autres sources sont normales.
 5. Lanterne : allumée, elle consomme de l'huile à cadence fixe ; voilée, elle ne consomme rien et n'éclaire pas. Le joueur peut la voiler ou la rallumer à tout moment, tant qu'il reste de l'huile. Sans huile, elle s'éteint.
-6. Ombres : une ombre ne peut pas se trouver sur une case éclairée. Elle patrouille selon un trajet fixe ; quand l'explorateur est proche, elle le chasse par les cases sombres. Si sa case devient éclairée, elle fuit vers une case sombre voisine. Une ombre dense ne recule que devant une source forte ; elle bloque sa case.
+6. Ombres : une ombre ne peut pas se trouver sur une case éclairée. Elle patrouille selon un trajet fixe ; quand l'explorateur est proche, elle le chasse par les cases sombres. Si sa case devient éclairée, elle fuit vers une case sombre voisine ; si elle n'en a aucune, elle se dissipe jusqu'au prochain retour dans la salle. Une ombre dense ne recule que devant une source forte ; elle bloque sa case.
 7. Une ombre qui atteint la case de l'explorateur l'attrape : il revient à l'entrée de la salle, et le donjon revient à l'état où il était quand il y est entré.
 8. Braseros : marcher contre un brasero éteint, lanterne allumée, l'allume pour de bon et remplit la lanterne. Le grand brasero de la dernière salle termine le donjon quand il est allumé.
-9. Objets, ramassés en marchant dessus : fiole d'huile (remplit en partie la lanterne), petite clé, grande clé, mèche longue (la lanterne devient une source forte), éclat de lumière.
-10. Portes : une porte ouverte se franchit ; une porte à serrure s'ouvre au contact avec une petite clé, qui est consommée, et reste ouverte ; la porte du grand brasero s'ouvre avec la grande clé ; une porte scellée s'ouvre quand tous les braseros de sa salle sont allumés, ou tant que toutes les plaques de sa salle sont pressées (par une caisse ou par l'explorateur).
-11. Murs fantômes : ils ressemblent à des murs. Un mur fantôme proche de l'explorateur pendant que la lanterne est voilée se révèle pour de bon et devient franchissable.
-12. Point de reprise : en entrant dans une salle, l'état du donjon est enregistré. Il sert quand une ombre attrape l'explorateur, quand le joueur demande à revenir à l'entrée de la salle (par exemple après avoir coincé une caisse), et quand il reprend le donjon plus tard (voir "Progression").
+9. Objets, ramassés en marchant dessus : fiole d'huile (remplit en partie la lanterne, et la rallume si elle était vide), petite clé, grande clé, mèche longue (la lanterne devient une source forte), éclat de lumière.
+10. Portes : une porte ouverte se franchit ; une porte à serrure s'ouvre au contact avec une petite clé, qui est consommée, et reste ouverte ; la porte du grand brasero s'ouvre avec la grande clé, qui reste en main ; une porte scellée s'ouvre quand tous les braseros de sa salle sont allumés, ou tant que toutes les plaques de sa salle sont pressées (par une caisse ou par l'explorateur).
+11. Murs fantômes : ils ressemblent à des murs. Un mur fantôme proche de l'explorateur pendant que la lanterne est voilée ou vide se révèle pour de bon et devient franchissable.
+12. Point de reprise : en entrant dans une salle, l'état du donjon est enregistré, avec au moins 30 d'huile (une lanterne vide y est rallumée). Il sert quand une ombre attrape l'explorateur, quand le joueur demande à revenir à l'entrée de la salle (par exemple après avoir coincé une caisse), et quand il reprend le donjon plus tard (voir "Progression").
 13. Recommencer reprend le donjon depuis le début, après confirmation, et efface sa partie en cours.
 
 ## Contrôles
@@ -60,7 +60,7 @@ Pousser une caisse, ouvrir une porte, allumer un brasero ou ramasser un objet se
 - HUD : "Oil" / "Huile" (de 0 à 100) et "Shards" / "Éclats" (`1/3`). Actions de jeu : "Lantern" / "Lanterne" et "Room" / "Salle" (revenir à l'entrée de la salle).
 - Panneau de fin de niveau : temps, éclats, fois où l'explorateur a été attrapé ("Caught" / "Captures").
 - Message du résultat parfait : "Perfect! All three shards are yours." / "Parfait ! Les trois éclats sont à toi."
-- Message sinon : "The great brazier burns again. <n> shards are still hidden in the dark." / "Le grand brasero brûle de nouveau. Il reste <n> éclats cachés dans le noir." (n vaut 1 ou 2 ; "1 shard is still hidden" / "Il reste 1 éclat caché" au singulier, sous une clé distincte.)
+- Message sinon : "The great brazier burns again. <n> shards are still hidden in the dark." / "Le grand brasero brûle de nouveau. Il reste <n> éclats cachés dans le noir." (n vaut de 1 à 3 ; "1 shard is still hidden" / "Il reste 1 éclat caché" au singulier, sous une clé distincte.)
 
 ## Écrans et états propres au jeu
 
@@ -70,7 +70,7 @@ Pousser une caisse, ouvrir une porte, allumer un brasero ou ramasser un objet se
 - **Lanterne voilée** : la lumière se resserre et disparaît ; les murs fantômes proches laissent voir leurs runes.
 - **Ombre qui chasse** : ses yeux s'allongent vers l'explorateur.
 - **Capture** : l'écran se voile de noir, puis l'explorateur réapparaît à l'entrée de la salle.
-- **Brasero allumé** : la flamme jaillit et la lumière s'étend ; la jauge d'huile se remplit.
+- **Brasero allumé** : la flamme jaillit et la lumière s'étend ; l'huile du HUD remonte à 100.
 - **Changement de salle** : la salle suivante glisse à la place de la précédente ; la carte se met à jour.
 - **Victoire** : le grand brasero s'embrase et la lumière envahit la salle, puis le panneau de fin de niveau s'ouvre.
 
@@ -82,7 +82,7 @@ Les deux orientations sont prises en charge : la salle est carrée et mise à l
 
 - Les éléments se distinguent par la forme en plus de la couleur et de la lumière : brasero éteint ou allumé (flamme), portes par leur serrure (petite, grande, sceau), caisse, plaque enfoncée ou non, objets par leur silhouette, ombres par leurs yeux, ombres denses plus grandes et hérissées.
 - Le dessin des cases sombres reste visible (à faible luminosité) : le joueur peut toujours lire la salle pour choisir où aller.
-- L'huile est affichée en chiffres dans le HUD, et la jauge de la lanterne clignote sous 20.
+- L'huile est affichée en chiffres dans le HUD, et la flamme de la lanterne tenue par l'explorateur clignote sous 20.
 - Annonces : entrée dans une salle ("Room <n> of <total>." / "Salle <n> sur <total>."), objet ramassé ("Found: <object>." / "Trouvé : <objet>."), huile basse ("Oil running low." / "L'huile s'épuise."), capture ("Caught! Back to the room entrance." / "Attrapé ! Retour à l'entrée de la salle.").
 - Limites connues : le jeu demande de voir la salle et de réagir en temps réel ; la salle n'est pas décrite aux lecteurs d'écran ; il n'y a pas de réglage de difficulté.
 
@@ -106,8 +106,8 @@ Controls / Contrôles : le tableau de la section "Contrôles", traduit.
 - **AC-04** [test] Une ombre n'occupe jamais une case éclairée, patrouille, chasse l'explorateur proche par les cases sombres, et fuit une case qui devient éclairée ; une ombre dense ne recule que devant une source forte.
 - **AC-05** [test] Une ombre qui atteint l'explorateur l'attrape : l'état revient au point de reprise de la salle et le compteur de captures augmente de 1 ; revenir à l'entrée de la salle restaure le même état sans augmenter le compteur.
 - **AC-06** [test] Les portes suivent la règle 10 : clés consommées, porte du grand brasero, portes scellées par les braseros ou par les plaques.
-- **AC-07** [test] Un mur fantôme proche de l'explorateur, lanterne voilée, se révèle et devient franchissable, pour le reste du donjon.
-- **AC-08** [test] Le point de reprise est enregistré à l'entrée de chaque salle ; reprendre un donjon restaure exactement cet état ; allumer le grand brasero termine le donjon.
+- **AC-07** [test] Un mur fantôme proche de l'explorateur, lanterne voilée ou vide, se révèle et devient franchissable, pour le reste du donjon.
+- **AC-08** [test] Le point de reprise est enregistré à l'entrée de chaque salle, avec au moins 30 d'huile, une lanterne vide y étant rallumée ; reprendre un donjon restaure exactement cet état ; allumer le grand brasero termine le donjon.
 - **AC-09** [test] Deux simulations d'un même donjon avec la même suite d'entrées donnent exactement le même état à chaque pas.
 - **AC-10** [test] Sans sauvegarde, le donjon 1 est `available` et les suivants `locked` ; terminer le donjon n rend le donjon n+1 `available` ; un donjon terminé une fois avec ses trois éclats est `perfect` ; un donjon commencé est signalé en cours, et ne l'est plus une fois terminé ou recommencé.
 - **AC-11** [test] Chaque donjon du jeu est valide (voir "Contraintes de validation" dans `game-model.md`) : le grand brasero et les trois éclats sont atteignables, aucun point de reprise atteignable n'est une impasse, et la partie de référence se termine sans capture.
