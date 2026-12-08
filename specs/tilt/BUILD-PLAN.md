@@ -1,170 +1,170 @@
-# Plan de construction : Tilt
+# Build plan: Tilt
 
-Huit étapes, chacune démontrable avant de passer à la suivante. Specs du jeu : `functional-specifications.md`, `game-model.md`, `technical-specifications.md`, `style-guide.md` de ce dossier.
+Eight steps, each one demonstrable before moving on to the next. Game specs: `functional-specifications.md`, `game-model.md`, `technical-specifications.md`, `style-guide.md` in this folder.
 
-Prérequis : étapes 1 à 10 de `BUILD-PLAN.md` faites (socle du site et hôte de jeu), branche `game/tilt` créée depuis `dev`.
+Prerequisites: steps 1 to 10 of `BUILD-PLAN.md` done (site shared core and game host), branch `game/tilt` created from `dev`.
 
-## 1. Logique pure
+## 1. Pure logic
 
-Types, parseur de niveaux, inclinaison, annulation, victoire, progression. Voir "Entités", "État de jeu", "Transitions" et "Données persistées" dans `game-model.md`.
+Types, level parser, tilt, undo, victory, progression. See "Entities", "Game state", "Transitions" and "Persisted data" in `game-model.md`.
 
-**Critère :** AC-01 à AC-11 couverts par des tests, `vitest run` passe.
+**Criterion:** AC-01 to AC-11 covered by tests, `vitest run` passes.
 
-**Statut :** fait.
+**Status:** done.
 
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 1 de specs/tilt/BUILD-PLAN.md : logique pure de Tilt.
+Implement step 1 of specs/tilt/BUILD-PLAN.md: pure logic of Tilt.
 
-Crée src/games/tilt/logic/ (types.ts, level-parser.ts, tilt.ts, progress.ts) en suivant
-specs/tilt/game-model.md, et les règles de specs/tilt/functional-specifications.md. Respecte
-"Séparation logique / rendu" dans specs/technical-specifications.md : aucun accès au DOM,
-fonctions pures, état immuable.
+Create src/games/tilt/logic/ (types.ts, level-parser.ts, tilt.ts, progress.ts) following
+specs/tilt/game-model.md, and the rules of specs/tilt/functional-specifications.md. Respect
+"Logic / rendering separation" in specs/technical-specifications.md: no DOM access,
+pure functions, immutable state.
 
-Écris les tests de AC-01 à AC-11 (noms préfixés par l'identifiant du critère), avec de petits
-niveaux construits dans les tests. Pas de rendu à cette étape.
+Write the tests for AC-01 to AC-11 (names prefixed with the criterion identifier), with small
+levels built in the tests. No rendering at this step.
 
-Critère de fin : vitest run passe.
-```
-
-## 2. Niveaux et solveur
-
-Solveur, puis les 20 niveaux selon la courbe de "Progression" (`functional-specifications.md`).
-
-**Critère :** AC-12 passe pour les 20 niveaux, en moins de 10 secondes.
-
-**Statut :** fait.
-
-**Prompt :**
-```
-Implémente l'étape 2 de specs/tilt/BUILD-PLAN.md : solveur et niveaux de Tilt.
-
-Crée src/games/tilt/logic/solver.ts (voir "Solveur" dans specs/tilt/game-model.md) et
-src/games/tilt/levels/levels.ts. Conçois 20 niveaux selon "Progression" dans
-specs/tilt/functional-specifications.md : chaque série introduit sa mécanique par un niveau
-évident, puis monte en difficulté. Utilise le solveur pour calculer le par de chaque niveau
-et vérifier que la solution n'est pas triviale au regard de la place du niveau dans la
-série.
-
-Écris le test AC-12 (toutes les "Contraintes de validation" de game-model.md).
-
-Présente-moi la liste des niveaux (id, mécaniques, par) avant de conclure.
-
-Critère de fin : vitest run passe, le test AC-12 prend moins de 10 secondes.
+Done when: vitest run passes.
 ```
 
-## 3. Rendu du plateau
+## 2. Levels and solver
 
-Plateau et blocs en DOM, sans animation, branchés sur le contrat de l'hôte (`start`, `restart`, `destroy`, `resize`). Voir "Rendu" dans `technical-specifications.md` et "Éléments de jeu" dans `style-guide.md`.
+Solver, then the 20 levels following the "Progression" curve (`functional-specifications.md`).
 
-**Critère :** "Play" affiche le niveau 1 conforme à la charte ; AC-16 et AC-17 vérifiés à la main.
+**Criterion:** AC-12 passes for the 20 levels, in less than 10 seconds.
 
-**Statut :** fait.
+**Status:** done.
 
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 3 de specs/tilt/BUILD-PLAN.md : rendu du plateau de Tilt.
+Implement step 2 of specs/tilt/BUILD-PLAN.md: solver and levels of Tilt.
 
-Crée src/games/tilt/index.ts (GameDefinition, voir "Contrat d'un jeu" dans
-specs/technical-specifications.md), src/games/tilt/render/board.ts et tilt.css, en suivant
-"Rendu" dans specs/tilt/technical-specifications.md et specs/tilt/style-guide.md (palette,
-éléments de jeu, symboles). Crée le fichier de contenu minimal (src/content/games/tilt.en.md
-et .fr.md, voir "Textes" dans functional-specifications.md) et une couverture provisoire pour
-que la page existe.
+Create src/games/tilt/logic/solver.ts (see "Solver" in specs/tilt/game-model.md) and
+src/games/tilt/levels/levels.ts. Design 20 levels following "Progression" in
+specs/tilt/functional-specifications.md: each series introduces its mechanic with an obvious
+level, then ramps up in difficulty. Use the solver to compute the par of each level
+and to check that the solution is not trivial given the level's place in the
+series.
 
-Pas encore de contrôles ni d'animations.
+Write the AC-12 test (all the "Validation constraints" of game-model.md).
 
-Critère de fin : la page /tilt/ affiche le niveau 1 en partie ; AC-16 (niveaux de gris) et
-AC-17 (8 × 8 sur 360 × 640, portrait et paysage) vérifiés dans le navigateur, avec un niveau
-8 × 8.
-```
+Show me the list of levels (id, mechanics, par) before concluding.
 
-## 4. Contrôles et animations
-
-Clavier, glisser, annulation, animations et mouvement réduit. Voir "Contrôles" et "Animations" dans `technical-specifications.md`.
-
-**Critère :** AC-13, AC-14 et AC-15 vérifiés à la main, sur desktop et sur mobile.
-
-**Statut :** fait.
-
-**Prompt :**
-```
-Implémente l'étape 4 de specs/tilt/BUILD-PLAN.md : contrôles et animations de Tilt.
-
-Crée src/games/tilt/render/input.ts et render/animations.ts selon "Contrôles" et
-"Animations" dans specs/tilt/technical-specifications.md. Déclare l'action "undo" dans la
-GameDefinition (HUD) et gère son état activé ou désactivé. Ajoute les annonces décrites dans
-"Accessibilité" de specs/tilt/functional-specifications.md.
-
-Critère de fin : AC-13, AC-14 et AC-15 vérifiés dans le navigateur, desktop et mobile.
+Done when: vitest run passes, the AC-12 test takes less than 10 seconds.
 ```
 
-## 5. Progression et résultats
+## 3. Board rendering
 
-Statistiques du HUD, fin de niveau, sauvegarde, sélecteur de niveaux. Voir "Progression" et "Statistiques et résultats" dans `functional-specifications.md`.
+Board and blocks in the DOM, without animation, wired to the host contract (`start`, `restart`, `destroy`, `resize`). See "Rendering" in `technical-specifications.md` and "Game elements" in `style-guide.md`.
 
-**Critère :** AC-18 vérifié à la main ; la progression survit à un rechargement de la page ; la réinitialisation fonctionne.
+**Criterion:** "Play" shows level 1 matching the style guide; AC-16 and AC-17 checked by hand.
 
-**Statut :** fait.
+**Status:** done.
 
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 5 de specs/tilt/BUILD-PLAN.md : progression et résultats de Tilt.
+Implement step 3 of specs/tilt/BUILD-PLAN.md: board rendering of Tilt.
 
-Branche logic/progress.ts sur le contexte de l'hôte : getLevels, statistiques du HUD
-(Moves, Par), complete() avec le résultat et les messages de "Statistiques et résultats"
-(specs/tilt/functional-specifications.md), sauvegarde TiltSave (game-model.md, "Données
-persistées"). Ajoute l'animation de victoire (technical-specifications.md).
+Create src/games/tilt/index.ts (GameDefinition, see "Game contract" in
+specs/technical-specifications.md), src/games/tilt/render/board.ts and tilt.css, following
+"Rendering" in specs/tilt/technical-specifications.md and specs/tilt/style-guide.md (palette,
+game elements, symbols). Create the minimal content file (src/content/games/tilt.en.md
+and .fr.md, see "Texts" in functional-specifications.md) and a temporary cover so
+that the page exists.
 
-Critère de fin : AC-18 vérifié ; terminer un niveau déverrouille le suivant dans le
-sélecteur, y compris après rechargement ; la réinitialisation remet le sélecteur à zéro.
-```
+No controls or animations yet.
 
-## 6. Son
-
-Voir "Son" dans `technical-specifications.md` et "Sons" dans `style-guide.md`.
-
-**Critère :** chaque son se déclenche au bon moment, respecte le réglage "Son" et se coupe en pause.
-
-**Statut :** fait.
-
-**Prompt :**
-```
-Implémente l'étape 6 de specs/tilt/BUILD-PLAN.md : sons de Tilt.
-
-Crée src/games/tilt/render/sounds.ts : synthèse Web Audio des sons listés dans "Son"
-(specs/tilt/technical-specifications.md), caractère décrit dans "Sons" (style-guide.md),
-connectés à context.audio.output().
-
-Critère de fin : chaque son se déclenche au bon moment ; couper le son dans le HUD les coupe
-tous ; aucun son pendant la pause.
+Done when: the /tilt/ page shows level 1 in game; AC-16 (grayscale) and
+AC-17 (8 × 8 on 360 × 640, portrait and landscape) checked in the browser, with an
+8 × 8 level.
 ```
 
-## 7. Fiche du jeu et finitions
+## 4. Controls and animations
 
-Textes définitifs, couverture, relecture de l'accessibilité et du mobile.
+Keyboard, swipe, undo, animations and reduced motion. See "Controls" and "Animations" in `technical-specifications.md`.
 
-**Critère :** tous les critères [manuel] revérifiés sur un téléphone réel ; Lighthouse sans régression sur la page du jeu.
+**Criterion:** AC-13, AC-14 and AC-15 checked by hand, on desktop and on mobile.
 
-**Statut :** fait.
+**Status:** done.
 
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 7 de specs/tilt/BUILD-PLAN.md : fiche et finitions de Tilt.
+Implement step 4 of specs/tilt/BUILD-PLAN.md: controls and animations of Tilt.
 
-Finalise src/content/games/tilt.en.md et .fr.md ("Textes" dans
-specs/tilt/functional-specifications.md, sections obligatoires de specs/game-page.md),
-les textes de src/games/tilt/i18n/, et la couverture public/covers/tilt.webp ("Couverture"
-dans specs/tilt/style-guide.md, "Images de couverture" dans specs/style-guide.md).
+Create src/games/tilt/render/input.ts and render/animations.ts following "Controls" and
+"Animations" in specs/tilt/technical-specifications.md. Declare the "undo" action in the
+GameDefinition (HUD) and handle its enabled or disabled state. Add the announcements described in
+"Accessibility" of specs/tilt/functional-specifications.md.
 
-Repasse sur tous les critères [manuel] (AC-13 à AC-18) sur desktop et sur un téléphone, et
-liste-moi ce qui reste à corriger.
-
-Critère de fin : tous les critères d'acceptation sont vérifiés.
+Done when: AC-13, AC-14 and AC-15 checked in the browser, desktop and mobile.
 ```
 
-## 8. Fusion sur `dev`
+## 5. Progression and results
 
-Relecture de cohérence de l'ensemble des specs (voir "Avant chaque commit" dans `CLAUDE.md`), mise à jour de "Points tranchés à l'implémentation" dans `technical-specifications.md`, fusion de `game/tilt` sur `dev`. Le jeu est publié avec le déploiement (étape 12 de `BUILD-PLAN.md`).
+HUD statistics, end of level, save, level selector. See "Progression" and "Statistics and results" in `functional-specifications.md`.
 
-**Statut :** fait.
+**Criterion:** AC-18 checked by hand; progression survives a page reload; reset works.
+
+**Status:** done.
+
+**Prompt:**
+```
+Implement step 5 of specs/tilt/BUILD-PLAN.md: progression and results of Tilt.
+
+Wire logic/progress.ts to the host context: getLevels, HUD statistics
+(Moves, Par), complete() with the result and the messages of "Statistics and results"
+(specs/tilt/functional-specifications.md), TiltSave save (game-model.md, "Persisted
+data"). Add the victory animation (technical-specifications.md).
+
+Done when: AC-18 checked; completing a level unlocks the next one in the
+selector, including after reload; reset sets the selector back to zero.
+```
+
+## 6. Sound
+
+See "Sound" in `technical-specifications.md` and "Sounds" in `style-guide.md`.
+
+**Criterion:** each sound triggers at the right moment, respects the "Sound" setting and stops during pause.
+
+**Status:** done.
+
+**Prompt:**
+```
+Implement step 6 of specs/tilt/BUILD-PLAN.md: sounds of Tilt.
+
+Create src/games/tilt/render/sounds.ts: Web Audio synthesis of the sounds listed in "Sound"
+(specs/tilt/technical-specifications.md), character described in "Sounds" (style-guide.md),
+connected to context.audio.output().
+
+Done when: each sound triggers at the right moment; muting the sound in the HUD mutes
+them all; no sound during pause.
+```
+
+## 7. Game entry and finishing touches
+
+Final texts, cover, review of accessibility and mobile.
+
+**Criterion:** all [manual] criteria rechecked on a real phone; Lighthouse with no regression on the game page.
+
+**Status:** done.
+
+**Prompt:**
+```
+Implement step 7 of specs/tilt/BUILD-PLAN.md: game entry and finishing touches of Tilt.
+
+Finalize src/content/games/tilt.en.md and .fr.md ("Texts" in
+specs/tilt/functional-specifications.md, required sections of specs/game-page.md),
+the texts of src/games/tilt/i18n/, and the cover public/covers/tilt.webp ("Cover"
+in specs/tilt/style-guide.md, "Cover images" in specs/style-guide.md).
+
+Go over all the [manual] criteria (AC-13 to AC-18) on desktop and on a phone, and
+list what remains to be fixed.
+
+Done when: all acceptance criteria are checked.
+```
+
+## 8. Merge into `dev`
+
+Consistency review of all the specs (see "Before each commit" in `CLAUDE.md`), update of "Implementation decisions" in `technical-specifications.md`, merge of `game/tilt` into `dev`. The game is published with the deployment (step 12 of `BUILD-PLAN.md`).
+
+**Status:** done.

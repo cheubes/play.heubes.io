@@ -1,30 +1,30 @@
-# Page d'accueil
+# Home page
 
-## Objectif
+## Goal
 
-Présenter le catalogue des jeux et permettre d'en lancer un en un clic. La page doit faire comprendre en un coup d'œil ce qu'est le site : des mini jeux originaux, jouables tout de suite dans le navigateur.
+Present the catalog of games and make it possible to start one in a single click. The page must make clear at a glance what the site is: original mini games, playable right away in the browser.
 
-## Contenu et structure
+## Content and structure
 
-1. En-tête et pied de page communs (voir `style-guide.md`).
-2. Introduction courte : un titre (`h1`) et une phrase de présentation du site, dans `src/i18n/`.
-   - Anglais : "Original mini games" / "Small games made for the web. No install, no account: pick one and play."
-   - Français : "Mini jeux originaux" / "Des petits jeux conçus pour le web. Rien à installer, pas de compte : choisis-en un et joue."
-3. Grille de tuiles, une par jeu (voir "Tuiles" dans `style-guide.md`) : couverture, titre, accroche, badge de genre.
+1. Shared header and footer (see `style-guide.md`).
+2. Short introduction: a title (`h1`) and a sentence presenting the site, in `src/i18n/`.
+   - English: "Original mini games" / "Small games made for the web. No install, no account: pick one and play."
+   - French: "Mini jeux originaux" / "Des petits jeux conçus pour le web. Rien à installer, pas de compte : choisis-en un et joue."
+3. Grid of tiles, one per game (see "Tiles" in `style-guide.md`): cover, title, tagline, genre badge.
 
-Ordre des tuiles : alphabétique sur le titre, dans la langue de la page (comparaison avec `Intl.Collator` de la langue, insensible à la casse et aux accents).
+Tile order: alphabetical by title, in the language of the page (comparison with the language's `Intl.Collator`, case- and accent-insensitive).
 
 ## Interactions
 
-- Toute la tuile est un lien vers la page du jeu, dans la langue courante.
-- Pas de filtre, de tri ni de recherche (voir "Hors périmètre" dans `functional-specifications.md`).
+- The whole tile is a link to the game page, in the current language.
+- No filter, sort or search (see "Out of scope" in `functional-specifications.md`).
 
-## États
+## States
 
-- **Chargement** : la page est statique, les trois premières couvertures (une rangée complète sur la grille la plus large) sont chargées immédiatement, les suivantes en différé (`loading="lazy"`), avec des dimensions fixées pour éviter les décalages de mise en page.
-- **Catalogue vide** : l'introduction reste affichée, suivie d'un message "New games are on the way." / "De nouveaux jeux arrivent bientôt."
-- **Couverture manquante** : impossible en production (validation, voir `data-model.md`).
+- **Loading**: the page is static, the first three covers (a full row on the widest grid) are loaded immediately, the following ones lazily (`loading="lazy"`), with fixed dimensions to avoid layout shifts.
+- **Empty catalog**: the introduction stays displayed, followed by a message "New games are on the way." / "De nouveaux jeux arrivent bientôt."
+- **Missing cover**: impossible in production (validation, see `data-model.md`).
 
 ## Responsive
 
-Grille d'une colonne sur mobile, deux à partir de 640px, trois à partir de 1024px (voir `style-guide.md`).
+One-column grid on mobile, two from 640px, three from 1024px (see `style-guide.md`).

@@ -1,104 +1,104 @@
-# Spécifications techniques : Prism
+# Technical specifications: Prism
 
-## Rendu
+## Rendering
 
-SVG. Un seul élément `<svg>` dont le `viewBox` est exprimé en unités de case (`0 0 cols rows`) : le plateau se met à l'échelle sans calcul, les faisceaux sont des segments nets à toute taille, et chaque élément est un groupe cliquable.
+SVG. A single `<svg>` element whose `viewBox` is expressed in cell units (`0 0 cols rows`): the board scales without computation, the beams are crisp segments at any size, and each element is a clickable group.
 
-Couches, de bas en haut :
+Layers, from bottom to top:
 
-1. grille (fond et repères) ;
-2. faisceaux : pour chaque tronçon, un trait large et translucide (halo) puis un trait fin et opaque (cœur), dans un groupe en `mix-blend-mode: screen` pour que les faisceaux superposés s'additionnent visuellement ;
-3. éléments ;
-4. curseur de sélection au clavier ;
-5. zones de toucher : un rectangle transparent par case, au-dessus de tout le reste (voir "Contrôles").
+1. grid (background and markers);
+2. beams: for each segment, a wide translucent stroke (halo) then a thin opaque stroke (core), in a group with `mix-blend-mode: screen` so that overlapping beams add up visually;
+3. elements;
+4. keyboard selection cursor;
+5. touch zones: one transparent rectangle per cell, above everything else (see "Controls").
 
-Taille : l'élément `<svg>` est dimensionné pour tenir dans l'aire de jeu en gardant des cases carrées, avec une marge de `--space-4`, cases plafonnées à 72px.
+Size: the `<svg>` element is sized to fit in the play area while keeping square cells, with a `--space-4` margin, cells capped at 72px.
 
-Alternatives écartées :
-- **Canvas 2D** : lueurs faciles à obtenir, mais il faudrait gérer soi-même la haute densité, le repérage des clics et le redessin. Le nombre d'objets (64 cases au plus) ne justifie pas ce coût.
-- **DOM et CSS** : tracer des faisceaux en segments de `div` est artificiel. Le SVG est fait pour ça.
-- **Filtres SVG pour les lueurs** (`feGaussianBlur`) : coûteux sur mobile à chaque redessin. Le double trait halo + cœur donne un rendu proche pour un coût négligeable.
+Rejected alternatives:
+- **Canvas 2D**: glows are easy to get, but we would have to handle high density, click hit-testing and redrawing ourselves. The number of objects (64 cells at most) does not justify this cost.
+- **DOM and CSS**: drawing beams as `div` segments is contrived. SVG is made for this.
+- **SVG filters for the glows** (`feGaussianBlur`): costly on mobile at each redraw. The double halo + core stroke gives a close result at a negligible cost.
 
-## Organisation du code
+## Code organization
 
-| Module | Rôle |
+| Module | Role |
 |---|---|
-| `logic/types.ts` | Types de `game-model.md`. |
+| `logic/types.ts` | Types from `game-model.md`. |
 | `logic/level-parser.ts` | `parseLevel`. |
 | `logic/beams.ts` | `computeBeams`. |
 | `logic/prism.ts` | `createState`, `toggle`, `undo`, `restart`, `isSolved`. |
-| `logic/solver.ts` | Solveur, pour les tests uniquement. |
-| `levels/levels.ts` | Les 20 niveaux. |
-| `render/board.ts` | Création du SVG, dessin des éléments, dimensionnement. |
-| `render/beams.ts` | Dessin des faisceaux à partir de `BeamResult`. |
-| `render/animations.ts` | Bascules, changements d'état des cibles, victoire. |
-| `render/input.ts` | Pointeur et sélection au clavier. |
-| `render/sounds.ts` | Synthèse des sons. |
+| `logic/solver.ts` | Solver, for the tests only. |
+| `levels/levels.ts` | The 20 levels. |
+| `render/board.ts` | Creation of the SVG, drawing of the elements, sizing. |
+| `render/beams.ts` | Drawing of the beams from `BeamResult`. |
+| `render/animations.ts` | Toggles, target state changes, victory. |
+| `render/input.ts` | Pointer and keyboard selection. |
+| `render/sounds.ts` | Sound synthesis. |
 | `index.ts` | `GameDefinition`. |
 
-La progression (statuts des niveaux, record, stats du HUD, panneau de fin) vient de `src/games/shell/progress.ts` et la taille de case de `fitCellSize` (`src/games/shell/dom.ts`), partagées avec Tilt (voir "Structure des fichiers" dans `technical-specifications.md`).
+The progression (level statuses, best result, HUD stats, end panel) comes from `src/games/shell/progress.ts` and the cell size from `fitCellSize` (`src/games/shell/dom.ts`), shared with Tilt (see "File structure" in `technical-specifications.md`). `render/input.ts` delegates to `nextSelection` (`src/games/shell/selection.ts`) the choice of the next element with the keyboard, passing it the positions of the turnable elements; it keeps the starting selection.
 
-## Contrôles
+## Controls
 
-- Pointeur : chaque case porte un rectangle transparent qui couvre toute la case (zone de toucher maximale). Un `pointerup` sur une case appelle `toggle` à cette position. Un déplacement de plus de 10px entre `pointerdown` et `pointerup` annule le toucher. Toucher un élément orientable y déplace aussi la sélection, pour qu'un passage au clavier reprenne là où le joueur a touché.
-- Sélection au clavier : la sélection démarre sur le premier élément orientable (ordre de lecture). Une flèche sélectionne, parmi les éléments orientables situés strictement dans cette direction, celui qui minimise `distance dans l'axe + 2 × écart perpendiculaire`. S'il n'y en a aucun, la sélection ne bouge pas. `Espace` et `Entrée` font basculer l'élément sélectionné ; `z`, `Z` et `Backspace` annulent.
-- Le curseur de sélection n'est affiché qu'après une première touche du clavier, et masqué dès une utilisation du pointeur. Une flèche, `Espace` ou `Entrée` qui fait apparaître le curseur ne fait que l'afficher, sur l'élément sélectionné : le joueur voit la sélection avant d'agir dessus. L'annulation agit toujours.
-- Une entrée reçue pendant une animation appelle `finish()` sur les animations en cours, puis est traitée (règle commune).
+- Pointer: each cell carries a transparent rectangle that covers the whole cell (maximum touch zone). A `pointerup` on a cell calls `toggle` at that position. A displacement of more than 10px between `pointerdown` and `pointerup` cancels the tap. Tapping a turnable element also moves the selection there, so that switching to the keyboard resumes where the player tapped.
+- Keyboard selection: the selection starts on the first turnable element (reading order). An arrow key selects, among the turnable elements located strictly in that direction, the one that minimizes `distance along the axis + 2 × perpendicular offset`. If there is none, the selection does not move. `Space` and `Enter` toggle the selected element; `z`, `Z` and `Backspace` undo.
+- The selection cursor is shown only after a first keyboard key press, and hidden as soon as the pointer is used. An arrow key, `Space` or `Enter` that makes the cursor appear only shows it, on the selected element: the player sees the selection before acting on it. Undo always acts.
+- An input received during an animation calls `finish()` on the running animations, then is processed (shared rule).
 
 ## Animations
 
-| Animation | Normale | Mouvement réduit |
+| Animation | Normal | Reduced motion |
 |---|---|---|
-| Bascule d'un miroir | Rotation de 90° autour du centre de la case, 150ms, `--ease-out` ; faisceaux redessinés à la fin | Instantanée |
-| Bascule d'un prisme | Retournement (échelle horizontale 1 → 0 → -1), 150ms ; faisceaux redessinés à la fin | Instantanée |
-| Flux des faisceaux | Défilement lent d'un motif en pointillés le long du cœur (`stroke-dashoffset`), en continu | Aucun, trait plein |
-| Cible qui s'allume | Remplissage des secteurs et anneau lumineux, pulsation de 200ms | Changement immédiat |
-| Cible qui s'éteint | Fondu de 120ms | Changement immédiat |
-| Victoire | Halos des faisceaux intensifiés (opacité doublée) sur 320ms, cibles qui pulsent l'une après l'autre (80ms d'écart), puis `complete()` | Halos intensifiés sans transition, `complete()` immédiat |
+| Mirror toggle | 90° rotation around the center of the cell, 150ms, `--ease-out`; beams redrawn at the end | Instantaneous |
+| Prism toggle | Flip (horizontal scale 1 → 0 → -1), 150ms; beams redrawn at the end | Instantaneous |
+| Beam flow | Slow scrolling of a dashed pattern along the core (`stroke-dashoffset`), continuous | None, solid stroke |
+| Target lighting up | Sectors filling and glowing ring, 200ms pulse | Immediate change |
+| Target turning off | 120ms fade | Immediate change |
+| Victory | Beam halos intensified (doubled opacity) over 320ms, targets pulsing one after another (80ms apart), then `complete()` | Halos intensified without transition, immediate `complete()` |
 
-L'animation du flux s'arrête en pause, comme toute animation (règle commune).
+The flow animation stops during pause, like any animation (shared rule).
 
-## Son
+## Sound
 
-Synthèse Web Audio, sans fichier, connectée à `context.audio.output()` :
+Web Audio synthesis, without files, connected to `context.audio.output()`:
 
-| Son | Synthèse | Déclencheur |
+| Sound | Synthesis | Trigger |
 |---|---|---|
-| Bascule | Clic bref : bruit filtré passe-haut, 40ms, plus une sinusoïde de 2kHz très courte | Chaque bascule |
-| Cible allumée | Note de cloche (sinusoïdes harmoniques, décroissance de 600ms), hauteur selon la couleur de la cible | Cible qui s'allume |
-| Cible éteinte | Note brève descendante, faible volume | Cible qui s'éteint |
-| Secteur reçu | Note de cloche courte (décroissance de 200ms), très faible volume, hauteur de la primaire reçue | Primaire attendue qui arrive sur une cible sans l'allumer |
-| Secteur perdu | Note brève descendante, plus faible que "Cible éteinte" | Primaire attendue qui quitte une cible sans l'éteindre |
-| Victoire | Accord qui s'ouvre (trois notes décalées de 60ms), 900ms | Niveau résolu |
-| Annulation | Clic bref, plus grave que la bascule | Annulation |
+| Toggle | Brief click: high-pass filtered noise, 40ms, plus a very short 2kHz sine wave | Each toggle |
+| Target lit | Bell note (harmonic sine waves, 600ms decay), pitch according to the target's color | Target lighting up |
+| Target off | Brief descending note, low volume | Target turning off |
+| Sector received | Short bell note (200ms decay), very low volume, pitch of the received primary | Expected primary arriving on a target without lighting it |
+| Sector lost | Brief descending note, quieter than "Target off" | Expected primary leaving a target without turning it off |
+| Victory | Opening chord (three notes offset by 60ms), 900ms | Level solved |
+| Undo | Brief click, lower than the toggle | Undo |
 
-Hauteurs des cibles allumées : notes d'une gamme pentatonique, une par couleur (rouge, vert, bleu, jaune, cyan, magenta, blanc dans l'ordre croissant), pour que plusieurs cibles allumées d'affilée sonnent toujours juste ensemble. Un secteur reçu prend la hauteur de la cible de la même couleur que sa primaire (rouge, vert ou bleu). Une primaire non attendue par la cible ne joue aucun son : son secteur signale une erreur, une note de cloche le ferait passer pour un progrès.
+Pitches of lit targets: notes of a pentatonic scale, one per color (red, green, blue, yellow, cyan, magenta, white in ascending order), so that several targets lit in a row always sound in tune together. A received sector takes the pitch of the target of the same color as its primary (red, green or blue). A primary not expected by the target plays no sound: its sector signals an error, a bell note would make it sound like progress.
 
 ## Tests
 
-- Tests des critères AC-01 à AC-12 dans `logic/*.test.ts`.
-- AC-12 énumère au plus 2^14 configurations par niveau : le test complet reste sous 10 secondes en CI.
+- Tests of criteria AC-01 to AC-12 in `logic/*.test.ts`.
+- AC-12 enumerates at most 2^14 configurations per level: the full test stays under 10 seconds in CI.
 
 ## Performance
 
-- `computeBeams` est recalculé après chaque bascule : il reste sous 1ms pour un plateau de 8 × 8.
-- Les faisceaux sont redessinés en remplaçant le contenu de leur couche, sans reconstruire le reste du SVG.
-- Le module publié reste sous 30 Ko compressé.
+- `computeBeams` is recomputed after each toggle: it stays under 1ms for an 8 × 8 board.
+- The beams are redrawn by replacing the content of their layer, without rebuilding the rest of the SVG.
+- The published module stays under 30 KB compressed.
 
-## Nouvelles dépendances
+## New dependencies
 
-Aucune.
+None.
 
-## Points tranchés à l'implémentation
+## Implementation decisions
 
-- **2026-10-31 / Une cible par niveau en série 1** : avec une seule source et sans prisme, il n'y a qu'un faisceau, absorbé par la première cible qu'il atteint. Les niveaux 1 à 5 ont donc une cible unique ; leur difficulté vient du trajet (détours, croisements, miroirs utilisés des deux côtés).
-- **2026-10-31 / Nombre de sources en série 2** : sans prisme, chaque faisceau finit dans une seule cible, donc la somme des primaires attendues par les cibles ne peut dépasser le nombre de sources primaires. Les niveaux 6 à 10 ont jusqu'à quatre sources.
-- **2026-10-31 / Non-trivialité des niveaux** : vérifiée avec le solveur à la conception des niveaux, pas par AC-12. Critères : une seule solution de taille minimale ; hors niveaux de par 1, aucun ordre de cette solution dans lequel chaque coup diminue le nombre de primaires erronées sur les cibles ; chaque source alimente une cible dans la solution ; chaque miroir, prisme ou filtre est touché par un faisceau dans l'état initial ou dans la solution ; en série 3, un prisme décompose un faisceau d'au moins deux primaires, en série 4 un filtre retire au moins une primaire ; par croissant au sein de chaque série. Raison : "Progression" (`functional-specifications.md`) demande une difficulté adaptée à la place du niveau sans la mesurer ; ces critères écartent les niveaux qui se résolvent en suivant l'amélioration visible, coup par coup, et les éléments décoratifs.
-- **2026-10-31 / Fusion des faisceaux** : `mix-blend-mode: screen` est porté par un groupe par couleur, à l'intérieur de la couche des faisceaux, et non par la couche elle-même. Chaque couleur a un seul tracé de halo et un seul tracé de cœur. Raison : appliqué à la couche entière, le mode `screen` fond les faisceaux avec le plateau mais pas entre eux ; et un halo translucide tracé segment par segment s'éclaircit à chaque jonction, alors qu'un tracé unique n'est peint qu'une fois.
-- **2026-10-31 / Éventail du prisme** : l'éventail est dessiné pour un faisceau qui va vers la droite (rouge vers le haut, vert tout droit, bleu vers le bas) avec `spin: 'left'` ; `spin: 'right'` en est l'image miroir horizontale. Raison : le sens du prisme est relatif à la direction du faisceau, seul l'ordre de rotation des couleurs compte, et la symétrie horizontale l'inverse, ce qui correspond au retournement animé.
-- **2026-10-31 / Compléments visuels** : un disque `--prism-floor` sous les secteurs des sources et des filtres, et un contour fin `--prism-metal` sur le disque des cibles éteintes. Raison : sans fond, un secteur vide (primaire absente) disparaît au lieu de se lire comme un emplacement vide ; le contour des cibles reprend celui des sources et des filtres, selon l'usage de `--prism-metal` défini dans la palette ("contours des éléments", `style-guide.md`).
-- **2026-10-31 / Pulsation de victoire** : chaque cible grossit jusqu'à 1,15 fois sa taille puis revient, en 320ms, `ease-in-out`, dans l'ordre de lecture. Raison : "Animations" fixe l'écart entre deux cibles (80ms) mais ni la forme ni la durée de la pulsation ; la durée reprend celle de l'intensification des halos et de la victoire de Tilt.
-- **2026-10-31 / Début de la victoire** : l'animation de victoire démarre quand les faisceaux du coup gagnant sont dessinés, à la fin de la bascule (150ms) ; la sauvegarde est écrite dès le coup joué, sans attendre. Raison : les halos intensifiés sont ceux du coup gagnant, qui ne sont dessinés qu'à la fin de la bascule ; sauvegarder aussitôt garde la progression si le joueur quitte pendant l'animation.
-- **2026-10-31 / Entrée après la résolution** : une fois le niveau résolu, "Undo" est désactivé et toute entrée, y compris pendant la bascule du coup gagnant, termine les animations en cours, victoire comprise, ce qui ouvre le panneau de fin ; elle n'a pas d'autre effet. Raison : c'est la règle commune (une entrée termine les animations en cours) appliquée à la victoire, comme dans Tilt ; l'entrée elle-même n'a plus d'objet une fois le niveau résolu.
-- **2026-10-31 / Sons des cibles à l'annulation** : une annulation qui change ce que reçoit une cible joue les sons correspondants (cible ou secteur) ; recommencer un niveau n'en joue aucun. Raison : le déclencheur est la cible qui change d'état, quelle que soit sa cause, et l'annulation anime déjà ce changement ; recommencer remet le plateau sans animer les cibles.
-- **2026-10-31 / Accord de victoire** : l'accord part au début de l'animation de victoire, en même temps que la note de la dernière cible allumée. Raison : la victoire démarre quand les faisceaux du coup gagnant sont dessinés (voir "Début de la victoire"), au même moment que l'allumage de cette cible ; toutes les notes appartiennent à la même gamme pentatonique, donc elles sonnent juste ensemble.
+- **2026-10-31 / One target per level in series 1**: with a single source and no prism, there is only one beam, absorbed by the first target it reaches. Levels 1 to 5 therefore have a single target; their difficulty comes from the path (detours, crossings, mirrors used on both sides).
+- **2026-10-31 / Number of sources in series 2**: without a prism, each beam ends in a single target, so the sum of the primaries expected by the targets cannot exceed the number of primary sources. Levels 6 to 10 have up to four sources.
+- **2026-10-31 / Non-triviality of the levels**: checked with the solver when designing the levels, not by AC-12. Criteria: a single minimum-size solution; except for par 1 levels, no ordering of this solution in which each move decreases the number of wrong primaries on the targets; each source feeds a target in the solution; each mirror, prism or filter is hit by a beam in the initial state or in the solution; in series 3, a prism splits a beam of at least two primaries, in series 4 a filter removes at least one primary; increasing par within each series. Reason: "Progression" (`functional-specifications.md`) requires a difficulty suited to the level's place without measuring it; these criteria rule out levels that can be solved by following the visible improvement, move by move, and decorative elements.
+- **2026-10-31 / Beam blending**: `mix-blend-mode: screen` is carried by one group per color, inside the beam layer, and not by the layer itself. Each color has a single halo path and a single core path. Reason: applied to the whole layer, the `screen` mode blends the beams with the board but not with each other; and a translucent halo drawn segment by segment gets lighter at each joint, whereas a single path is painted only once.
+- **2026-10-31 / Prism fan**: the fan is drawn for a beam going right (red upward, green straight ahead, blue downward) with `spin: 'left'`; `spin: 'right'` is its horizontal mirror image. Reason: the prism's spin is relative to the beam's direction, only the rotation order of the colors matters, and horizontal symmetry reverses it, which matches the animated flip.
+- **2026-10-31 / Visual additions**: a `--prism-floor` disc under the sectors of sources and filters, and a thin `--prism-metal` outline on the disc of unlit targets. Reason: without a background, an empty sector (absent primary) disappears instead of reading as an empty slot; the target outline echoes that of sources and filters, following the use of `--prism-metal` defined in the palette ("element outlines", `style-guide.md`).
+- **2026-10-31 / Victory pulse**: each target grows to 1.15 times its size then returns, in 320ms, `ease-in-out`, in reading order. Reason: "Animations" sets the gap between two targets (80ms) but neither the shape nor the duration of the pulse; the duration matches that of the halo intensification and of Tilt's victory.
+- **2026-10-31 / Start of victory**: the victory animation starts when the beams of the winning move are drawn, at the end of the toggle (150ms); the save is written as soon as the move is played, without waiting. Reason: the intensified halos are those of the winning move, which are only drawn at the end of the toggle; saving right away keeps the progress if the player leaves during the animation.
+- **2026-10-31 / Input after solving**: once the level is solved, "Undo" is disabled and any input, including during the toggle of the winning move, finishes the running animations, victory included, which opens the end panel; it has no other effect. Reason: this is the shared rule (an input finishes the running animations) applied to victory, as in Tilt; the input itself no longer has a purpose once the level is solved.
+- **2026-10-31 / Target sounds on undo**: an undo that changes what a target receives plays the corresponding sounds (target or sector); restarting a level plays none. Reason: the trigger is the target changing state, whatever the cause, and undo already animates this change; restart resets the board without animating the targets.
+- **2026-10-31 / Victory chord**: the chord starts at the beginning of the victory animation, at the same time as the note of the last lit target. Reason: victory starts when the beams of the winning move are drawn (see "Start of victory"), at the same moment as this target lights up; all the notes belong to the same pentatonic scale, so they sound in tune together.

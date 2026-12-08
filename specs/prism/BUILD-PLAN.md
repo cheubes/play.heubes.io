@@ -1,153 +1,153 @@
-# Plan de construction : Prism
+# Build plan: Prism
 
-Huit étapes, chacune démontrable avant de passer à la suivante. Specs du jeu : `functional-specifications.md`, `game-model.md`, `technical-specifications.md`, `style-guide.md` de ce dossier.
+Eight steps, each one demonstrable before moving on to the next. Game specs: `functional-specifications.md`, `game-model.md`, `technical-specifications.md`, `style-guide.md` in this folder.
 
-Prérequis : Tilt fusionné sur `dev` (le socle des jeux a été éprouvé par un premier jeu), branche `game/prism` créée depuis `dev`.
+Prerequisites: Tilt merged into `dev` (the games' shared core has been proven by a first game), branch `game/prism` created from `dev`.
 
-## 1. Progression commune et logique pure
+## 1. Shared progression and pure logic
 
-Extraction de la logique de progression de Tilt vers `src/games/shell/` (elle sert désormais à deux jeux, voir "Structure des fichiers" dans `technical-specifications.md`), puis logique pure de Prism.
+Extraction of the progression logic from Tilt into `src/games/shell/` (it now serves two games, see "File structure" in `technical-specifications.md`), then pure logic of Prism.
 
-**Critère :** les tests de Tilt passent toujours ; AC-01 à AC-11 de Prism couverts par des tests ; `vitest run` passe.
+**Criterion:** Tilt's tests still pass; AC-01 to AC-11 of Prism covered by tests; `vitest run` passes.
 
-**Statut :** fait.
+**Status:** done.
 
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 1 de specs/prism/BUILD-PLAN.md : progression commune et logique pure de Prism.
+Implement step 1 of specs/prism/BUILD-PLAN.md: shared progression and pure logic of Prism.
 
-1. Déplace la logique de progression de src/games/tilt/logic/progress.ts vers
-   src/games/shell/ (statuts des niveaux et record à partir de { best }, avec le par de chaque
-   niveau), adapte Tilt et ses tests, et mets à jour specs/tilt/technical-specifications.md
-   ("Organisation du code"). Propose-moi ces modifications de specs avant de les appliquer.
-2. Crée src/games/prism/logic/ (types.ts, level-parser.ts, beams.ts, prism.ts) en suivant
-   specs/prism/game-model.md et les règles de specs/prism/functional-specifications.md.
+1. Move the progression logic from src/games/tilt/logic/progress.ts to
+   src/games/shell/ (level statuses and best result from { best }, with the par of each
+   level), adapt Tilt and its tests, and update specs/tilt/technical-specifications.md
+   ("Code organization"). Propose these spec changes to me before applying them.
+2. Create src/games/prism/logic/ (types.ts, level-parser.ts, beams.ts, prism.ts) following
+   specs/prism/game-model.md and the rules of specs/prism/functional-specifications.md.
 
-Écris les tests de AC-01 à AC-11 de Prism (noms préfixés par l'identifiant du critère).
-Pas de rendu à cette étape.
+Write the tests for AC-01 to AC-11 of Prism (names prefixed with the criterion identifier).
+No rendering at this step.
 
-Critère de fin : vitest run passe, tests de Tilt compris.
-```
-
-## 2. Niveaux et solveur
-
-**Critère :** AC-12 passe pour les 20 niveaux, en moins de 10 secondes.
-
-**Statut :** fait.
-
-**Prompt :**
-```
-Implémente l'étape 2 de specs/prism/BUILD-PLAN.md : solveur et niveaux de Prism.
-
-Crée src/games/prism/logic/solver.ts (voir "Solveur" dans specs/prism/game-model.md) et
-src/games/prism/levels/levels.ts. Conçois 20 niveaux selon "Progression" dans
-specs/prism/functional-specifications.md. Utilise le solveur pour calculer le par et vérifier
-que chaque niveau n'a pas de solution triviale au regard de sa place dans la série.
-
-Écris le test AC-12 (toutes les "Contraintes de validation" de game-model.md).
-
-Présente-moi la liste des niveaux (id, mécaniques, par) avant de conclure.
-
-Critère de fin : vitest run passe, le test AC-12 prend moins de 10 secondes.
+Done when: vitest run passes, Tilt's tests included.
 ```
 
-## 3. Rendu du plateau et des faisceaux
+## 2. Levels and solver
 
-**Critère :** "Play" affiche le niveau 1 avec ses faisceaux, conforme à la charte ; AC-16 et AC-17 vérifiés à la main.
+**Criterion:** AC-12 passes for the 20 levels, in less than 10 seconds.
 
-**Statut :** fait.
+**Status:** done.
 
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 3 de specs/prism/BUILD-PLAN.md : rendu de Prism.
+Implement step 2 of specs/prism/BUILD-PLAN.md: solver and levels of Prism.
 
-Crée src/games/prism/index.ts (GameDefinition), render/board.ts, render/beams.ts et
-prism.css, en suivant "Rendu" dans specs/prism/technical-specifications.md et
-specs/prism/style-guide.md (palette, éléments de jeu, secteurs des cibles). Crée le fichier de
-contenu minimal (src/content/games/prism.en.md et .fr.md) et une couverture provisoire.
+Create src/games/prism/logic/solver.ts (see "Solver" in specs/prism/game-model.md) and
+src/games/prism/levels/levels.ts. Design 20 levels following "Progression" in
+specs/prism/functional-specifications.md. Use the solver to compute the par and to check
+that each level has no trivial solution given its place in the series.
 
-Pas encore de contrôles ni d'animations.
+Write the AC-12 test (all the "Validation constraints" of game-model.md).
 
-Critère de fin : la page /prism/ affiche le niveau 1 avec ses faisceaux ; AC-16 et AC-17
-vérifiés dans le navigateur, avec un niveau 8 × 8 qui utilise tous les types d'éléments.
+Show me the list of levels (id, mechanics, par) before concluding.
+
+Done when: vitest run passes, the AC-12 test takes less than 10 seconds.
 ```
 
-## 4. Contrôles et animations
+## 3. Board and beam rendering
 
-**Critère :** AC-13, AC-14 et AC-15 vérifiés à la main, sur desktop et sur mobile.
+**Criterion:** "Play" shows level 1 with its beams, matching the style guide; AC-16 and AC-17 checked by hand.
 
-**Statut :** fait.
+**Status:** done.
 
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 4 de specs/prism/BUILD-PLAN.md : contrôles et animations de Prism.
+Implement step 3 of specs/prism/BUILD-PLAN.md: rendering of Prism.
 
-Crée src/games/prism/render/input.ts et render/animations.ts selon "Contrôles" et
-"Animations" dans specs/prism/technical-specifications.md. Déclare l'action "undo" dans la
-GameDefinition et gère son état. Ajoute les annonces de "Accessibilité" dans
+Create src/games/prism/index.ts (GameDefinition), render/board.ts, render/beams.ts and
+prism.css, following "Rendering" in specs/prism/technical-specifications.md and
+specs/prism/style-guide.md (palette, game elements, target sectors). Create the minimal
+content file (src/content/games/prism.en.md and .fr.md) and a temporary cover.
+
+No controls or animations yet.
+
+Done when: the /prism/ page shows level 1 with its beams; AC-16 and AC-17
+checked in the browser, with an 8 × 8 level that uses every element type.
+```
+
+## 4. Controls and animations
+
+**Criterion:** AC-13, AC-14 and AC-15 checked by hand, on desktop and on mobile.
+
+**Status:** done.
+
+**Prompt:**
+```
+Implement step 4 of specs/prism/BUILD-PLAN.md: controls and animations of Prism.
+
+Create src/games/prism/render/input.ts and render/animations.ts following "Controls" and
+"Animations" in specs/prism/technical-specifications.md. Declare the "undo" action in the
+GameDefinition and handle its state. Add the announcements from "Accessibility" in
 specs/prism/functional-specifications.md.
 
-Critère de fin : AC-13, AC-14 et AC-15 vérifiés dans le navigateur, desktop et mobile.
+Done when: AC-13, AC-14 and AC-15 checked in the browser, desktop and mobile.
 ```
 
-## 5. Progression et résultats
+## 5. Progression and results
 
-**Critère :** AC-18 vérifié à la main ; la progression survit à un rechargement ; la réinitialisation fonctionne.
+**Criterion:** AC-18 checked by hand; progression survives a reload; reset works.
 
-**Statut :** fait.
+**Status:** done.
 
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 5 de specs/prism/BUILD-PLAN.md : progression et résultats de Prism.
+Implement step 5 of specs/prism/BUILD-PLAN.md: progression and results of Prism.
 
-Branche la progression commune (src/games/shell/) : getLevels, statistiques du HUD, complete()
-avec le résultat et les messages de "Statistiques et résultats"
-(specs/prism/functional-specifications.md), sauvegarde PrismSave. Ajoute l'animation de
-victoire.
+Wire the shared progression (src/games/shell/): getLevels, HUD statistics, complete()
+with the result and the messages of "Statistics and results"
+(specs/prism/functional-specifications.md), PrismSave save. Add the victory
+animation.
 
-Critère de fin : AC-18 vérifié ; terminer un niveau déverrouille le suivant, y compris après
-rechargement ; la réinitialisation remet le sélecteur à zéro.
-```
-
-## 6. Son
-
-**Critère :** chaque son se déclenche au bon moment, respecte le réglage "Son" et se coupe en pause.
-
-**Statut :** fait.
-
-**Prompt :**
-```
-Implémente l'étape 6 de specs/prism/BUILD-PLAN.md : sons de Prism.
-
-Crée src/games/prism/render/sounds.ts selon "Son" (specs/prism/technical-specifications.md)
-et "Sons" (style-guide.md), connecté à context.audio.output().
-
-Critère de fin : chaque son se déclenche au bon moment ; couper le son les coupe tous ; aucun
-son pendant la pause.
+Done when: AC-18 checked; completing a level unlocks the next one, including after
+reload; reset sets the selector back to zero.
 ```
 
-## 7. Fiche du jeu et finitions
+## 6. Sound
 
-**Critère :** tous les critères [manuel] revérifiés sur un téléphone réel.
+**Criterion:** each sound triggers at the right moment, respects the "Sound" setting and stops during pause.
 
-**Statut :** fait.
+**Status:** done.
 
-**Prompt :**
+**Prompt:**
 ```
-Implémente l'étape 7 de specs/prism/BUILD-PLAN.md : fiche et finitions de Prism.
+Implement step 6 of specs/prism/BUILD-PLAN.md: sounds of Prism.
 
-Finalise src/content/games/prism.en.md et .fr.md ("Textes" dans
-specs/prism/functional-specifications.md), les textes de src/games/prism/i18n/, et la
-couverture public/covers/prism.webp ("Couverture" dans specs/prism/style-guide.md).
+Create src/games/prism/render/sounds.ts following "Sound" (specs/prism/technical-specifications.md)
+and "Sounds" (style-guide.md), connected to context.audio.output().
 
-Repasse sur tous les critères [manuel] (AC-13 à AC-18) sur desktop et sur un téléphone, et
-liste-moi ce qui reste à corriger.
-
-Critère de fin : tous les critères d'acceptation sont vérifiés.
+Done when: each sound triggers at the right moment; muting the sound mutes them all; no
+sound during pause.
 ```
 
-## 8. Fusion sur `dev`
+## 7. Game entry and finishing touches
 
-Relecture de cohérence de l'ensemble des specs (voir "Avant chaque commit" dans `CLAUDE.md`), mise à jour de "Points tranchés à l'implémentation", ajout de Prism aux crédits de "About" s'il utilise des assets tiers (aucun prévu), fusion de `game/prism` sur `dev`. Le jeu est publié avec le déploiement (étape 12 de `BUILD-PLAN.md`).
+**Criterion:** all [manual] criteria rechecked on a real phone.
 
-**Statut :** fait.
+**Status:** done.
+
+**Prompt:**
+```
+Implement step 7 of specs/prism/BUILD-PLAN.md: game entry and finishing touches of Prism.
+
+Finalize src/content/games/prism.en.md and .fr.md ("Texts" in
+specs/prism/functional-specifications.md), the texts of src/games/prism/i18n/, and the
+cover public/covers/prism.webp ("Cover" in specs/prism/style-guide.md).
+
+Go over all the [manual] criteria (AC-13 to AC-18) on desktop and on a phone, and
+list what remains to be fixed.
+
+Done when: all acceptance criteria are checked.
+```
+
+## 8. Merge into `dev`
+
+Consistency review of all the specs (see "Before each commit" in `CLAUDE.md`), update of "Implementation decisions", addition of Prism to the "About" credits if it uses third-party assets (none planned), merge of `game/prism` into `dev`. The game is published with the deployment (step 12 of `BUILD-PLAN.md`).
+
+**Status:** done.

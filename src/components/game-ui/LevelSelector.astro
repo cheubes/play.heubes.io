@@ -26,6 +26,7 @@ const nextLevelId = levels.find((level) => level.status === 'available')?.id;
             data-level-id={level.id}
             data-status={level.status}
             data-next={level.id === nextLevelId ? '' : undefined}
+            data-in-progress={level.inProgress ? '' : undefined}
             disabled={level.status === 'locked'}
           >
             <span class="level-number" aria-hidden="true">
@@ -40,11 +41,15 @@ const nextLevelId = levels.find((level) => level.status === 'available')?.id;
             <span class="level-corner level-star" data-for="perfect">
               <Icon name="star" size={16} />
             </span>
+            <span class="level-in-progress" data-for="in-progress">
+              <Icon name="play" size={16} />
+            </span>
             <span class="visually-hidden">
               {t('game.level-selector.level').replace('{number}', level.label)},{' '}
               {STATUSES.map((status) => (
                 <span data-for={status}>{t(`game.level-selector.status.${status}`)}</span>
               ))}
+              <span data-for="in-progress">, {t('game.level-selector.in-progress')}</span>
             </span>
           </button>
         </li>
@@ -120,6 +125,7 @@ const nextLevelId = levels.find((level) => level.status === 'available')?.id;
   .level-button:not([data-status='available']) [data-for='available'],
   .level-button:not([data-status='completed']) [data-for='completed'],
   .level-button:not([data-status='perfect']) [data-for='perfect'],
+  .level-button:not([data-in-progress]) [data-for='in-progress'],
   .level-button[data-status='locked'] .level-number {
     display: none;
   }
@@ -128,6 +134,13 @@ const nextLevelId = levels.find((level) => level.status === 'available')?.id;
     position: absolute;
     top: var(--space-1);
     right: var(--space-1);
+  }
+
+  .level-in-progress {
+    position: absolute;
+    right: var(--space-1);
+    bottom: var(--space-1);
+    color: var(--color-accent);
   }
 
   .level-check {

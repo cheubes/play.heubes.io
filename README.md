@@ -16,6 +16,7 @@ npx playwright install chromium  # browser for the end-to-end tests, once
 npm run dev      # start the dev server on http://localhost:4321
 npm run check    # type-check .astro and .ts files
 npm test         # run unit tests once
+npm run test:difficulty # check the difficulty criteria of the levels (slow)
 npm run test:e2e # run end-to-end tests on the built site (run the build first)
 npm run build    # build the static site into dist/
 npm run preview  # serve the built site
@@ -25,11 +26,11 @@ After editing `public/favicon.svg`, regenerate `favicon.ico` and `apple-touch-ic
 
 ## Repository layout
 
-- `specs/`: design specifications (in French), the source of truth for every implementation decision.
+- `specs/`: design specifications, the source of truth for every implementation decision.
 - `specs/_template/`: template folder to copy when specifying a new game.
 - `BUILD-PLAN.md`: incremental build plan for the site.
 - `CLAUDE.md`: working rules for AI-assisted development.
 
 ## Licenses
 
-Code under MIT, original assets and texts under CC BY-NC-SA 4.0. Third-party resources keep their own licenses and are credited on the site's About page.
+The code and the original content (graphics, sounds, texts of the games and of the site) are dedicated to the public domain under [CC0 1.0 Universal](LICENSE). Third-party resources keep their own licenses and are credited on the site's About page.

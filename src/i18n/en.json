@@ -30,6 +30,7 @@
   },
   "game": {
     "play": "Play",
+    "resume": "Resume",
     "retry": "Retry",
     "load-error": "The game couldn't be loaded.",
     "no-javascript": "This game needs JavaScript.",
@@ -38,6 +39,7 @@
     "quit": "Quit",
     "level-selector": {
       "level": "Level {number}",
+      "in-progress": "in progress",
       "status": {
         "locked": "locked",
         "available": "available",
@@ -46,7 +48,9 @@
       }
     },
     "keys": {
-      "escape": "Esc"
+      "escape": "Esc",
+      "space": "Space",
+      "backspace": "Backspace"
     },
     "hud": {
       "pause": "Pause",
@@ -62,11 +66,19 @@
     "end": {
       "title": "Level complete",
       "all-complete": "All levels complete!",
+      "failed": "Level failed",
       "game-over": "Game over",
       "perfect": "Perfect",
       "next": "Next level",
       "replay": "Replay",
+      "try-again": "Try again",
       "play-again": "Play again"
+    },
+    "restart-confirm": {
+      "title": "Restart {level} from the beginning?",
+      "warning": "Your progress in it will be lost.",
+      "confirm": "Restart",
+      "cancel": "Cancel"
     },
     "reset": {
       "button": "Reset progress",

@@ -1,54 +1,54 @@
-# Charte graphique : Tilt
+# Style guide: Tilt
 
-## Direction artistique
+## Art direction
 
-Un plateau de jeu physique, épuré et tactile : un plateau sombre posé dans l'aire de jeu, des murs en relief, et des blocs aux couleurs vives, comme des pièces de bonbon laqué gravées d'un symbole. Le mouvement doit donner une sensation de poids : accélération en glissant, petit écrasement à l'impact.
+A physical game board, clean and tactile: a dark board resting in the play area, raised walls, and brightly colored blocks, like glossy candy pieces engraved with a symbol. The movement should convey a sense of weight: acceleration while sliding, a small squash on impact.
 
 ## Palette
 
-Custom properties déclarées sur `.game-tilt`. Contrastes mesurés sur `--tilt-floor`.
+Custom properties declared on `.game-tilt`. Contrasts measured against `--tilt-floor`.
 
-| Custom property | Valeur | Contraste | Usage |
+| Custom property | Value | Contrast | Usage |
 |---|---|---|---|
-| `--tilt-floor` | `#161E2C` | | Cases de sol. |
-| `--tilt-grid` | `#222C3E` | | Séparation des cases (décorative). |
-| `--tilt-wall` | `#5A6984` | 3,0:1 | Murs. |
-| `--tilt-wall-edge` | `#7B8AA6` | | Arête supérieure éclairée des murs. |
-| `--tilt-sticky` | `#8B73FF` | 4,8:1 | Motif des cases collantes. |
-| `--tilt-amber` | `#FFB627` | 9,5:1 | Bloc et cible ambre. |
-| `--tilt-azure` | `#3D9BFF` | 5,8:1 | Bloc et cible azur. |
-| `--tilt-rose` | `#FF5C8A` | 5,7:1 | Bloc et cible rose. |
-| `--tilt-mint` | `#3EE0A5` | 9,9:1 | Bloc et cible menthe. |
-| `--tilt-neutral` | `#8A96AD` | 5,6:1 | Bloc neutre. |
-| `--tilt-symbol` | `#0B0F17` | 4,3:1 à 11,3:1 selon le bloc | Symbole gravé sur les blocs. |
+| `--tilt-floor` | `#161E2C` | | Floor cells. |
+| `--tilt-grid` | `#222C3E` | | Separation between cells (decorative). |
+| `--tilt-wall` | `#5A6984` | 3.0:1 | Walls. |
+| `--tilt-wall-edge` | `#7B8AA6` | | Lit top edge of the walls. |
+| `--tilt-sticky` | `#8B73FF` | 4.8:1 | Pattern of the sticky tiles. |
+| `--tilt-amber` | `#FFB627` | 9.5:1 | Amber block and target. |
+| `--tilt-azure` | `#3D9BFF` | 5.8:1 | Azure block and target. |
+| `--tilt-rose` | `#FF5C8A` | 5.7:1 | Rose block and target. |
+| `--tilt-mint` | `#3EE0A5` | 9.9:1 | Mint block and target. |
+| `--tilt-neutral` | `#8A96AD` | 5.6:1 | Neutral block. |
+| `--tilt-symbol` | `#0B0F17` | 4.3:1 to 11.3:1 depending on the block | Symbol engraved on the blocks. |
 
-## Éléments de jeu
+## Game elements
 
-| Élément | Apparence |
+| Element | Appearance |
 |---|---|
-| Plateau | Fond `--tilt-floor`, cases séparées par un filet `--tilt-grid`, coins extérieurs arrondis (`--radius-lg`), ombre portée douce sur `--color-bg`. |
-| Mur | Case pleine `--tilt-wall`, arête supérieure `--tilt-wall-edge` pour l'effet de relief, coins vifs. |
-| Case collante | Sol avec une trame de points `--tilt-sticky`. |
-| Cible | Symbole de la couleur en contour (trait de 2px), sur un fond de case teinté à 12 % de la couleur. |
-| Bloc coloré | Carré arrondi de 84 % de la case (rayon de 18 %), dégradé léger du haut vers le bas, symbole plein `--tilt-symbol` centré (40 % de la case). |
-| Bloc neutre | Même forme, `--tilt-neutral`, hachures diagonales, sans symbole. |
-| Bloc sur sa cible | Lueur extérieure de sa couleur. |
-| Côté visé (souris) | Dégradé de `--tilt-wall-edge` à 35 % d'opacité, du bord visé du plateau vers l'intérieur sur une case, sous les blocs. Apparaît et disparaît sans transition. |
+| Board | `--tilt-floor` background, cells separated by a `--tilt-grid` hairline, rounded outer corners (`--radius-lg`), soft drop shadow on `--color-bg`. |
+| Wall | Solid `--tilt-wall` cell, `--tilt-wall-edge` top edge for the raised effect, sharp corners. |
+| Sticky tile | Floor with a `--tilt-sticky` dot pattern. |
+| Target | Symbol of the color in outline (2px stroke), on a cell background tinted at 12% of the color. |
+| Colored block | Rounded square at 84% of the cell (radius 18%), slight top-to-bottom gradient, solid `--tilt-symbol` symbol centered (40% of the cell). |
+| Neutral block | Same shape, `--tilt-neutral`, diagonal hatching, no symbol. |
+| Block on its target | Outer glow in its color. |
+| Targeted side (mouse) | Gradient of `--tilt-wall-edge` at 35% opacity, from the targeted edge of the board inward over one cell, below the blocks. Appears and disappears without transition. |
 
-Symboles par couleur : ambre = cercle, azur = triangle, rose = carré, menthe = losange.
+Symbols per color: amber = circle, azure = triangle, rose = square, mint = diamond.
 
 ## Animations
 
-Sensation de poids : les blocs accélèrent en glissant, s'écrasent légèrement à l'impact, le plateau s'incline à peine pendant le mouvement. La victoire fait pulser les blocs en cascade. Durées et comportement en mouvement réduit : voir `technical-specifications.md`.
+Sense of weight: blocks accelerate while sliding, squash slightly on impact, the board barely tilts during the movement. Victory makes the blocks pulse in cascade. Durations and reduced motion behavior: see `technical-specifications.md`.
 
-## Sons
+## Sounds
 
-Sons courts, feutrés et boisés, jamais agressifs : un souffle au glissement, un "toc" à l'impact, deux notes cristallines quand un bloc trouve sa cible (de plus en plus aiguës d'une couleur à l'autre : ambre, azur, rose, menthe), un arpège bref à la victoire. Détail de la synthèse dans `technical-specifications.md`.
+Short, muffled and woody sounds, never harsh: a whoosh on the slide, a "knock" on impact, two crystalline notes when a block finds its target (higher and higher from one color to the next: amber, azure, rose, mint), a brief arpeggio on victory. Synthesis details in `technical-specifications.md`.
 
-## Assets tiers
+## Third-party assets
 
-Aucun.
+None.
 
-## Couverture
+## Cover
 
-Le plateau vu en légère perspective, quatre blocs colorés en plein glissement avec une traînée de mouvement, une cible éclairée, sur `--color-bg`.
+The board seen in slight perspective, four colored blocks mid-slide with a motion trail, a lit target, on `--color-bg`.

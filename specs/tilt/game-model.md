@@ -1,29 +1,29 @@
-# Modèle de jeu : Tilt
+# Game model: Tilt
 
-Contrat de `src/games/tilt/logic/`. Les règles sont définies dans `functional-specifications.md` ; ce fichier fixe leur représentation.
+Contract of `src/games/tilt/logic/`. The rules are defined in `functional-specifications.md`; this file sets their representation.
 
-## Entités
+## Entities
 
-| Entité | Attributs | Valeurs |
+| Entity | Attributes | Values |
 |---|---|---|
-| Couleur | | `amber`, `azure`, `rose`, `mint` |
+| Color | | `amber`, `azure`, `rose`, `mint` |
 | Direction | | `up`, `down`, `left`, `right` |
-| Position | `row`, `col` | Entiers à partir de 0, origine en haut à gauche. |
-| Case | `type`, `color` (cible seulement) | `type` : `floor`, `wall`, `target`, `sticky`. |
-| Bloc | `id`, `kind`, `color` (bloc coloré seulement), `position` | `kind` : `colored`, `neutral`. `id` stable pendant tout le niveau (sert au rendu et aux animations). |
-| Niveau | `id`, `rows`, `cols`, `cells`, `blocks` (position initiale), `par` | |
+| Position | `row`, `col` | Integers starting at 0, origin at the top left. |
+| Cell | `type`, `color` (target only) | `type`: `floor`, `wall`, `target`, `sticky`. |
+| Block | `id`, `kind`, `color` (colored block only), `position` | `kind`: `colored`, `neutral`. `id` stable for the whole level (used for rendering and animations). |
+| Level | `id`, `rows`, `cols`, `cells`, `blocks` (initial position), `par` | |
 
-## État de jeu
+## Game state
 
 ```ts
 interface TiltState {
-  blocks: Block[];          // position courante
-  moves: number;            // coups joués
-  history: Block[][];       // positions précédentes, la plus récente en dernier
+  blocks: Block[];          // current position
+  moves: number;            // moves played
+  history: Block[][];       // previous positions, most recent last
 }
 ```
 
-L'état est immuable : chaque transition retourne un nouvel état.
+The state is immutable: each transition returns a new state.
 
 ## Transitions
 
@@ -42,34 +42,34 @@ interface Motion {
 }
 ```
 
-### Résolution d'une inclinaison
+### Resolving a tilt
 
-1. Trier les blocs par distance au bord vers lequel on incline, du plus proche au plus éloigné (pour `right` : colonne décroissante).
-2. Pour chaque bloc, dans cet ordre : avancer d'une case tant que la case suivante est dans le plateau, n'est pas un mur, n'est pas occupée par un bloc déjà traité, et tant que le bloc n'est pas entré sur une case collante pendant ce mouvement.
-3. Si aucun bloc n'a bougé : retourner l'état inchangé (même référence) et une liste de `motions` vide. Sinon : empiler les positions précédentes dans `history`, incrémenter `moves`, retourner les `motions` des blocs qui ont bougé.
+1. Sort the blocks by distance to the edge being tilted toward, from closest to farthest (for `right`: descending column).
+2. For each block, in that order: move forward one cell as long as the next cell is inside the board, is not a wall, is not occupied by an already processed block, and as long as the block has not entered a sticky tile during this move.
+3. If no block moved: return the unchanged state (same reference) and an empty `motions` list. Otherwise: push the previous positions onto `history`, increment `moves`, return the `motions` of the blocks that moved.
 
-`stoppedBy` indique au rendu quel effet d'arrêt jouer (voir `technical-specifications.md`).
+`stoppedBy` tells the renderer which stop effect to play (see `technical-specifications.md`).
 
-## Contenu
+## Content
 
-### Fichier et encodage
+### File and encoding
 
-Les niveaux sont dans `src/games/tilt/levels/levels.ts`, un tableau ordonné de sources de niveau :
+The levels are in `src/games/tilt/levels/levels.ts`, an ordered array of level sources:
 
 ```ts
 interface LevelSource {
-  id: string;          // kebab-case, stable : clé de sauvegarde, jamais renommé après publication
+  id: string;          // kebab-case, stable: save key, never renamed after publication
   par: number;
-  terrain: string[];   // une chaîne par rangée
-  pieces: string[];    // mêmes dimensions que terrain
+  terrain: string[];   // one string per row
+  pieces: string[];    // same dimensions as terrain
 }
 ```
 
-Légende de `terrain` : `#` mur, `.` sol, `+` case collante, `a` `b` `c` `d` cible ambre, azur, rose, menthe.
+`terrain` legend: `#` wall, `.` floor, `+` sticky tile, `a` `b` `c` `d` amber, azure, rose, mint target.
 
-Légende de `pieces` : `.` aucun bloc, `A` `B` `C` `D` bloc ambre, azur, rose, menthe, `X` bloc neutre.
+`pieces` legend: `.` no block, `A` `B` `C` `D` amber, azure, rose, mint block, `X` neutral block.
 
-Exemple (niveau d'introduction, par 2) :
+Example (introduction level, par 2):
 
 ```ts
 {
@@ -92,38 +92,38 @@ Exemple (niveau d'introduction, par 2) :
 }
 ```
 
-`parseLevel(source)` produit un `Level`. Les identifiants de blocs sont dérivés de leur position initiale (`b-<row>-<col>`).
+`parseLevel(source)` produces a `Level`. Block identifiers are derived from their initial position (`b-<row>-<col>`).
 
-L'ordre du tableau est l'ordre de jeu. Le libellé affiché d'un niveau est sa position ("Level 7" / "Niveau 7"), pas son `id` : réordonner les niveaux ne casse pas les sauvegardes.
+The order of the array is the play order. The displayed label of a level is its position ("Level 7" / "Niveau 7"), not its `id`: reordering the levels does not break saves.
 
-Le contenu ne dépend pas de la langue.
+The content does not depend on the language.
 
-### Solveur
+### Solver
 
-`logic/solver.ts` calcule le nombre minimal de coups d'un niveau par un parcours en largeur sur les positions des blocs. Deux positions qui ne diffèrent que par l'échange de deux blocs de même couleur (ou de deux blocs neutres) sont considérées comme identiques. Le parcours s'arrête au-delà de 500 000 positions explorées : le niveau est alors considéré comme trop complexe et le test échoue. Le solveur n'est utilisé que par les tests, jamais par le jeu publié.
+`logic/solver.ts` computes the minimum number of moves of a level with a breadth-first search over block positions. Two positions that differ only by swapping two blocks of the same color (or two neutral blocks) are considered identical. The search stops beyond 500,000 explored positions: the level is then considered too complex and the test fails. The solver is used only by the tests, never by the published game.
 
-## Données persistées
+## Persisted data
 
-Clé `play:tilt`, version 1 :
+Key `play:tilt`, version 1:
 
 ```ts
 interface TiltSave {
-  best: Record<string, number>;   // id de niveau -> plus petit nombre de coups
+  best: Record<string, number>;   // level id -> smallest number of moves
 }
 ```
 
-- Un niveau est terminé s'il a une entrée dans `best`.
-- Le statut se déduit de `best` et du `par` (voir "Progression" dans `functional-specifications.md`). Il n'est pas stocké.
-- Une entrée dont l'`id` n'existe plus dans `levels.ts` est ignorée.
+- A level is completed if it has an entry in `best`.
+- The status is derived from `best` and `par` (see "Progression" in `functional-specifications.md`). It is not stored.
+- An entry whose `id` no longer exists in `levels.ts` is ignored.
 
-## Contraintes de validation
+## Validation constraints
 
-Vérifiées par les tests (AC-12) sur chaque niveau de `levels.ts` :
+Checked by the tests (AC-12) on each level of `levels.ts`:
 
-- `id` unique, en kebab-case ;
-- `terrain` et `pieces` ont les mêmes dimensions, entre 5 et 8 dans chaque sens, toutes les rangées de même longueur ;
-- seuls les caractères de la légende sont utilisés ;
-- aucun bloc sur un mur ;
-- au moins un bloc coloré ; pour chaque couleur, autant de cibles que de blocs ;
-- la position initiale n'est pas résolue ;
-- le solveur trouve une solution, en exactement `par` coups au minimum.
+- unique `id`, in kebab-case;
+- `terrain` and `pieces` have the same dimensions, between 5 and 8 in each direction, all rows of the same length;
+- only the legend characters are used;
+- no block on a wall;
+- at least one colored block; for each color, as many targets as blocks;
+- the initial position is not solved;
+- the solver finds a solution, in exactly `par` moves at minimum.

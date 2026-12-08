@@ -1,92 +1,92 @@
-# Spécifications techniques : Tilt
+# Technical specifications: Tilt
 
-## Rendu
+## Rendering
 
-DOM et CSS. Le plateau compte au plus 64 cases et quelques blocs : le DOM suffit largement, il donne des éléments nets à toute échelle et des animations fluides via les transformations CSS accélérées.
+DOM and CSS. The board has at most 64 cells and a few blocks: the DOM is more than enough, it gives crisp elements at any scale and smooth animations through hardware-accelerated CSS transforms.
 
-- Terrain : une grille CSS (`display: grid`), une cellule par case, dessinée une fois au démarrage du niveau.
-- Blocs : éléments positionnés en absolu au-dessus du terrain, placés par `transform: translate()` en unités de case.
-- Taille de case : custom property `--cell`, calculée par l'aire de jeu (`ResizeObserver` sur le conteneur) comme le plus grand entier tel que le plateau tienne dans l'espace disponible avec une marge de `--space-4`, plafonné à 72px.
+- Terrain: a CSS grid (`display: grid`), one grid cell per board cell, drawn once when the level starts.
+- Blocks: absolutely positioned elements above the terrain, placed with `transform: translate()` in cell units.
+- Cell size: custom property `--cell`, computed by the play area (`ResizeObserver` on the container) as the largest integer such that the board fits in the available space with a `--space-4` margin, capped at 72px.
 
-Alternatives écartées :
-- **Canvas 2D** : il faudrait gérer soi-même la netteté sur les écrans haute densité, le dessin des symboles et l'accessibilité, sans gain de performance perceptible à cette échelle.
-- **SVG** : convenable, mais les transformations CSS animées sur des éléments HTML sont plus simples à orchestrer avec la Web Animations API.
+Rejected alternatives:
+- **Canvas 2D**: we would have to handle sharpness on high-density screens, the drawing of symbols and accessibility ourselves, with no noticeable performance gain at this scale.
+- **SVG**: suitable, but animated CSS transforms on HTML elements are simpler to orchestrate with the Web Animations API.
 
-## Organisation du code
+## Code organization
 
-| Module | Rôle |
+| Module | Role |
 |---|---|
-| `logic/types.ts` | Types de `game-model.md`. |
+| `logic/types.ts` | Types from `game-model.md`. |
 | `logic/level-parser.ts` | `parseLevel`. |
 | `logic/tilt.ts` | `createState`, `tilt`, `undo`, `restart`, `isSolved`. |
-| `logic/solver.ts` | Solveur, pour les tests uniquement. |
-| `levels/levels.ts` | Les 20 niveaux. |
-| `render/board.ts` | Création du DOM du plateau, placement des blocs, dimensionnement. |
-| `render/animations.ts` | Animations de glissement, d'arrêt, d'inclinaison et de victoire. |
-| `render/input.ts` | Clavier, geste de glissement, clic sur un côté et côté visé. |
-| `render/sounds.ts` | Synthèse des sons. |
-| `index.ts` | `GameDefinition` : relie la logique, le rendu et le contexte de l'hôte. |
+| `logic/solver.ts` | Solver, for the tests only. |
+| `levels/levels.ts` | The 20 levels. |
+| `render/board.ts` | Creation of the board DOM, block placement, sizing. |
+| `render/animations.ts` | Slide, stop, tilt and victory animations. |
+| `render/input.ts` | Keyboard, swipe gesture, click on a side and targeted side. |
+| `render/sounds.ts` | Sound synthesis. |
+| `index.ts` | `GameDefinition`: connects the logic, the rendering and the host context. |
 
-La progression (statuts des niveaux, record, stats du HUD, panneau de fin) vient de `src/games/shell/progress.ts` et la taille de case de `fitCellSize` (`src/games/shell/dom.ts`), partagées avec Prism (voir "Structure des fichiers" dans `technical-specifications.md`).
+The progression (level statuses, best result, HUD stats, end panel) comes from `src/games/shell/progress.ts` and the cell size from `fitCellSize` (`src/games/shell/dom.ts`), shared with Prism (see "File structure" in `technical-specifications.md`).
 
-`index.ts` n'importe pas `solver.ts`, qui n'est donc pas inclus dans le module publié.
+`index.ts` does not import `solver.ts`, which is therefore not included in the published module.
 
-## Contrôles
+## Controls
 
-- Clavier : `keydown` sur le conteneur. `ArrowUp`, `ArrowDown`, `ArrowLeft`, `ArrowRight` inclinent (avec `preventDefault` pour empêcher le défilement) ; `z`, `Z` et `Backspace` annulent. La répétition automatique d'une touche maintenue est ignorée (`event.repeat`).
-- Glisser : `pointerdown` sur l'aire de jeu (capture du pointeur), puis `pointerup`. Si le déplacement total dépasse 30px, la direction est l'axe dominant (`|dx|` contre `|dy|`) ; sinon c'est un clic à la souris, et le geste est ignoré au doigt. Une seule inclinaison par geste.
-- Clic : pour `pointerType` `mouse` ou `pen`, un geste qui ne dépasse pas 30px incline vers le côté où le bouton a été pressé. Ce point est rapporté au centre du plateau, puis divisé par la largeur et la hauteur du plateau ; l'axe dominant donne la direction. Les diagonales du plateau séparent ainsi les quatre côtés, y compris hors du plateau, dans toute l'aire de jeu.
-- Côté visé : à chaque `pointermove` de la souris ou du stylet, le plateau affiche la direction que prendrait un relâchement à cet instant (clic, ou glisser une fois le seuil dépassé). `pointerleave`, la pause et la résolution du niveau l'effacent.
-- Une entrée reçue pendant une animation appelle `finish()` sur les animations en cours, puis est traitée (règle commune).
+- Keyboard: `keydown` on the container. `ArrowUp`, `ArrowDown`, `ArrowLeft`, `ArrowRight` tilt (with `preventDefault` to prevent scrolling); `z`, `Z` and `Backspace` undo. Auto-repeat of a held key is ignored (`event.repeat`).
+- Swipe: `pointerdown` on the play area (pointer capture), then `pointerup`. If the total displacement exceeds 30px, the direction is the dominant axis (`|dx|` versus `|dy|`); otherwise it is a mouse click, and the gesture is ignored with a finger. Only one tilt per gesture.
+- Click: for `pointerType` `mouse` or `pen`, a gesture that does not exceed 30px tilts toward the side where the button was pressed. This point is taken relative to the center of the board, then divided by the width and height of the board; the dominant axis gives the direction. The diagonals of the board thus separate the four sides, including outside the board, across the whole play area.
+- Targeted side: on each `pointermove` of the mouse or pen, the board shows the direction a release would take at that moment (click, or drag once the threshold is exceeded). `pointerleave`, pause and solving the level clear it.
+- An input received during an animation calls `finish()` on the running animations, then is processed (shared rule).
 
 ## Animations
 
-| Animation | Normale | Mouvement réduit |
+| Animation | Normal | Reduced motion |
 |---|---|---|
-| Glissement d'un bloc | `transform`, durée 60ms + 30ms par case parcourue (240ms au plus), accélération (`cubic-bezier(0.5, 0, 0.9, 0.6)`), tous les blocs partent ensemble | 60ms, linéaire |
-| Arrêt d'un bloc (`stoppedBy` : `wall` ou `block`) | Écrasement de 80ms dans l'axe du mouvement (échelle 1.08 × 0.92, puis retour) | Aucune |
-| Arrêt sur case collante | Léger enfoncement de 80ms (échelle 0.94, puis retour) | Aucune |
-| Inclinaison du plateau | Rotation 3D de 3° vers la direction (perspective 900px) pendant le glissement, retour à plat à la fin | Aucune |
-| Inclinaison sans effet | Rotation 3D de 2° et retour, 160ms | Aucune |
-| Bloc sur sa cible | Lueur de la couleur du bloc, fondu de 120ms | Lueur sans fondu |
-| Victoire | Pulsation des blocs l'un après l'autre (80ms d'écart, 320ms chacun), puis appel de `complete()` | Pas de pulsation, `complete()` immédiat |
+| Block slide | `transform`, duration 60ms + 30ms per cell traveled (240ms at most), ease-in (`cubic-bezier(0.5, 0, 0.9, 0.6)`), all blocks start together | 60ms, linear |
+| Block stop (`stoppedBy`: `wall` or `block`) | 80ms squash along the axis of movement (scale 1.08 × 0.92, then back) | None |
+| Stop on a sticky tile | Slight 80ms press-in (scale 0.94, then back) | None |
+| Board tilt | 3D rotation of 3° toward the direction (perspective 900px) during the slide, back to flat at the end | None |
+| Tilt with no effect | 3D rotation of 2° and back, 160ms | None |
+| Block on its target | Glow in the block's color, 120ms fade | Glow without fade |
+| Victory | Blocks pulse one after another (80ms apart, 320ms each), then `complete()` is called | No pulse, immediate `complete()` |
 
-Pendant une animation, l'état logique est déjà à jour : l'animation ne fait que rattraper l'affichage.
+During an animation, the logical state is already up to date: the animation only catches up with the display.
 
-## Son
+## Sound
 
-Synthèse Web Audio, sans fichier, connectée à `context.audio.output()` :
+Web Audio synthesis, without files, connected to `context.audio.output()`:
 
-| Son | Synthèse | Déclencheur |
+| Sound | Synthesis | Trigger |
 |---|---|---|
-| Glissement | Bruit filtré passe-bande, 90ms, enveloppe douce | Début d'un coup |
-| Impact | Sinusoïde de 140Hz, décroissance de 90ms | Arrêt du dernier bloc |
-| Inclinaison sans effet | Sinusoïde de 90Hz, 70ms, faible volume | Inclinaison sans effet |
-| Bloc sur sa cible | Deux notes brèves, hauteur propre à chaque couleur | Bloc qui s'immobilise sur sa cible |
-| Victoire | Arpège ascendant de quatre notes | Niveau résolu |
-| Annulation | Clic bref inversé | Annulation |
+| Slide | Band-pass filtered noise, 90ms, soft envelope | Start of a move |
+| Impact | 140Hz sine wave, 90ms decay | Stop of the last block |
+| Tilt with no effect | 90Hz sine wave, 70ms, low volume | Tilt with no effect |
+| Block on its target | Two brief notes, pitch specific to each color | Block that stops on its target |
+| Victory | Ascending four-note arpeggio | Level solved |
+| Undo | Brief reversed click | Undo |
 
 ## Tests
 
-- Tests des critères AC-01 à AC-12 dans `logic/*.test.ts`.
-- AC-12 parcourt tous les niveaux de `levels.ts` avec le solveur. Le temps total de ce test reste sous 10 secondes en CI ; au-delà, le niveau fautif est à simplifier.
+- Tests of criteria AC-01 to AC-12 in `logic/*.test.ts`.
+- AC-12 runs every level of `levels.ts` through the solver. The total time of this test stays under 10 seconds in CI; beyond that, the offending level must be simplified.
 
 ## Performance
 
-Aucune contrainte particulière : le module publié (hors sons, synthétisés) reste sous 30 Ko compressé.
+No particular constraint: the published module (excluding sounds, which are synthesized) stays under 30 KB compressed.
 
-## Nouvelles dépendances
+## New dependencies
 
-Aucune.
+None.
 
-## Points tranchés à l'implémentation
+## Implementation decisions
 
-- **2026-10-30 / Sauvegarde à la résolution** : le record est écrit dès que le niveau est résolu, avant l'animation de victoire. Raison : quitter la page pendant l'animation ne doit pas faire perdre la progression.
-- **2026-10-30 / Entrée après la résolution** : une fois le niveau résolu, une entrée ne joue plus de coup ; elle termine l'animation de victoire, ce qui ouvre le panneau de fin. Raison : le plateau ne doit plus bouger, et le joueur peut passer l'animation.
-- **2026-10-30 / Ordre de la victoire** : seuls les blocs colorés pulsent, dans l'ordre de lecture (rangée, puis colonne). Raison : les blocs neutres n'ont pas de cible, ils ne participent pas à la résolution.
-- **2026-10-30 / Sons interrompus** : les sons programmés pour la fin d'une animation (impact, notes de cible) sont annulés quand une entrée termine cette animation, ainsi qu'au chargement d'un niveau et au redémarrage. Raison : un son tardif ne doit pas se superposer au coup suivant ni au niveau qui commence. Révisé le 2026-11-01 : la fermeture du jeu n'annule plus rien, l'hôte coupant déjà tous les sons à la sortie de partie (voir "Son" dans les spécifications techniques générales).
-- **2026-10-30 / Hauteur des sons** : notes de cible do6, ré6, mi6, sol6 (ambre, azur, rose, menthe), chacune suivie de sa quinte ; arpège de victoire do5, mi5, sol5, do6. Raison : des intervalles consonants, de plus en plus aigus d'une couleur à l'autre (voir "Sons" dans `style-guide.md`).
-- **2026-10-30 / Touches avec modificateur** : une touche pressée avec `Ctrl`, `Cmd` ou `Alt` n'est pas interceptée. Raison : laisser au navigateur ses propres raccourcis (`Cmd+Z`, `Alt+←` ...).
-- **2026-10-30 / Geste** : seuls le pointeur principal et, à la souris, le bouton gauche démarrent un geste ; un `pointercancel` l'abandonne. Raison : un second doigt ou un clic droit ne doivent pas incliner le plateau.
-- **2026-11-01 / Clic réservé à la souris** : le clic sur un côté ne vaut que pour la souris et le stylet ; au doigt, seul le glisser incline le plateau. Raison : un toucher accidentel, en tenant le téléphone ou en visant le HUD, ne doit pas jouer de coup, et le glisser est le geste attendu au doigt.
-- **2026-10-30 / Accord des annonces** : l'annonce d'un coup existe au singulier et au pluriel, choisie par `Intl.PluralRules` selon le nombre de blocs en place. Raison : le français met le singulier à 0 et à 1 ("0 bloc sur 4 en place").
+- **2026-10-30 / Save on solve**: the best result is written as soon as the level is solved, before the victory animation. Reason: leaving the page during the animation must not lose progress.
+- **2026-10-30 / Input after solving**: once the level is solved, an input no longer plays a move; it finishes the victory animation, which opens the end panel. Reason: the board must no longer move, and the player can skip the animation.
+- **2026-10-30 / Victory order**: only colored blocks pulse, in reading order (row, then column). Reason: neutral blocks have no target, they take no part in solving.
+- **2026-10-30 / Interrupted sounds**: sounds scheduled for the end of an animation (impact, target notes) are canceled when an input finishes that animation, as well as when a level loads and on restart. Reason: a late sound must not overlap the next move or the level that is starting. Revised on 2026-11-01: closing the game no longer cancels anything, since the host already cuts all sounds when leaving the play session (see "Sound" in the general technical specifications).
+- **2026-10-30 / Sound pitches**: target notes C6, D6, E6, G6 (amber, azure, rose, mint), each followed by its fifth; victory arpeggio C5, E5, G5, C6. Reason: consonant intervals, higher and higher from one color to the next (see "Sounds" in `style-guide.md`).
+- **2026-10-30 / Keys with modifiers**: a key pressed with `Ctrl`, `Cmd` or `Alt` is not intercepted. Reason: leave the browser its own shortcuts (`Cmd+Z`, `Alt+←` ...).
+- **2026-10-30 / Gesture**: only the primary pointer and, with the mouse, the left button start a gesture; a `pointercancel` abandons it. Reason: a second finger or a right click must not tilt the board.
+- **2026-11-01 / Click reserved for the mouse**: clicking on a side only applies to the mouse and pen; with a finger, only the swipe tilts the board. Reason: an accidental touch, while holding the phone or aiming at the HUD, must not play a move, and the swipe is the expected gesture with a finger.
+- **2026-10-30 / Announcement agreement**: the move announcement exists in singular and plural forms, chosen by `Intl.PluralRules` according to the number of blocks in place. Reason: French uses the singular at 0 and 1 ("0 bloc sur 4 en place").

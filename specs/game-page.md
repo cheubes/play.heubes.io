@@ -1,91 +1,101 @@
-# Page de jeu
+# Game page
 
-Gabarit commun à tous les jeux. Le jeu fournit son contenu (règles, niveaux, aire de jeu, statistiques) ; la page fournit tout le reste, à l'identique d'un jeu à l'autre. L'implémentation technique (hôte de jeu, contrat) est décrite dans `technical-specifications.md`.
+Template shared by all games. The game provides its content (rules, levels, play area, statistics); the page provides everything else, identically from one game to the next. The technical implementation (game host, contract) is described in `technical-specifications.md`.
 
-## Objectif
+## Goal
 
-Permettre de comprendre un jeu en quelques secondes, de le lancer immédiatement, de reprendre sa progression, et de jouer dans les meilleures conditions sur desktop comme sur mobile.
+Make it possible to understand a game in a few seconds, to start it immediately, to resume one's progress, and to play in the best conditions on desktop as well as on mobile.
 
-## Accès
+## Access
 
-`/<slug>/` en anglais, `/fr/<slug>/` en français, depuis une tuile du catalogue ou un lien direct.
+`/<slug>/` in English, `/fr/<slug>/` in French, from a catalog tile or a direct link.
 
-## Modes de la page
+## Page modes
 
-| Mode | Chrome du site (en-tête, pied de page) | Aire de jeu |
+| Mode | Site chrome (header, footer) | Play area |
 |---|---|---|
-| Hors partie | Visible | Non affichée |
-| En partie | Masqué | Plein écran sous le HUD |
-| Pause | Réaffiché par-dessus | Visible, assombrie, figée, panneau de pause |
-| Fin de niveau | Réaffiché par-dessus | Visible, assombrie, panneau de fin |
+| Out of game | Visible | Not displayed |
+| In game | Hidden | Fullscreen under the HUD |
+| Pause | Displayed again on top | Visible, dimmed, frozen, pause panel |
+| End of level | Displayed again on top | Visible, dimmed, end panel |
 
-Le chrome n'est masqué que pendant le jeu effectif : dès qu'un panneau s'ouvre, l'en-tête et le pied de page réapparaissent par-dessus l'aire de jeu (voir "Couches" dans `style-guide.md`). L'en-tête affiche alors le nom du jeu après le logo, sans sélecteur de langue (voir "En-tête" dans `style-guide.md`).
+The chrome is hidden only during actual play: as soon as a panel opens, the header and the footer reappear on top of the play area (see "Layers" in `style-guide.md`). The header then displays the name of the game after the logo, without the language selector (see "Header" in `style-guide.md`).
 
-## Mode hors partie
+## Out-of-game mode
 
-Contenu, dans l'ordre :
+Content, in order:
 
-1. **Titre** (`h1`), badge de genre, accroche.
-2. **Bouton "Play" / "Jouer"** (principal). Il démarre le premier niveau `available` (le prochain à jouer), ou le premier niveau si tous sont terminés. Pour un jeu sans niveaux, il démarre une partie.
-3. **Sélecteur de niveaux**, pour les jeux à niveaux (voir "Sélecteur de niveaux").
-4. **Règles** : le corps du fichier de contenu du jeu, avec ses deux sections obligatoires :
-   - "How to play" / "Comment jouer" : but du jeu et règles, en quelques phrases ;
-   - "Controls" / "Contrôles" : un tableau à quatre colonnes, action, clavier, souris, tactile.
-5. **Réinitialiser la progression** (bouton danger, en bas de page), seulement si une sauvegarde existe. Il ouvre un panneau de confirmation ("Reset your progress in <title>? This can't be undone." / "Réinitialiser ta progression dans <title> ? C'est irréversible.") avec "Reset" (danger) et "Cancel" (secondaire). Une fois la réinitialisation confirmée, le sélecteur de niveaux est mis à jour.
+1. **Title** (`h1`), genre badge, tagline.
+2. **"Play" / "Jouer" button** (primary). It starts the first `available` level (the next one to play), or the first level if all are completed. If there is an in-progress level, it resumes it, and is labeled "Resume" / "Reprendre" (see "Level resume"). For a game without levels, it starts a play session.
+3. **Level selector**, for games with levels (see "Level selector").
+4. **Rules**: the body of the game's content file, with its two mandatory sections:
+   - "How to play" / "Comment jouer": goal of the game and rules, in a few sentences;
+   - "Controls" / "Contrôles": a four-column table, action, keyboard, mouse, touch.
+5. **Reset progress** (danger button, at the bottom of the page), only if a save exists. It opens a confirmation panel ("Reset your progress in <title>? This can't be undone." / "Réinitialiser ta progression dans <title> ? C'est irréversible.") with "Reset" (danger) and "Cancel" (secondary). Once the reset is confirmed, the level selector is updated.
 
-## Mode en partie
+## In-game mode
 
-- L'aire de jeu occupe tout l'écran, sous le HUD. L'en-tête et le pied de page sont masqués, et la page ne défile plus.
-- Le HUD (voir `style-guide.md`) affiche : pause, libellé du niveau, statistiques fournies par le jeu, actions du jeu, recommencer, son, plein écran.
-- Le focus passe à l'aire de jeu.
-- **Recommencer** (bouton ou `R`) : redémarre le niveau en cours immédiatement, sans confirmation.
-- **Son** : bascule le réglage commun (voir "Son" dans `functional-specifications.md`). L'icône reflète l'état.
-- **Plein écran natif** : le bouton n'est affiché que si le navigateur le permet (`document.fullscreenEnabled`). Il demande le plein écran pour toute la page, pas seulement pour l'aire de jeu, et l'icône reflète l'état. Sur iPhone, où l'API n'existe pas, seul le mode "en partie" s'applique, sans bouton.
-- Le plein écran natif est conservé en pause et en fin de niveau, et quitté en sortant de la partie.
+- The play area takes up the whole screen, under the HUD. The header and the footer are hidden, and the page no longer scrolls.
+- The HUD (see `style-guide.md`) displays: pause, level label, statistics provided by the game, game actions, restart, sound, fullscreen.
+- Focus moves to the play area.
+- **Restart** (button or `R`): restarts the current level immediately, without confirmation, except for a level kept in progress by the game (see "Level resume").
+- **Sound**: toggles the shared setting (see "Sound" in `functional-specifications.md`). The icon reflects the state.
+- **Native fullscreen**: the button is displayed only if the browser allows it (`document.fullscreenEnabled`). It requests fullscreen for the whole page, not only for the play area, and the icon reflects the state. On iPhone, where the API does not exist, only the "in game" mode applies, with no button.
+- Native fullscreen is kept during pause and at the end of a level, and exited when leaving the play session.
 
 ## Pause
 
-- **Déclencheurs** : bouton pause du HUD, `Échap` ou `P`, perte de focus de l'onglet ou de la fenêtre (pause automatique).
-- Le jeu est figé (aucune animation, aucun timer, aucune entrée traitée) et le son est coupé.
-- Le panneau "Paused" / "Pause" rappelle sous son titre le niveau en cours (le libellé du HUD), pour un jeu à niveaux. Il propose :
-  - "Resume" / "Reprendre" (principal) ;
-  - "Restart level" / "Recommencer le niveau" ;
-  - "Levels" / "Niveaux" (pour un jeu à niveaux) ou "Quit" / "Quitter" (sans niveaux) : retour au mode hors partie, la progression du niveau en cours est perdue.
-- `Échap` ou `P` dans le panneau reprend la partie.
-- Une reprise après une pause automatique se fait toujours par une action du joueur, jamais automatiquement au retour du focus.
+- **Triggers**: pause button of the HUD, `Esc` or `P`, loss of focus of the tab or the window (automatic pause).
+- The game is frozen (no animation, no timer, no input processed) and the sound is muted.
+- The "Paused" / "Pause" panel recalls the current level under its title (the HUD label), for a game with levels. It offers:
+  - "Resume" / "Reprendre" (primary);
+  - "Restart level" / "Recommencer le niveau";
+  - "Levels" / "Niveaux" (for a game with levels) or "Quit" / "Quitter" (without levels): return to out-of-game mode, the progress in the current level is lost, except for a game that keeps it (see "Level resume").
+- `Esc` or `P` in the panel resumes the play session.
+- Resuming after an automatic pause always happens through a player action, never automatically when focus returns.
 
-## Fin de niveau
+## End of level
 
-- Le jeu signale la fin d'un niveau avec son résultat (statut `completed` ou `perfect`, statistiques, message facultatif). La sauvegarde est mise à jour avant l'affichage du panneau.
-- Le panneau "Level complete" / "Niveau terminé" rappelle sous son titre le niveau joué (le libellé du HUD), puis affiche les statistiques du résultat, et la mise en valeur "perfect" le cas échéant (voir "Panneaux" dans `style-guide.md`). Il propose :
-  - "Next level" / "Niveau suivant" (principal), s'il existe un niveau suivant ;
-  - "Replay" / "Rejouer" ;
+- The game reports the end of a level with its result (status `completed`, `perfect` or `failed`, statistics, optional message). The save is updated before the panel is displayed.
+- The "Level complete" / "Niveau terminé" panel recalls the level played under its title (the HUD label), then displays the statistics of the result, and the "perfect" highlight if applicable (see "Panels" in `style-guide.md`). It offers:
+  - "Next level" / "Niveau suivant" (primary), if there is a next level;
+  - "Replay" / "Rejouer";
   - "Levels" / "Niveaux".
-- Après le dernier niveau, le titre devient "All levels complete!" / "Tous les niveaux sont terminés !", et "Levels" devient l'action principale.
-- Pour un jeu sans niveaux, le panneau "Game over" / "Partie terminée" propose "Play again" / "Rejouer" et "Quit" / "Quitter".
+- After the last level, the title becomes "All levels complete!" / "Tous les niveaux sont terminés !", and "Levels" becomes the primary action.
+- A failed level (status `failed`, for games where the player can lose) opens the "Level failed" / "Niveau perdu" panel: reminder of the level played, statistics, optional message, then "Try again" / "Réessayer" (primary) and "Levels" / "Niveaux". A failure does not change the progress.
+- For a game without levels, the "Game over" / "Partie terminée" panel offers "Play again" / "Rejouer" and "Quit" / "Quitter".
 
-## Sélecteur de niveaux
+## Level selector
 
-- Grille des niveaux, dans l'ordre défini par le jeu, chacun avec son statut (`locked`, `available`, `completed`, `perfect`, voir `data-model.md`). Apparence dans `style-guide.md`.
-- Un niveau `locked` n'est pas sélectionnable. Les autres démarrent directement la partie sur ce niveau.
-- La règle de déverrouillage est propre à chaque jeu et décrite dans sa spec fonctionnelle.
-- Navigation au clavier : `Tab` entre les niveaux disponibles, `Entrée` ou `Espace` pour lancer.
+- Grid of the levels, in the order defined by the game, each with its status (`locked`, `available`, `completed`, `perfect`, see `data-model.md`). Appearance in `style-guide.md`.
+- A `locked` level cannot be selected. The others directly start the play session on that level.
+- The unlock rule is specific to each game and described in its functional spec.
+- Keyboard navigation: `Tab` between the available levels, `Enter` or `Space` to start.
 
-## États
+## Level resume
 
-- **Chargement du jeu** : le module du jeu est chargé en arrière-plan dès l'affichage de la page. Si le joueur appuie sur "Play" avant la fin du chargement, le bouton affiche un indicateur de chargement et la partie démarre dès que le module est prêt.
-- **Erreur de chargement** : message "The game couldn't be loaded." / "Le jeu n'a pas pu être chargé." sous le bouton "Play", qui devient "Retry" / "Réessayer".
-- **JavaScript désactivé** : le mode hors partie s'affiche (règles comprises), avec un message `<noscript>` "This game needs JavaScript." / "Ce jeu a besoin de JavaScript." à la place du bouton "Play".
-- **Stockage indisponible** : aucun message, le sélecteur de niveaux affiche l'état initial au chargement de la page et la progression n'est conservée que le temps de la visite (voir "Persistance" dans `data-model.md`).
-- **Orientation non prise en charge** (jeux qui l'imposent seulement) : invite d'orientation par-dessus l'aire de jeu, et pause automatique.
+- A game can keep a level that was started then left (selector, reload, closing the page): that level is then "in progress". The game decides what it keeps and where it resumes (see its `game-model.md`).
+- In the selector, an in-progress level carries a mark, whatever its status (see "Level selector" in `style-guide.md`), and its accessible name says so ("Level 3, completed, in progress" / "Niveau 3, terminé, en cours"). Choosing it resumes it.
+- The "Play" button resumes the first in-progress level, in level order.
+- Restarting an in-progress level (HUD button, `R`, or "Restart level" in the pause panel) first opens a confirmation panel, with the play session paused: "Restart <level> from the beginning? Your progress in it will be lost." / "Recommencer <niveau> depuis le début ? Ta progression dans ce niveau sera perdue.", with "Restart" (danger) and "Cancel" (secondary). "Cancel" returns to the previous screen, without resuming the play session if it was paused.
+- A completed level is no longer in progress: "Replay" / "Rejouer" restarts it without confirmation.
+- Resetting progress also clears the in-progress levels.
+
+## States
+
+- **Game loading**: the game module is loaded in the background as soon as the page is displayed. If the player presses "Play" before loading has finished, the button displays a loading indicator and the play session starts as soon as the module is ready.
+- **Loading error**: message "The game couldn't be loaded." / "Le jeu n'a pas pu être chargé." under the "Play" button, which becomes "Retry" / "Réessayer".
+- **JavaScript disabled**: out-of-game mode is displayed (rules included), with a `<noscript>` message "This game needs JavaScript." / "Ce jeu a besoin de JavaScript." in place of the "Play" button.
+- **Unavailable storage**: no message, the level selector displays the initial state when the page loads and progress is kept only for the duration of the visit (see "Persistence" in `data-model.md`).
+- **Unsupported orientation** (only for games that require one): orientation prompt on top of the play area, and automatic pause.
 
 ## Responsive
 
-- Hors partie : une colonne sur mobile ; à partir de 1024px, règles et sélecteur de niveaux côte à côte sous le titre, si le contenu le permet.
-- En partie : l'aire de jeu s'adapte à l'espace disponible (`100dvh` moins le HUD et les zones de sécurité) et le jeu est informé de chaque redimensionnement ou changement d'orientation.
+- Out of game: one column on mobile; from 1024px, rules and level selector side by side under the title, if the content allows it.
+- In game: the play area adapts to the available space (`100dvh` minus the HUD and the safe areas) and the game is notified of every resize or orientation change.
 
-## Accessibilité
+## Accessibility
 
-- Voir "Accessibilité" dans `technical-specifications.md` pour la gestion du focus et les annonces.
-- Le tableau des contrôles est un vrai tableau HTML, avec des en-têtes de colonnes. Ses éléments portent leurs rôles ARIA explicites (`table`, `row`, `cell`...), qui lui gardent sa sémantique de tableau quand il s'affiche en fiches sur mobile (voir "Règles et contrôles" dans `style-guide.md`) ; les libellés de colonnes répétés dans chaque fiche ne sont pas lus par les lecteurs d'écran.
-- Les boutons du HUD ont un nom accessible et une infobulle native (attribut `title`) indiquant leur raccourci clavier, doublée de `aria-keyshortcuts`.
+- See "Accessibility" in `technical-specifications.md` for focus management and announcements.
+- The controls table is a real HTML table, with column headers. Its elements carry their explicit ARIA roles (`table`, `row`, `cell`...), which keep its table semantics when it is displayed as cards on mobile (see "Rules and controls" in `style-guide.md`); the column labels repeated in each card are not read by screen readers.
+- The HUD buttons have an accessible name and a native tooltip (`title` attribute) indicating their keyboard shortcut, backed by `aria-keyshortcuts`.

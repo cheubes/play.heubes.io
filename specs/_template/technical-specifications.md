@@ -1,41 +1,41 @@
-# Spécifications techniques : <Titre du jeu>
+# Technical specifications: <Game title>
 
-> Modèle à copier dans `specs/<slug>/`. Seulement ce qui est propre au jeu, au-delà des règles communes de `technical-specifications.md` (contrat d'un jeu, séparation logique / rendu, contrôles, son, tests).
+> Template to copy into `specs/<slug>/`. Only what is specific to the game, beyond the shared rules of `technical-specifications.md` (game contract, logic / rendering separation, controls, sound, tests).
 
-## Rendu
+## Rendering
 
-> Technique de rendu retenue (DOM et CSS, SVG, Canvas 2D, WebGL, moteur) et pourquoi, alternatives écartées.
+> Chosen rendering technique (DOM and CSS, SVG, Canvas 2D, WebGL, engine) and why, alternatives ruled out.
 
-## Organisation du code
+## Code organization
 
-> Modules de `src/games/<slug>/` (`logic/`, `render/`, `levels/`...) et leurs responsabilités.
+> Modules of `src/games/<slug>/` (`logic/`, `render/`, `levels/`...) and their responsibilities.
 
-## Contrôles
+## Controls
 
-> Implémentation des entrées clavier et pointeur (seuils, gestes, curseur clavier...).
+> Implementation of keyboard and pointer inputs (thresholds, gestures, keyboard cursor...).
 
 ## Animations
 
-| Animation | Normale | Mouvement réduit |
+| Animation | Normal | Reduced motion |
 |---|---|---|
 | | | |
 
-## Son
+## Sound
 
-> Sons synthétisés ou fichiers, et leur déclenchement. "Sans objet" si le jeu n'a pas de son.
+> Synthesized sounds or files, and their triggering. "Not applicable" if the game has no sound.
 
 ## Tests
 
-> Ce que couvrent les tests au-delà des critères d'acceptation (outils de test propres au jeu, solveur...).
+> What the tests cover beyond the acceptance criteria (game-specific test tools, solver...).
 
 ## Performance
 
-> Budget ou contraintes propres au jeu, le cas échéant.
+> Game-specific budget or constraints, if applicable.
 
-## Nouvelles dépendances
+## New dependencies
 
-> Aucune, ou liste justifiée (à discuter avant ajout).
+> None, or a justified list (to be discussed before adding).
 
-## Points tranchés à l'implémentation
+## Implementation decisions
 
-> Décisions prises pendant le développement, datées, avec leur raison.
+> Decisions made during development, dated, with their reason.

@@ -1,99 +1,99 @@
-# Spécifications fonctionnelles générales
+# General functional specifications
 
-## Contexte et objectifs
+## Context and goals
 
-play.heubes.io est un catalogue de mini jeux web originaux, jouables directement dans le navigateur, sans installation ni compte. Chaque jeu est une pièce conçue pour le site : un concept, des règles et une direction artistique propres, construits sur un socle commun (page de jeu, cycle de vie, contrôles, son, sauvegarde) qui garantit une expérience homogène d'un jeu à l'autre.
+play.heubes.io is a catalog of original web mini games, playable directly in the browser, with no install and no account. Each game is a piece designed for the site: its own concept, rules and art direction, built on a shared core (game page, lifecycle, controls, sound, save) that guarantees a consistent experience from one game to the next.
 
-Objectifs :
+Goals:
 
-- proposer des parties courtes, accessibles en quelques secondes depuis le catalogue ;
-- offrir la même qualité de jeu au clavier et à la souris sur desktop, et au tactile sur mobile ;
-- permettre d'ajouter un jeu sans retoucher le socle, en suivant un modèle de spec unique (`_template/`).
+- offer short play sessions, reachable in a few seconds from the catalog;
+- offer the same quality of play with keyboard and mouse on desktop, and by touch on mobile;
+- make it possible to add a game without touching the shared core, by following a single spec template (`_template/`).
 
-## Périmètre du projet
+## Project scope
 
-- Une page d'accueil listant les jeux (voir `home-page.md`).
-- Une page par jeu, construite sur un gabarit commun (voir `game-page.md`).
-- Une page "About" (voir `about-page.md`).
-- Une page 404 (voir `not-found-page.md`).
-- Des jeux solo, de tout genre à terme (réflexion / puzzle, plateforme, hack 'n' slash, point & click, action-aventure, stratégie en temps réel...). Les premiers jeux sont des jeux de réflexion / puzzle.
-- Le site en anglais (langue par défaut) et en français.
-- La progression et les préférences du joueur sauvegardées dans son navigateur.
+- A home page listing the games (see `home-page.md`).
+- One page per game, built on a shared template (see `game-page.md`).
+- An "About" page (see `about-page.md`).
+- A 404 page (see `not-found-page.md`).
+- Single-player games, of any genre eventually (puzzle, platformer, hack 'n' slash, point & click, action-adventure, real-time strategy...). The first games are puzzle games.
+- The site in English (default language) and in French.
+- The player's progress and preferences saved in their browser.
 
-## Utilisateurs cibles
+## Target users
 
-- **Joueur occasionnel** : arrive sur le site par un lien partagé ou par le catalogue, veut comprendre les règles en quelques secondes et jouer tout de suite, souvent sur mobile.
-- **Joueur régulier** : revient pour progresser dans les niveaux d'un jeu ou améliorer ses résultats, s'attend à retrouver sa progression.
-- **Curieux du web** : s'intéresse à la réalisation (jeux originaux, code ouvert), consulte la page "About".
+- **Casual player**: arrives on the site through a shared link or through the catalog, wants to understand the rules in a few seconds and play right away, often on mobile.
+- **Regular player**: comes back to progress through the levels of a game or improve their results, expects to find their progress again.
+- **Web enthusiast**: is interested in how it is made (original games, open code), visits the "About" page.
 
-## Parcours utilisateurs principaux
+## Main user journeys
 
-1. **Découvrir et lancer un jeu** : accueil, choix d'une tuile, page du jeu (titre, accroche, règles, contrôles), "Play", partie.
-2. **Reprendre sa progression** : page du jeu, sélecteur de niveaux affichant les niveaux terminés et le prochain disponible, choix d'un niveau, partie.
-3. **Interrompre une partie** : pause (bouton, touche ou perte de focus de l'onglet), puis reprise, recommencement ou retour au sélecteur de niveaux.
-4. **Terminer un niveau** : panneau de fin de niveau avec le résultat, puis niveau suivant, rejouer ou retour au sélecteur.
-5. **Changer de langue** : sélecteur de langue dans l'en-tête, même page dans l'autre langue.
-6. **Couper le son** : bouton "Son" dans l'interface du jeu, réglage conservé pour tous les jeux.
+1. **Discover and start a game**: home page, choice of a tile, game page (title, tagline, rules, controls), "Play", play session.
+2. **Resume one's progress**: game page, level selector showing the completed levels and the next available one, choice of a level, play session. A game can also keep a started level: the player resumes it where they left it.
+3. **Interrupt a play session**: pause (button, key or loss of focus of the tab), then resume, restart or return to the level selector.
+4. **Finish a level**: end-of-level panel with the result, then next level, replay or return to the selector. In a game where the player can lose, a failure opens a panel that offers to try again or to go back to the selector.
+5. **Change language**: language selector in the header, same page in the other language.
+6. **Mute the sound**: "Sound" button in the game interface, setting kept for all games.
 
-## Règles transverses
+## Cross-cutting rules
 
-### Multilingue
+### Multilingual
 
-- Deux langues : anglais (par défaut) et français. Toute page existe dans les deux langues, aucun contenu n'est publié dans une seule langue. Seule exception : la page 404, en anglais seulement (voir `not-found-page.md`).
-- L'anglais est servi sans préfixe d'URL, le français sous `/fr/` (voir "Structure des URLs" dans `technical-specifications.md`).
-- Pas de détection de la langue du navigateur ni de redirection automatique : la langue est celle de l'URL.
-- Le sélecteur de langue de l'en-tête mène à la même page dans l'autre langue. Il est absent de la page 404, qui n'a pas de version française, et masqué en pause et en fin de niveau, où changer de langue ferait perdre le niveau en cours.
-- Tout texte affiché, y compris dans les jeux (HUD, panneaux, messages), passe par un dictionnaire de traductions : aucun texte en dur dans le code d'un jeu.
-- Ton : direct et chaleureux. En français, le joueur est tutoyé.
+- Two languages: English (default) and French. Every page exists in both languages, no content is published in only one language. Only exception: the 404 page, in English only (see `not-found-page.md`).
+- English is served without a URL prefix, French under `/fr/` (see "URL structure" in `technical-specifications.md`).
+- No detection of the browser language and no automatic redirection: the language is the one in the URL.
+- The language selector in the header leads to the same page in the other language. It is absent from the 404 page, which has no French version, and hidden during pause and at the end of a level, where changing language would lose the current level.
+- Every displayed text, including in the games (HUD, panels, messages), goes through a translation dictionary: no hard-coded text in a game's code.
+- Tone: direct and warm. In French, the player is addressed informally ("tu").
 
 ### Navigation
 
-- L'en-tête (logo menant à l'accueil, sélecteur de langue) et le pied de page fixe (licence, About, crédit) sont présents sur toutes les pages, sauf pendant une partie (voir "Modes de la page" dans `game-page.md`).
-- Pas de menu de navigation : le catalogue est la page d'accueil, et chaque page de jeu y ramène par le logo.
-- Les liens externes (vers un autre site que play.heubes.io) s'ouvrent dans un nouvel onglet, y compris ceux des contenus Markdown.
+- The header (logo leading to the home page, language selector) and the fixed footer (license, About, credit) are present on every page, except during a play session (see "Page modes" in `game-page.md`).
+- No navigation menu: the catalog is the home page, and each game page leads back to it through the logo.
+- External links (to a site other than play.heubes.io) open in a new tab, including those in Markdown content.
 
-### Cycle de vie d'une partie
+### Lifecycle of a play session
 
-Chaque jeu suit le même cycle de vie, défini dans `game-page.md` : page du jeu (hors partie), partie en cours, pause, fin de niveau ou de partie. Un jeu n'invente pas ses propres écrans de pause ou de fin : il fournit le contenu (résultat, statistiques) affiché par les panneaux communs.
+Each game follows the same lifecycle, defined in `game-page.md`: game page (out of a play session), play session in progress, pause, end of level (succeeded or failed) or of the play session. A game does not invent its own pause or end screens: it provides the content (result, statistics) displayed by the shared panels.
 
-### Contrôles
+### Controls
 
-- Chaque action d'un jeu est réalisable au clavier, à la souris et au tactile. Aucune action ne dépend du survol : un jeu peut s'en servir comme retour visuel, jamais comme condition d'une action.
-- La spec fonctionnelle de chaque jeu décrit ses contrôles dans un tableau à quatre colonnes (action, clavier, souris, tactile).
-- Raccourcis communs à tous les jeux : `Échap` ou `P` met en pause, `R` recommence le niveau en cours. Un jeu ne réaffecte pas ces touches.
-- La souris est un pointeur, au même titre que le doigt : par défaut, chaque contrôle tactile s'y applique tel quel (un clic pour un toucher, un glisser pour un glisser du doigt). Quand le geste tactile est malcommode à la souris, le jeu lui préfère un contrôle propre (un clic à la place d'un glisser, par exemple), et peut garder le geste tactile en plus.
-- La manette n'est pas prise en charge (voir "Hors périmètre").
+- Every action of a game can be performed with the keyboard, the mouse and by touch. No action depends on hover: a game can use it as visual feedback, never as the condition for an action.
+- The functional spec of each game describes its controls in a four-column table (action, keyboard, mouse, touch).
+- Shortcuts shared by all games: `Esc` or `P` pauses, `R` restarts the current level. A game does not reassign these keys.
+- The mouse is a pointer, just like the finger: by default, each touch control applies to it as is (a click for a tap, a drag for a finger drag). When the touch gesture is awkward with the mouse, the game prefers a control of its own (a click instead of a drag, for example), and can keep the touch gesture as well.
+- Gamepads are not supported (see "Out of scope").
 
-### Son
+### Sound
 
-- Un seul réglage "Son" (activé ou coupé), commun à tous les jeux et mémorisé dans le navigateur.
-- Activé par défaut, mais aucun son n'est joué avant une première interaction du joueur (le bouton "Play" sert de déclencheur).
-- Le son est coupé pendant la pause et quand l'onglet perd le focus, et reprend avec la partie.
-- Un jeu peut ne pas avoir de son. Les sons d'un jeu sont décrits dans son `style-guide.md`.
+- A single "Sound" setting (on or muted), shared by all games and remembered in the browser.
+- On by default, but no sound is played before a first interaction from the player (the "Play" button acts as the trigger).
+- Sound is muted during pause and when the tab loses focus, and resumes with the play session.
+- A game may have no sound. The sounds of a game are described in its `style-guide.md`.
 
-### Persistance
+### Persistence
 
-- La progression de chaque jeu et les préférences du joueur sont sauvegardées dans le navigateur (voir "Persistance" dans `data-model.md`). Rien n'est envoyé à un serveur.
-- Si le stockage est indisponible (navigation privée stricte, stockage plein), les jeux restent jouables sans sauvegarde, sans message d'erreur.
-- Une sauvegarde dans un format obsolète et non migrable est ignorée : le joueur repart de zéro sur ce jeu.
-- La page de chaque jeu permet de réinitialiser sa progression, après confirmation.
+- The progress of each game and the player's preferences are saved in the browser (see "Persistence" in `data-model.md`). Nothing is sent to a server.
+- If storage is unavailable (strict private browsing, full storage), the games remain playable without saving, with no error message.
+- A save in an obsolete, non-migratable format is ignored: the player starts over from scratch on that game.
+- Each game's page makes it possible to reset its progress, after confirmation.
 
-### Mouvement réduit
+### Reduced motion
 
-Quand le système du joueur demande de réduire les animations (`prefers-reduced-motion`), les animations décoratives sont supprimées et les animations porteuses d'information (déplacement d'une pièce, par exemple) sont raccourcies au point d'être quasi instantanées. Chaque jeu précise dans son `technical-specifications.md` ce que devient chacune de ses animations.
+When the player's system asks to reduce animations (`prefers-reduced-motion`), decorative animations are removed and animations that carry information (the movement of a piece, for example) are shortened to the point of being nearly instantaneous. In a real-time game, movements that are part of the simulation (units, characters) are not animations: they stay unchanged, and only the decorative effects are removed or simplified. Each game specifies in its `technical-specifications.md` what becomes of each of its animations.
 
-### Orientation de l'écran
+### Screen orientation
 
-Un jeu fonctionne dans les deux orientations, sauf exception documentée dans sa spec fonctionnelle. Dans ce cas, la page affiche une invite à tourner l'appareil tant que l'orientation ne convient pas.
+A game works in both orientations, unless an exception is documented in its functional spec. In that case, the page displays a prompt to rotate the device as long as the orientation is not suitable.
 
-## Hors périmètre
+## Out of scope
 
-- Multijoueur, local ou en ligne.
-- Classements en ligne, comptes, synchronisation de la progression entre appareils.
-- Mesure d'audience et cookies.
-- Filtre ou recherche dans le catalogue (le genre est stocké pour permettre un filtre ultérieur, voir `data-model.md`).
-- Thème clair.
-- Réglages séparés pour la musique et les effets sonores.
-- Prise en charge de la manette.
-- Mode hors ligne (PWA) et installation sur l'écran d'accueil.
-- Détection et mémorisation de la langue du navigateur.
+- Multiplayer, local or online.
+- Online leaderboards, accounts, syncing progress across devices.
+- Audience measurement and cookies.
+- Filter or search in the catalog (the genre is stored to allow a later filter, see `data-model.md`).
+- Light theme.
+- Separate settings for music and sound effects.
+- Gamepad support.
+- Offline mode (PWA) and installation on the home screen.
+- Detection and remembering of the browser language.

@@ -1,35 +1,35 @@
-# Charte graphique : <Titre du jeu>
+# Style guide: <Game title>
 
-> Modèle à copier dans `specs/<slug>/`. Direction artistique de l'aire de jeu uniquement : le chrome du site, le HUD, les panneaux et le sélecteur de niveaux suivent `style-guide.md` (voir "Ce qu'un jeu peut redéfinir").
+> Template to copy into `specs/<slug>/`. Art direction of the play area only: the site chrome, the HUD, the panels and the level selector follow `style-guide.md` (see "What a game can override").
 
-## Direction artistique
+## Art direction
 
-> Intention visuelle et ambiance en quelques phrases.
+> Visual intent and mood in a few sentences.
 
 ## Palette
 
-| Custom property (sur `.game-<slug>`) | Valeur | Contraste | Usage |
+| Custom property (on `.game-<slug>`) | Value | Contrast | Usage |
 |---|---|---|---|
 | | | | |
 
-> Contraste non textuel d'au moins 3:1 contre le fond pour tout élément de jeu porteur d'information.
+> Non-text contrast of at least 3:1 against the background for any game element that carries information.
 
-## Éléments de jeu
+## Game elements
 
-> Apparence de chaque entité du jeu (formes, symboles, sprites), et comment l'information est doublée au-delà de la couleur.
+> Appearance of each game entity (shapes, symbols, sprites), and how the information is doubled beyond color.
 
 ## Animations
 
-> Rendu visuel des animations (le comportement en mouvement réduit est dans `technical-specifications.md`).
+> Visual rendering of the animations (the behavior in reduced motion is in `technical-specifications.md`).
 
-## Sons
+## Sounds
 
-> Liste des sons, leur caractère et leur déclencheur. "Sans objet" si le jeu n'a pas de son.
+> List of the sounds, their character and their trigger. "Not applicable" if the game has no sound.
 
-## Assets tiers
+## Third-party assets
 
-> Aucun, ou une ligne par asset : nom, auteur, source, licence (CC0 ou CC BY uniquement, voir `about-page.md`).
+> None, or one line per asset: name, author, source, license (CC0 or CC BY only, see `about-page.md`).
 
-## Couverture
+## Cover
 
-> Ce que montre l'image de couverture (voir "Images de couverture" dans `style-guide.md`).
+> What the cover image shows (see "Cover images" in `style-guide.md`).

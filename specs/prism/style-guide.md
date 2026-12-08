@@ -1,71 +1,71 @@
-# Charte graphique : Prism
+# Style guide: Prism
 
-## Direction artistique
+## Art direction
 
-Un banc d'optique dans la pénombre. Le plateau est presque noir, pour que la lumière soit la vedette. Les faisceaux sont vifs, avec un halo qui s'additionne là où ils se superposent. Les éléments sont en verre et en métal clair, fins et précis, comme des instruments de laboratoire. Une partie réussie doit donner l'impression d'allumer une installation lumineuse.
+An optical bench in the dim light. The board is almost black, so that light is the star. The beams are vivid, with a halo that adds up where they overlap. The elements are made of glass and light metal, thin and precise, like laboratory instruments. A successful play session should feel like switching on a light installation.
 
 ## Palette
 
-Custom properties déclarées sur `.game-prism`. Contrastes mesurés sur `--prism-floor`.
+Custom properties declared on `.game-prism`. Contrasts measured against `--prism-floor`.
 
-| Custom property | Valeur | Contraste | Usage |
+| Custom property | Value | Contrast | Usage |
 |---|---|---|---|
-| `--prism-floor` | `#111826` | | Fond du plateau. |
-| `--prism-grid` | `#1E2738` | | Repères de grille (décoratifs). |
-| `--prism-wall` | `#5A6984` | 3,2:1 | Murs. |
-| `--prism-metal` | `#C9D3E3` | 11,8:1 | Miroirs, contours des éléments, rivets. |
-| `--prism-housing` | `#2B3648` | | Corps des sources et des cibles. |
-| `--prism-red` | `#FF5050` | 5,5:1 | Faisceau et secteur rouge. |
-| `--prism-green` | `#45F07A` | 11,8:1 | Faisceau et secteur vert. |
-| `--prism-blue` | `#5B8CFF` | 5,6:1 | Faisceau et secteur bleu. |
-| `--prism-yellow` | `#FFE45C` | 14,0:1 | Faisceau jaune. |
-| `--prism-cyan` | `#5CF2FF` | 13,2:1 | Faisceau cyan. |
-| `--prism-magenta` | `#FF5CF0` | 6,8:1 | Faisceau magenta. |
-| `--prism-white` | `#F5F7FA` | 16,6:1 | Faisceau blanc, anneau des cibles allumées. |
+| `--prism-floor` | `#111826` | | Board background. |
+| `--prism-grid` | `#1E2738` | | Grid markers (decorative). |
+| `--prism-wall` | `#5A6984` | 3.2:1 | Walls. |
+| `--prism-metal` | `#C9D3E3` | 11.8:1 | Mirrors, element outlines, rivets. |
+| `--prism-housing` | `#2B3648` | | Body of sources and targets. |
+| `--prism-red` | `#FF5050` | 5.5:1 | Red beam and sector. |
+| `--prism-green` | `#45F07A` | 11.8:1 | Green beam and sector. |
+| `--prism-blue` | `#5B8CFF` | 5.6:1 | Blue beam and sector. |
+| `--prism-yellow` | `#FFE45C` | 14.0:1 | Yellow beam. |
+| `--prism-cyan` | `#5CF2FF` | 13.2:1 | Cyan beam. |
+| `--prism-magenta` | `#FF5CF0` | 6.8:1 | Magenta beam. |
+| `--prism-white` | `#F5F7FA` | 16.6:1 | White beam, ring of lit targets. |
 
-## Éléments de jeu
+## Game elements
 
-| Élément | Apparence |
+| Element | Appearance |
 |---|---|
-| Plateau | Fond `--prism-floor`, un point `--prism-grid` à chaque intersection de cases, coins arrondis (`--radius-lg`). |
-| Mur | Case pleine `--prism-wall`. |
-| Source | Boîtier carré arrondi `--prism-housing`, contour `--prism-metal`, une encoche lumineuse du côté de l'émission, et les trois secteurs de sa couleur au centre. |
-| Cible | Disque `--prism-housing` divisé en trois secteurs à position fixe : rouge en haut, vert en bas à droite, bleu en bas à gauche. |
-| Miroir | Barre diagonale épaisse `--prism-metal`, avec un reflet en dégradé. |
-| Prisme | Triangle de verre (remplissage blanc à 12 %, contour `--prism-white`), avec un petit éventail rouge-vert-bleu à l'intérieur qui indique le côté vers lequel part le rouge. |
-| Filtre | Vitre carrée teintée de sa couleur à 35 %, contour `--prism-metal`, les trois secteurs de sa couleur dans un coin. |
-| Élément orientable | Socle circulaire discret sous l'élément (le pivot). |
-| Élément fixe | Deux rivets `--prism-metal` aux extrémités, pas de socle. |
-| Faisceau | Cœur de 0,08 case dans sa couleur, halo de 0,3 case dans sa couleur à 25 % d'opacité, extrémités arrondies. |
-| Curseur clavier | Carré arrondi autour de la case, trait de 2px `--color-accent` (token du site). |
+| Board | `--prism-floor` background, a `--prism-grid` dot at each cell intersection, rounded corners (`--radius-lg`). |
+| Wall | Solid `--prism-wall` cell. |
+| Source | Rounded square `--prism-housing` housing, `--prism-metal` outline, a glowing notch on the emitting side, and the three sectors of its color in the center. |
+| Target | `--prism-housing` disc divided into three sectors in fixed positions: red at the top, green at the bottom right, blue at the bottom left. |
+| Mirror | Thick diagonal `--prism-metal` bar, with a gradient highlight. |
+| Prism | Glass triangle (white fill at 12%, `--prism-white` outline), with a small red-green-blue fan inside that shows the side toward which red goes. |
+| Filter | Square pane tinted with its color at 35%, `--prism-metal` outline, the three sectors of its color in a corner. |
+| Turnable element | Discreet circular base under the element (the pivot). |
+| Fixed element | Two `--prism-metal` rivets at the ends, no base. |
+| Beam | Core of 0.08 cell in its color, halo of 0.3 cell in its color at 25% opacity, rounded ends. |
+| Keyboard cursor | Rounded square around the cell, 2px `--color-accent` stroke (site token). |
 
-### Secteurs d'une cible
+### Target sectors
 
-Chaque secteur combine deux informations, lisibles sans la couleur :
+Each sector combines two pieces of information, readable without color:
 
-| Primaire attendue | Primaire reçue | Apparence du secteur |
+| Primary expected | Primary received | Sector appearance |
 |---|---|---|
-| Oui | Non | Contour seul, dans la couleur de la primaire. |
-| Oui | Oui | Plein, dans la couleur de la primaire. |
-| Non | Oui | Plein, hachuré, avec une petite croix : primaire en trop. |
-| Non | Non | Vide, sans contour. |
+| Yes | No | Outline only, in the color of the primary. |
+| Yes | Yes | Filled, in the color of the primary. |
+| No | Yes | Filled, hatched, with a small cross: extra primary. |
+| No | No | Empty, no outline. |
 
-Cible allumée : anneau extérieur `--prism-white` lumineux et petite coche au centre.
+Lit target: glowing `--prism-white` outer ring and small check mark in the center.
 
-Sources et filtres utilisent les mêmes secteurs, en version pleine uniquement (ils n'ont pas d'état attendu ou reçu).
+Sources and filters use the same sectors, in filled version only (they have no expected or received state).
 
 ## Animations
 
-Bascules franches et rapides, comme un instrument qu'on règle. Le flux des faisceaux est lent et discret, il donne vie au plateau sans distraire. À la victoire, la lumière s'intensifie et les cibles pulsent en cascade. Durées et comportement en mouvement réduit : voir `technical-specifications.md`.
+Crisp, fast toggles, like adjusting an instrument. The beam flow is slow and discreet, it brings the board to life without distracting. On victory, the light intensifies and the targets pulse in cascade. Durations and reduced motion behavior: see `technical-specifications.md`.
 
-## Sons
+## Sounds
 
-Sons cristallins et doux : un clic net à chaque bascule, une note de cloche quand une cible s'allume (une note par couleur, toutes dans la même gamme pentatonique), une note brève descendante quand elle s'éteint, une note plus courte et plus discrète quand elle reçoit ou perd une de ses primaires sans s'allumer ni s'éteindre, un accord qui s'ouvre à la victoire. Détail de la synthèse dans `technical-specifications.md`.
+Crystalline, soft sounds: a crisp click on each toggle, a bell note when a target lights up (one note per color, all in the same pentatonic scale), a brief descending note when it turns off, a shorter and more discreet note when it receives or loses one of its primaries without lighting up or turning off, an opening chord on victory. Synthesis details in `technical-specifications.md`.
 
-## Assets tiers
+## Third-party assets
 
-Aucun.
+None.
 
-## Couverture
+## Cover
 
-Un faisceau blanc qui entre dans un prisme et s'ouvre en trois faisceaux rouge, vert et bleu, renvoyés par des miroirs vers des cibles allumées, sur un plateau presque noir.
+A white beam entering a prism and opening into three red, green and blue beams, sent by mirrors toward lit targets, on an almost black board.

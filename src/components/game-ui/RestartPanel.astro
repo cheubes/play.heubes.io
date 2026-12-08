@@ -1,0 +1,24 @@
+---
+import GamePanel from './GamePanel.astro';
+import { createTranslator, type Locale } from '../../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = createTranslator(locale);
+---
+
+<GamePanel id="restart">
+  <h2 id="game-panel-restart-title" data-restart-title data-template={t('game.restart-confirm.title')}></h2>
+  <p>{t('game.restart-confirm.warning')}</p>
+  <div class="panel-actions">
+    <button type="button" class="button button-danger" data-restart-confirm>
+      {t('game.restart-confirm.confirm')}
+    </button>
+    <button type="button" class="button button-secondary" data-restart-cancel>
+      {t('game.restart-confirm.cancel')}
+    </button>
+  </div>
+</GamePanel>

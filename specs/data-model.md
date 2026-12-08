@@ -1,29 +1,29 @@
-# Modèle de données
+# Data model
 
-Ce fichier décrit les entités du site et les conventions communes de persistance. L'état de jeu, les niveaux et le format de sauvegarde propres à un jeu sont décrits dans son `game-model.md`.
+This file describes the entities of the site and the shared persistence conventions. The game state, the levels and the save format specific to a game are described in its `game-model.md`.
 
-## Entités
+## Entities
 
-### Jeu
+### Game
 
-Un jeu publié dans le catalogue. Chaque jeu est décrit par deux fichiers de contenu, un par langue (voir "Organisation des fichiers").
+A game published in the catalog. Each game is described by two content files, one per language (see "File organization").
 
-| Attribut | Type | Traduit | Description |
+| Attribute | Type | Translated | Description |
 |---|---|---|---|
-| `slug` | string | non | Identifiant unique en anglais, kebab-case. Dérivé du nom des fichiers de contenu. C'est aussi le nom du dossier de specs et du dossier de code du jeu. |
-| `title` | string | oui | Titre du jeu, 30 caractères maximum. Peut être identique dans les deux langues. |
-| `tagline` | string | oui | Accroche d'une phrase, 90 caractères maximum. Affichée sur la tuile du catalogue et sous le titre de la page du jeu, reprise en meta description. |
-| `genre` | Genre | non | Genre du jeu (voir "Genre"). |
-| `cover` | image | non | Image de couverture, `public/covers/<slug>.webp` (voir "Images de couverture" dans `style-guide.md`). |
-| corps du fichier | Markdown | oui | Règles du jeu, avec deux sections obligatoires : "How to play" / "Comment jouer" et "Controls" / "Contrôles" (voir `game-page.md`). |
+| `slug` | string | no | Unique identifier in English, kebab-case. Derived from the name of the content files. It is also the name of the game's specs folder and code folder. |
+| `title` | string | yes | Title of the game, 30 characters maximum. Can be identical in both languages. |
+| `tagline` | string | yes | One-sentence tagline, 90 characters maximum. Displayed on the catalog tile and under the title of the game page, reused as the meta description. |
+| `genre` | Genre | no | Genre of the game (see "Genre"). |
+| `cover` | image | no | Cover image, `public/covers/<slug>.webp` (see "Cover images" in `style-guide.md`). |
+| file body | Markdown | yes | Rules of the game, with two mandatory sections: "How to play" / "Comment jouer" and "Controls" / "Contrôles" (see `game-page.md`). |
 
-Slugs réservés, interdits pour un jeu parce qu'ils entrent en conflit avec des routes du site : `about`, `fr`, `en`, `covers`, `fonts`, `404` ; ou avec la clé de stockage des préférences : `settings` (voir "Persistance").
+Reserved slugs, forbidden for a game because they conflict with routes of the site: `about`, `fr`, `en`, `covers`, `fonts`, `404`; or with the preferences storage key: `settings` (see "Persistence").
 
 ### Genre
 
-Liste fermée. Ajouter un genre impose de le déclarer d'abord ici, avec ses libellés dans les deux langues.
+Closed list. Adding a genre requires declaring it here first, with its labels in both languages.
 
-| Valeur | Libellé anglais | Libellé français |
+| Value | English label | French label |
 |---|---|---|
 | `puzzle` | Puzzle | Réflexion |
 | `platformer` | Platformer | Plateforme |
@@ -32,74 +32,76 @@ Liste fermée. Ajouter un genre impose de le déclarer d'abord ici, avec ses lib
 | `action-adventure` | Action-adventure | Action-aventure |
 | `real-time-strategy` | Real-time strategy | Stratégie en temps réel |
 
-### Préférences du joueur
+### Player preferences
 
-Réglages communs à tous les jeux, sauvegardés dans le navigateur.
+Settings shared by all games, saved in the browser.
 
-| Attribut | Type | Défaut | Description |
+| Attribute | Type | Default | Description |
 |---|---|---|---|
-| `sound` | boolean | `true` | Son activé ou coupé (voir "Son" dans `functional-specifications.md`). |
+| `sound` | boolean | `true` | Sound on or muted (see "Sound" in `functional-specifications.md`). |
 
-### Sauvegarde d'un jeu
+### Game save
 
-Données persistées par un jeu (progression, meilleurs résultats). Leur contenu est propre à chaque jeu et décrit dans la section "Données persistées" de son `game-model.md`. Leur enveloppe est commune (voir "Persistance").
+Data persisted by a game (progress, best results, and the state of an in-progress level for a game that keeps it). Its content is specific to each game and described in the "Persisted data" section of its `game-model.md`. Its envelope is shared (see "Persistence").
 
-### Statut d'un niveau
+### Level status
 
-Pour les jeux à niveaux, le sélecteur de niveaux commun (voir `game-page.md`) affiche chaque niveau avec l'un de ces statuts, calculés par le jeu à partir de sa sauvegarde :
+For games with levels, the shared level selector (see `game-page.md`) displays each level with one of these statuses, computed by the game from its save:
 
-| Valeur | Signification |
+| Value | Meaning |
 |---|---|
-| `locked` | Pas encore accessible. |
-| `available` | Accessible, jamais terminé. |
-| `completed` | Terminé au moins une fois. |
-| `perfect` | Terminé avec le résultat optimal. Chaque jeu définit ce qu'est un résultat optimal. |
+| `locked` | Not accessible yet. |
+| `available` | Accessible, never completed. |
+| `completed` | Completed at least once. |
+| `perfect` | Completed with the optimal result. Each game defines what an optimal result is. |
 
-## Persistance
+Independently of its status, a level can be in progress, for a game that keeps started levels (see "Level resume" in `game-page.md`). This is not a status: the game reports it separately.
 
-### Conventions générales
+## Persistence
 
-- Stockage : `localStorage`, une clé par jeu et une clé pour les préférences.
-- Clés : préfixe `play:`, suivi de `settings` pour les préférences ou du slug du jeu (`play:tilt`).
-- Valeur : JSON, toujours enveloppé avec un numéro de version : `{ "version": 1, "data": { ... } }`.
-- Lecture : une valeur illisible, de version inconnue ou non migrable est ignorée et remplacée par l'état initial à la prochaine écriture.
-- Migration : quand le format de `data` change, le jeu incrémente `version` et fournit une migration depuis la version précédente si la progression mérite d'être conservée. Sinon, l'ancienne sauvegarde est ignorée.
-- Un jeu n'accède jamais directement à `localStorage` : il passe par le service de stockage fourni par l'hôte de jeu (voir "Contrat d'un jeu" dans `technical-specifications.md`), qui applique ces conventions et gère l'indisponibilité du stockage.
-- Stockage indisponible (bloqué ou plein) : le service conserve les écritures en mémoire le temps de la visite, pour que la progression reste cohérente pendant la partie (niveau suivant déverrouillé, sélecteur à jour au retour). Rien ne survit à un rechargement.
+### General conventions
 
-### Réinitialisation
+- Storage: `localStorage`, one key per game and one key for the preferences.
+- Keys: `play:` prefix, followed by `settings` for the preferences or by the slug of the game (`play:tilt`).
+- Value: JSON, always wrapped with a version number: `{ "version": 1, "data": { ... } }`.
+- Reading: an unreadable value, of unknown version or non-migratable, is ignored and replaced by the initial state at the next write.
+- Migration: when the format of `data` changes, the game increments `version` and provides a migration from the previous version if the progress is worth keeping. Otherwise, the old save is ignored.
+- A game never accesses `localStorage` directly: it goes through the storage service provided by the game host (see "Game contract" in `technical-specifications.md`), which applies these conventions and handles storage unavailability.
+- Unavailable storage (blocked or full): the service keeps the writes in memory for the duration of the visit, so that progress stays consistent during the play session (next level unlocked, selector up to date on return). Nothing survives a reload.
 
-La réinitialisation de la progression d'un jeu (voir `game-page.md`) supprime sa clé `play:<slug>`. Elle ne touche ni aux préférences ni aux autres jeux.
+### Reset
 
-## Organisation des fichiers
+Resetting a game's progress (see `game-page.md`) deletes its `play:<slug>` key. It touches neither the preferences nor the other games.
 
-- Contenu d'un jeu : `src/content/games/<slug>.en.md` et `src/content/games/<slug>.fr.md`. Le frontmatter porte `title`, `tagline`, `genre` (identique dans les deux fichiers) ; le corps porte les règles.
-- Couverture : `public/covers/<slug>.webp`.
-- Code du jeu : `src/games/<slug>/` (voir "Structure des fichiers" dans `technical-specifications.md`).
-- Specs du jeu : `specs/<slug>/`.
-- Textes d'interface du jeu : `src/games/<slug>/i18n/en.json` et `fr.json`, mêmes clés dans les deux fichiers.
-- Contenu de la page "About" : `src/content/pages/about.en.md` et `about.fr.md`.
+## File organization
 
-## Contraintes et règles de validation
+- Content of a game: `src/content/games/<slug>.en.md` and `src/content/games/<slug>.fr.md`. The frontmatter holds `title`, `tagline`, `genre` (identical in both files); the body holds the rules.
+- Cover: `public/covers/<slug>.webp`.
+- Code of the game: `src/games/<slug>/` (see "File structure" in `technical-specifications.md`).
+- Specs of the game: `specs/<slug>/`.
+- Interface texts of the game: `src/games/<slug>/i18n/en.json` and `fr.json`, same keys in both files.
+- Content of the "About" page: `src/content/pages/about.en.md` and `about.fr.md`.
 
-Vérifiées automatiquement, la CI échoue en cas d'écart (voir "Validation du contenu" dans `technical-specifications.md`) :
+## Constraints and validation rules
 
-- chaque jeu a ses deux fichiers de contenu (`.en.md` et `.fr.md`), avec les mêmes `genre` ;
-- le corps de chaque fichier de contenu contient ses deux sections obligatoires, en titres de niveau 2 (`## How to play` et `## Controls` en anglais, `## Comment jouer` et `## Contrôles` en français) ;
-- `title` et `tagline` respectent leur longueur maximale ;
-- `genre` appartient à la liste fermée ;
-- le slug est en kebab-case et n'est pas réservé ;
-- `public/covers/<slug>.webp` et `src/games/<slug>/index.ts` existent ;
-- les fichiers `i18n/en.json` et `i18n/fr.json` d'un jeu ont exactement les mêmes clés ;
-- `src/i18n/en.json` et `src/i18n/fr.json` ont exactement les mêmes clés ;
-- deux jeux n'ont pas le même titre dans une même langue.
+Checked automatically, the CI fails in case of a discrepancy (see "Content validation" in `technical-specifications.md`):
 
-Les contraintes propres au contenu d'un jeu (validité des niveaux, par exemple) sont décrites dans son `game-model.md` et vérifiées par ses tests.
+- each game has its two content files (`.en.md` and `.fr.md`), with the same `genre`;
+- the body of each content file contains its two mandatory sections, as level-2 headings (`## How to play` and `## Controls` in English, `## Comment jouer` and `## Contrôles` in French);
+- `title` and `tagline` respect their maximum length;
+- `genre` belongs to the closed list;
+- the slug is in kebab-case and is not reserved;
+- `public/covers/<slug>.webp` and `src/games/<slug>/index.ts` exist;
+- a game's `i18n/en.json` and `i18n/fr.json` files have exactly the same keys;
+- `src/i18n/en.json` and `src/i18n/fr.json` have exactly the same keys;
+- no two games have the same title in the same language.
 
-## Workflow d'ajout d'un jeu
+The constraints specific to a game's content (validity of the levels, for example) are described in its `game-model.md` and checked by its tests.
 
-1. Copier `specs/_template/` vers `specs/<slug>/` et rédiger les cinq fichiers. Faire valider les specs avant toute ligne de code.
-2. Créer la branche du jeu.
-3. Suivre `specs/<slug>/BUILD-PLAN.md`, dont la première étape est la logique pure et ses tests, et la dernière la fusion sur `dev`.
-4. Ajouter le jeu à la section "Jeux" de `BUILD-PLAN.md` dès la création du dossier de specs.
-5. Si le jeu utilise des assets tiers, les ajouter aux crédits de la page "About" (voir `about-page.md`).
+## Workflow for adding a game
+
+1. Copy `specs/_template/` to `specs/<slug>/` and write the five files. Have the specs validated before any line of code.
+2. Create the game's branch.
+3. Follow `specs/<slug>/BUILD-PLAN.md`, whose first step is the pure logic and its tests, and whose last step is the merge into `dev`.
+4. Add the game to the "Games" section of `BUILD-PLAN.md` as soon as the specs folder is created.
+5. If the game uses third-party assets, add them to the credits of the "About" page (see `about-page.md`).
