@@ -240,7 +240,5 @@ Lucide icons (see "Icons" in `technical-specifications.md`), 2px stroke, size 24
 | `lock`, `check`, `star` | Level statuses. |
 | `smartphone` | Orientation prompt. |
 | `lightbulb` | Ask for a hint (game action, Coffer). |
-| `flame` | Veil or relight the lantern (game action, Lantern). |
-| `door-open` | Go back to the room's entrance (game action, Lantern). |
 
 Adding an icon requires declaring it first in this table.

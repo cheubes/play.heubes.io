@@ -2,7 +2,7 @@
 
 Eight steps, each demonstrable before moving on to the next. Game specs: `functional-specifications.md`, `game-model.md`, `technical-specifications.md`, `style-guide.md` in this folder.
 
-Prerequisites: game specs validated, `game/coffer` branch created from `dev` after the merge of Lantern, which added the resume of a level in progress to the shared core.
+Prerequisites: game specs validated, `game/coffer` branch created from `dev`. The resume of a level in progress already exists in the shared core.
 
 ## 1. Pure logic
 

@@ -2,7 +2,7 @@
 
 Nine steps, each one demonstrable before moving on to the next. Game specs: `functional-specifications.md`, `game-model.md`, `technical-specifications.md`, `style-guide.md` in this folder.
 
-Prerequisites: game specs validated, Fold merged into `dev`, branch `game/delta` created from `dev`.
+Prerequisites: game specs validated, branch `game/delta` created from `dev`.
 
 ## 1. Simulation
 
@@ -125,8 +125,8 @@ Implement step 6 of specs/delta/BUILD-PLAN.md: level failure and progression of 
 
 1. In the shared core (src/games/shell/, src/components/game-ui/, src/i18n/), add the
    'failed' status to LevelResult and the failure panel, according to "End of level" in
-   specs/game-page.md and "Panels" in specs/style-guide.md. Check that Tilt, Prism,
-   Fold and Leap are not affected.
+   specs/game-page.md and "Panels" in specs/style-guide.md. Check that Tilt, Prism
+   and Leap are not affected.
 2. Delta's status logic is the same as Leap's (src/games/leap/logic/progress.ts):
    extract it into src/games/shell/, adapt Leap and its tests, and update
    specs/technical-specifications.md ("Current shared utilities"), specs/leap/game-model.md,

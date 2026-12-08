@@ -26,7 +26,7 @@ The `BUILD-PLAN.md` files describe the build order and progress: they are not sp
   - `style-guide.md`: art direction of the play area (palette, shapes, animations, sounds, third-party assets).
   - `BUILD-PLAN.md`: build steps of the game, from the pure logic to the merge into `dev`.
 
-Eight `<game-slug>/` folders exist at this point: `tilt/`, `prism/`, `fold/`, `delta/`, `leap/`, `slash/`, `coffer/` and `lantern/`.
+Five `<game-slug>/` folders exist at this point: `tilt/`, `prism/`, `delta/`, `leap/` and `coffer/`.
 
 ## When and how to use these specs
 

@@ -242,12 +242,9 @@ Each game has its plan and its status in its specs folder. This list only gives 
 
 1. **Tilt**: `specs/tilt/BUILD-PLAN.md`. Prerequisites: steps 1 to 10.
 2. **Prism**: `specs/prism/BUILD-PLAN.md`. Prerequisites: Tilt merged.
-3. **Fold**: `specs/fold/BUILD-PLAN.md`. Prerequisites: Prism merged.
-4. **Delta**: `specs/delta/BUILD-PLAN.md`. Prerequisites: Fold merged.
-5. **Leap**: `specs/leap/BUILD-PLAN.md`. Prerequisites: Prism merged. Built before Fold and Delta, out of the list order.
-6. **Slash**: `specs/slash/BUILD-PLAN.md`. Prerequisites: Delta and Leap merged (Slash extracts the shared loop from them).
-7. **Coffer**: `specs/coffer/BUILD-PLAN.md`. Prerequisites: Delta, Leap and Lantern merged (Coffer uses `unlock.ts` and the resume of a level in progress, added to the shared core by Lantern); independent of Slash.
-8. **Lantern**: `specs/lantern/BUILD-PLAN.md`. Prerequisites: Delta, Leap and Slash merged (Lantern uses `unlock.ts` and the shared loop); adds the resume of a level in progress to the shared core.
+3. **Delta**: `specs/delta/BUILD-PLAN.md`. Prerequisites: Prism merged.
+4. **Leap**: `specs/leap/BUILD-PLAN.md`. Prerequisites: Prism merged. Built before Delta, out of the list order.
+5. **Coffer**: `specs/coffer/BUILD-PLAN.md`. Prerequisites: Delta and Leap merged (Coffer uses `unlock.ts`); the resume of a level in progress is already in the shared core.
 
 ## 11. Removing the test game
 
